@@ -114,7 +114,7 @@ export default function HubPage() {
     overdue = num(tasks?.overdue)
 
   const summary = (() => {
-    if (!hub) return t('Всё, что важно, — в одном месте.', 'Everything that matters, in one place.')
+    if (!hub) return t('Сводка на сегодня', 'Today at a glance')
     const parts = []
     if (dueToday)
       parts.push(
@@ -135,13 +135,9 @@ export default function HubPage() {
           ? `дальше «${schedule.next.title}» в ${schedule.next.start_time}`
           : `next: “${schedule.next.title}” at ${schedule.next.start_time}`,
       )
-    if (!parts.length)
-      return t(
-        'На сегодня всё спокойно. Хорошее время для эксперимента.',
-        'A calm day. A good time for an experiment.',
-      )
+    if (!parts.length) return t('На сегодня дел нет', 'Nothing due today')
     const text = parts.join(', ')
-    return text.charAt(0).toUpperCase() + text.slice(1) + '.'
+    return text.charAt(0).toUpperCase() + text.slice(1)
   })()
 
   const learningShare =
@@ -155,7 +151,7 @@ export default function HubPage() {
         <BlurText
           as="h1"
           key={`${greeting}-${firstName}`}
-          text={firstName ? `${greeting}, ${firstName}.` : `${greeting}.`}
+          text={firstName ? `${greeting}, ${firstName}` : greeting}
           className="hub-title"
           animateBy="words"
           direction="top"
@@ -237,9 +233,7 @@ export default function HubPage() {
               <strong className="hub-headline">
                 {t('Опишите первый эксперимент', 'Write up your first experiment')}
               </strong>
-              <small>
-                {t('Гипотеза, ход, код и результат.', 'Hypothesis, steps, code and result.')}
-              </small>
+              <small>{t('Что проверяли и что вышло', 'What you tested and what happened')}</small>
             </span>
           )}
           <span className="hub-chips">
@@ -330,12 +324,7 @@ export default function HubPage() {
       <section className="hub-index" aria-labelledby="hub-index-title">
         <div className="hub-section-head">
           <h2 id="hub-index-title">{t('Все сайты Chronicle', 'Every Chronicle site')}</h2>
-          <p>
-            {t(
-              'Каждый раздел — отдельное место для одной цели.',
-              'Each space is its own place for one purpose.',
-            )}
-          </p>
+          <p>{t('У каждого раздела своя цель', 'Each space has its own purpose')}</p>
         </div>
         <div className="hub-index-grid">
           {SITES.filter((site) => site.key !== 'home').map((site) => (

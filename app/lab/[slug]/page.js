@@ -40,7 +40,7 @@ export default async function PublicExperimentPage({ params }) {
       </Link>
       <ArticleView item={item} t={ruT} tagHref={(tag) => `/lab?tag=${encodeURIComponent(tag)}`} />
       <footer className="lab-article-foot">
-        <p>Опубликовано в открытой лаборатории Chronicle.</p>
+        <p>Опубликовано в открытой лаборатории Chronicle</p>
         <Link className="button button-secondary" href="/lab">
           Ещё эксперименты
         </Link>

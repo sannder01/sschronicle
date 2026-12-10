@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { Fragment } from 'react'
 import Avatar from '../shell/Avatar'
+import Icon from '../Icon'
 
+const OUTCOME_ICONS = { running: 'clock', worked: 'check', mixed: 'minus', failed: 'close' }
 export const OUTCOMES = {
   running: ['В процессе', 'In progress'],
   worked: ['Сработало', 'Worked'],
@@ -29,7 +31,7 @@ export function OutcomeBadge({ outcome, t }) {
   if (!OUTCOMES[outcome]) return null
   return (
     <span className={`lab-outcome lab-outcome--${outcome}`}>
-      <span className="lab-outcome-dot" aria-hidden="true" />
+      <Icon name={OUTCOME_ICONS[outcome]} size={13} />
       {t(...OUTCOMES[outcome])}
     </span>
   )

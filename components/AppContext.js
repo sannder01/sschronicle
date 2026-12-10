@@ -10,7 +10,7 @@ const defaults = {
   timezone: 'UTC',
   animations: true,
   reduce_transparency: false,
-  accent: 'blue',
+  accent: 'graphite',
 }
 export function AppProvider({ initialUser, initialProfile = null, children }) {
   const [profile, setProfileState] = useState(initialProfile),
@@ -60,7 +60,7 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
     return () => media.removeEventListener('change', apply)
   }, [settings])
   // Accent: cross-fade colours smoothly when the user picks a new one
-  const accent = ACCENT_KEYS.includes(settings.accent) ? settings.accent : 'blue'
+  const accent = ACCENT_KEYS.includes(settings.accent) ? settings.accent : 'graphite'
   useEffect(() => {
     const root = document.documentElement
     if (root.dataset.accent && root.dataset.accent !== accent && settings.animations) {

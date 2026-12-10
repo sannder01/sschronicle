@@ -38,47 +38,47 @@ const DOCK = [
 ]
 const SHOWCASE = DOCK.filter(Boolean)
 const PURPOSES = {
-  ru: ['задач', 'привычек', 'заметок', 'экспериментов', 'расписания', 'учёбы'],
-  en: ['tasks', 'habits', 'notes', 'experiments', 'your schedule', 'learning'],
+  ru: ['задач', 'привычек', 'заметок', 'дневника', 'экспериментов', 'учёбы'],
+  en: ['tasks', 'habits', 'notes', 'your diary', 'experiments', 'learning'],
 }
+// Plain statements, one sentence each, no full stop at the end.
 const PRINCIPLES = [
   {
     icon: 'lock',
     wide: true,
-    title: ['Личное остаётся личным', 'Private stays private'],
+    title: ['Только для вас', 'Only for you'],
     text: [
-      'Задачи, дневник, заметки и черновики видите только вы. Публичным становится лишь эксперимент, который вы сами опубликуете, и его можно снять в любой момент.',
-      'Tasks, diary, notes and drafts are yours alone. Only an experiment you publish yourself becomes public, and you can take it down at any time.',
+      'Задачи, дневник и черновики видите только вы, публичным становится лишь эксперимент, который вы опубликуете сами',
+      'Tasks, diary and drafts are yours alone, only an experiment you publish yourself becomes public',
     ],
   },
   {
     icon: 'download',
-    title: ['Данные — ваши', 'Your data is yours'],
+    title: ['Данные ваши', 'Your data'],
     text: [
-      'Выгрузите всё одним файлом в кабинете.',
-      'Export everything as one file from your account.',
+      'Всё выгружается одним файлом в кабинете',
+      'Export everything as one file from your account',
     ],
   },
   {
     icon: 'globe',
     title: ['Русский и English', 'Russian and English'],
-    text: ['Язык меняется одним нажатием.', 'Switch the language with one tap.'],
+    text: ['Язык переключается в одно нажатие', 'Switch the language with one tap'],
   },
   {
     icon: 'moon',
-    title: ['Светлая и тёмная', 'Light and dark'],
+    title: ['Светлая и тёмная тема', 'Light and dark'],
     text: [
-      'Тема следует за системой или выбирается вручную.',
-      'Follows your system, or pick one yourself.',
+      'Следует за системой или выбирается вручную',
+      'Follows your system or pick one yourself',
     ],
   },
   {
     icon: 'apps',
-    wide: true,
-    title: ['Дома и на телефоне', 'At home on your phone too'],
+    title: ['Компьютер и телефон', 'Computer and phone'],
     text: [
-      'На компьютере — док с увеличением, как на Mac. На телефоне — нижняя панель и экран «Все разделы».',
-      'On a computer, a magnifying dock like on a Mac. On a phone, a bottom bar and an “All spaces” screen.',
+      'Док с увеличением на компьютере, нижняя панель на телефоне',
+      'A magnifying dock on a computer, a bottom bar on a phone',
     ],
   },
 ]
@@ -133,8 +133,8 @@ export default function LandingPage() {
     } catch {
       setError(
         t(
-          'Не удалось открыть вход через Google. Попробуйте ещё раз.',
-          'Could not open Google sign-in. Please try again.',
+          'Не удалось открыть вход через Google, попробуйте ещё раз',
+          'Could not open Google sign-in, please try again',
         ),
       )
       setBusy(false)
@@ -146,13 +146,13 @@ export default function LandingPage() {
     error ||
     (authError === 'OAuthAccountNotLinked'
       ? t(
-          'Этот адрес уже связан с другим способом входа. Используйте исходный Google-аккаунт.',
-          'This email is linked to another sign-in method. Use your original Google account.',
+          'Этот адрес уже связан с другим способом входа, войдите через исходный Google-аккаунт',
+          'This email is linked to another sign-in method, use your original Google account',
         )
       : authError
         ? t(
-            'Вход не завершён. Проверьте Google-аккаунт и попробуйте снова.',
-            'Sign-in was not completed. Check your Google account and try again.',
+            'Вход не завершён, проверьте Google-аккаунт и попробуйте снова',
+            'Sign-in was not completed, check your Google account and try again',
           )
         : '')
 
@@ -175,9 +175,22 @@ export default function LandingPage() {
   const googleLabel = busy
     ? t('Переходим к Google…', 'Opening Google…')
     : t('Продолжить с Google', 'Continue with Google')
+  const googleButton = (
+    <button
+      type="button"
+      className="button button-primary landing-google"
+      onClick={login}
+      disabled={busy}
+    >
+      <span className="landing-google-mark" aria-hidden="true">
+        G
+      </span>
+      {googleLabel}
+    </button>
+  )
 
   return (
-    <div className="landing">
+    <div className="landing" data-accent="graphite">
       <header className="landing-header">
         <Link className="brand" href="/auth">
           <span className="brand-mark">C</span>
@@ -198,7 +211,7 @@ export default function LandingPage() {
             type="button"
             className="button button-primary landing-header-cta"
             onClick={login}
-            disabled={busy || status === 'loading'}
+            disabled={busy}
           >
             {t('Войти', 'Sign in')}
           </button>
@@ -225,42 +238,29 @@ export default function LandingPage() {
               colorStops={
                 dark ? ['#0a84ff', '#bf5af2', '#30d158'] : ['#5ac8fa', '#af52de', '#34c759']
               }
-              amplitude={0.9}
+              amplitude={0.85}
               blend={0.55}
-              speed={0.45}
-              opacity={dark ? 0.75 : 0.55}
+              speed={0.4}
+              opacity={dark ? 0.55 : 0.42}
               lightMode={!dark}
               mouseInteraction={false}
               paused={Boolean(reduced)}
             />
           </div>
           <div className="landing-hero-inner">
-            <p className="landing-eyebrow">
-              {t('Пространство для важного', 'A little space for what matters')}
-            </p>
-            <h1 className="landing-title" key={language}>
-              <BlurText
-                as="span"
-                text={t('Больше ясности.', 'A clearer mind.')}
-                direction="bottom"
-                distance={18}
-                blur={8}
-                delay={90}
-                trigger="load"
-              />
-              <BlurText
-                as="span"
-                className="landing-title-accent"
-                text={t('Больше жизни.', 'A fuller life.')}
-                direction="bottom"
-                distance={18}
-                blur={8}
-                delay={90}
-                trigger="load"
-              />
-            </h1>
+            <BlurText
+              as="h1"
+              className="landing-title"
+              text="Chronicle"
+              animateBy="letters"
+              direction="bottom"
+              distance={14}
+              blur={8}
+              delay={45}
+              trigger="load"
+            />
             <p className="landing-rotate">
-              {t('Одно спокойное место для ', 'One calm place for ')}
+              {t('Для ', 'For ')}
               <TextRotate
                 key={language}
                 texts={PURPOSES[language]}
@@ -269,24 +269,14 @@ export default function LandingPage() {
             </p>
             <p className="landing-lead">
               {t(
-                'Каждый раздел Chronicle — отдельный сайт со своей целью: задачи, привычки, заметки, дневник, расписание, учёба и открытая лаборатория экспериментов. Один вход — и всё под рукой.',
-                'Every part of Chronicle is a site with its own purpose: tasks, habits, notes, a diary, a schedule, learning and an open lab of experiments. One sign-in, everything at hand.',
+                'Задачи, привычки, заметки, дневник и эксперименты в одном аккаунте',
+                'Tasks, habits, notes, a diary and experiments in one account',
               )}
             </p>
             <div className="landing-actions">
-              <button
-                type="button"
-                className="button button-primary landing-google"
-                onClick={login}
-                disabled={busy || status === 'loading'}
-              >
-                <span className="landing-google-mark" aria-hidden="true">
-                  G
-                </span>
-                {googleLabel}
-              </button>
+              {googleButton}
               <Link className="button button-secondary landing-secondary" href="/lab">
-                {t('Читать эксперименты', 'Read experiments')}
+                {t('Открытая лаборатория', 'The open lab')}
                 <Icon name="arrow" size={16} />
               </Link>
             </div>
@@ -309,12 +299,11 @@ export default function LandingPage() {
 
         <section className="landing-section" id="sites">
           <header className="landing-section-head">
-            <p className="landing-eyebrow">{t('Отдельные сайты', 'Separate sites')}</p>
-            <h2>{t('Каждый раздел — свой сайт.', 'Every space is its own site.')}</h2>
+            <h2>{t('Каждый раздел как отдельный сайт', 'Every space is its own site')}</h2>
             <p>
               {t(
-                'У каждого своя цель, свой цвет и свой экран. Между ними — один док, как на Mac. Нажмите на иконку.',
-                'Each has its own purpose, colour and screen. One dock moves you between them, like on a Mac. Tap an icon.',
+                'Нажмите на иконку, чтобы посмотреть, что внутри',
+                'Tap an icon to see what is inside',
               )}
             </p>
           </header>
@@ -328,7 +317,7 @@ export default function LandingPage() {
               panelHeight={66}
               gap={8}
               roundness={0.46}
-              accentColor="var(--accent)"
+              accentColor="var(--text)"
               className="site-dock"
             />
           </div>
@@ -346,8 +335,7 @@ export default function LandingPage() {
 
         <section className="landing-section">
           <header className="landing-section-head">
-            <p className="landing-eyebrow">{t('Как устроено', 'How it works')}</p>
-            <h2>{t('Спокойно, честно, без лишнего.', 'Calm, honest, nothing extra.')}</h2>
+            <h2>{t('Как это устроено', 'How it works')}</h2>
           </header>
           <div className="landing-bento">
             {PRINCIPLES.map((item) => (
@@ -355,7 +343,7 @@ export default function LandingPage() {
                 key={item.icon}
                 className={`landing-card ${item.wide ? 'is-wide' : ''}`}
                 theme={dark ? 'dark' : 'light'}
-                spotlightColor={dark ? 'rgba(10, 132, 255, 0.22)' : 'rgba(10, 132, 255, 0.14)'}
+                spotlightColor={dark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(0, 0, 0, 0.05)'}
               >
                 <span className="landing-card-icon">
                   <Icon name={item.icon} size={22} />
@@ -370,14 +358,11 @@ export default function LandingPage() {
         <section className="landing-section landing-lab" data-site="lab">
           <div className="landing-lab-copy">
             <AppIcon site={SITE_BY_KEY.lab} size={56} />
-            <p className="landing-eyebrow">{t('Открытая лаборатория', 'The open lab')}</p>
-            <h2>
-              {t('Проверили идею? Расскажите, что вышло.', 'Tested an idea? Tell what happened.')}
-            </h2>
+            <h2>{t('Открытая лаборатория', 'The open lab')}</h2>
             <p>
               {t(
-                'Короткие честные отчёты: гипотеза, ход, код, картинки и итог — «сработало», «частично» или «не сработало». Черновик видите только вы; публикуете, когда готовы.',
-                'Short, honest write-ups: hypothesis, steps, code, images and a result — worked, partly or did not work. Only you see the draft; publish when you are ready.',
+                'Короткие отчёты о том, что люди проверили и что из этого вышло, с кодом и картинками',
+                'Short write-ups of what people tested and what came of it, with code and images',
               )}
             </p>
             <Link className="button button-secondary" href="/lab">
@@ -404,8 +389,8 @@ export default function LandingPage() {
             ) : (
               <p className="landing-lab-empty">
                 {t(
-                  'Лента только открылась. Первый эксперимент может быть вашим.',
-                  'The feed has just opened. The first experiment could be yours.',
+                  'Пока пусто, первый эксперимент может быть вашим',
+                  'Nothing yet, the first experiment could be yours',
                 )}
               </p>
             )}
@@ -414,35 +399,21 @@ export default function LandingPage() {
 
         <section className="landing-signin" id="signin">
           <div className="landing-signin-card">
-            <BorderBeam size={140} duration={11} colorFrom="#0a84ff" colorTo="#bf5af2" />
+            <BorderBeam size={140} duration={11} colorFrom="var(--text)" colorTo="var(--muted)" />
             <span className="brand-mark">C</span>
-            <h2>
-              {t('Добро пожаловать', 'Welcome to')}
-              <br />
-              {t('в ваш Chronicle.', 'your Chronicle.')}
-            </h2>
+            <h2>{t('Вход в Chronicle', 'Sign in to Chronicle')}</h2>
             <p>
               {t(
-                'Войдите, чтобы продолжить с того места, где остановились.',
-                'Sign in to pick up right where you left off.',
+                'Один аккаунт Google для всех устройств',
+                'One Google account for all your devices',
               )}
             </p>
-            <button
-              type="button"
-              className="button button-primary landing-google"
-              onClick={login}
-              disabled={busy || status === 'loading'}
-            >
-              <span className="landing-google-mark" aria-hidden="true">
-                G
-              </span>
-              {googleLabel}
-            </button>
+            {googleButton}
             <p className="landing-trust">
               <Icon name="shield" size={14} />
               {t(
-                'Ваши записи видите только вы — кроме экспериментов, которые вы сами опубликуете.',
-                'Only you see your records, except experiments you choose to publish.',
+                'Записи видите только вы, кроме опубликованных экспериментов',
+                'Only you see your records, except experiments you publish',
               )}
             </p>
           </div>
@@ -451,7 +422,7 @@ export default function LandingPage() {
 
       <footer className="landing-footer">
         <span>Chronicle © {new Date().getFullYear()}</span>
-        <span>{t('Меньше шума. Больше ясности.', 'Less noise. More clarity.')}</span>
+        <Link href="/lab">{t('Открытая лаборатория', 'The open lab')}</Link>
       </footer>
     </div>
   )

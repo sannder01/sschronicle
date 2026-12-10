@@ -24,7 +24,7 @@ export default function AppShell({ children }) {
   return (
     <div
       className="app-shell"
-      data-accent={settings.accent || 'blue'}
+      data-accent={settings.accent || 'graphite'}
       data-site={site.key}
       data-workspace={workspace ? 'true' : undefined}
     >

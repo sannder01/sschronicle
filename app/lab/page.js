@@ -5,7 +5,7 @@ import { ExperimentCard, ruT } from '@/components/lab/shared'
 export const dynamic = 'force-dynamic'
 export const metadata = {
   title: 'Эксперименты — открытая лента',
-  description: 'Открытые записи о том, что люди проверили сами: гипотеза, ход, код и результат.',
+  description: 'Открытые записи о том, что люди проверили сами и что из этого вышло',
 }
 
 const text = (value, max) =>
@@ -35,12 +35,8 @@ export default async function PublicLabPage({ searchParams }) {
     <div className="lab lab-public-feed">
       <header className="page-header lab-hero">
         <div>
-          <p className="eyebrow">Открытая лаборатория</p>
           <h1>{tag ? `#${tag}` : 'Эксперименты'}</h1>
-          <p className="page-subtitle">
-            Записи о том, что люди проверили сами: гипотеза, ход, код и результат. Без лишнего —
-            только сами эксперименты.
-          </p>
+          <p className="page-subtitle">Что люди проверили сами и что из этого вышло</p>
         </div>
       </header>
 
@@ -67,12 +63,12 @@ export default async function PublicLabPage({ searchParams }) {
       <div className="lab-public-layout">
         <section className="lab-feed" aria-label="Лента экспериментов">
           {failed ? (
-            <p className="lab-nothing">Лента сейчас недоступна. Обновите страницу чуть позже.</p>
+            <p className="lab-nothing">Лента сейчас недоступна, обновите страницу чуть позже</p>
           ) : feed.items.length === 0 ? (
             <p className="lab-nothing">
               {q || tag
                 ? 'Ничего не нашлось.'
-                : 'Пока здесь пусто. Первый эксперимент может быть вашим.'}
+                : 'Пока здесь пусто, первый эксперимент может быть вашим'}
             </p>
           ) : (
             feed.items.map((item) => (
@@ -120,14 +116,12 @@ export default async function PublicLabPage({ searchParams }) {
                 ))}
               </ul>
             ) : (
-              <p className="muted">Появятся вместе с экспериментами.</p>
+              <p className="muted">Появятся вместе с экспериментами</p>
             )}
           </section>
           <section className="lab-side-card">
             <h2>Свой эксперимент</h2>
-            <p className="muted">
-              Пишите в Chronicle: черновик видите только вы, публикуете, когда будет что рассказать.
-            </p>
+            <p className="muted">Черновик видите только вы, публикуете, когда готово</p>
             <Link className="button button-primary" href="/app/lab">
               Написать
             </Link>

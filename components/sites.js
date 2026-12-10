@@ -7,10 +7,7 @@ export const SITES = [
     icon: 'home',
     name: ['Главная', 'Home'],
     tagline: ['Сегодня одним взглядом', 'Today at a glance'],
-    about: [
-      'Виджеты всех разделов: что сделать, что дальше по расписанию и где вы остановились.',
-      'Widgets for every space: what to do, what is next and where you left off.',
-    ],
+    about: ['Сводка по всем разделам на сегодня', 'A summary of every space for today'],
   },
   {
     key: 'tasks',
@@ -19,8 +16,8 @@ export const SITES = [
     name: ['Задачи', 'Tasks'],
     tagline: ['Что сделать', 'What to do'],
     about: [
-      'Дела с приоритетами, сроками и вложенными папками. Сегодня, предстоящие, поиск.',
-      'To-dos with priorities, due dates and nested folders. Today, upcoming, search.',
+      'Дела с приоритетами, сроками и вложенными папками',
+      'To-dos with priorities, due dates and nested folders',
     ],
   },
   {
@@ -30,8 +27,8 @@ export const SITES = [
     name: ['Привычки', 'Habits'],
     tagline: ['Что повторять', 'What to repeat'],
     about: [
-      'Маленькие действия по дням недели, серии и честная история отметок.',
-      'Small actions on chosen weekdays, streaks and an honest history.',
+      'Действия по дням недели, серии и история отметок',
+      'Actions on chosen weekdays, streaks and a history of check-ins',
     ],
   },
   {
@@ -41,8 +38,8 @@ export const SITES = [
     name: ['Челленджи', 'Challenges'],
     tagline: ['Что выдержать', 'What to endure'],
     about: [
-      'Испытания на N дней: шаблоны, попытки и счёт успешных дней.',
-      'N-day challenges: templates, attempts and a count of good days.',
+      'Испытания на N дней с шаблонами, попытками и счётом успешных дней',
+      'N-day challenges with templates, attempts and a count of good days',
     ],
   },
   {
@@ -52,8 +49,8 @@ export const SITES = [
     name: ['Расписание', 'Schedule'],
     tagline: ['Когда и где', 'When and where'],
     about: [
-      'Распорядок недели, который повторяется сам, с отметками «сделано» на сегодня.',
-      'A weekly routine that repeats itself, with today’s done marks.',
+      'Распорядок недели, который повторяется сам, и отметки на сегодня',
+      'A weekly routine that repeats itself, with check marks for today',
     ],
   },
   {
@@ -63,8 +60,8 @@ export const SITES = [
     name: ['Доска', 'Board'],
     tagline: ['Как всё связано', 'How it all connects'],
     about: [
-      'Живой граф папок и задач: связи, поиск и подсветка соседей.',
-      'A living graph of folders and tasks: links, search and neighbours.',
+      'Граф папок и задач со связями и поиском',
+      'A graph of folders and tasks with links and search',
     ],
   },
   {
@@ -74,8 +71,8 @@ export const SITES = [
     name: ['Обучение', 'Learning'],
     tagline: ['Что изучаю', 'What I am learning'],
     about: [
-      'Карты тем с зависимостями, статусами и AI-помощником.',
-      'Topic maps with dependencies, statuses and an AI assistant.',
+      'Карты тем с зависимостями, статусами и AI-помощником',
+      'Topic maps with dependencies, statuses and an AI assistant',
     ],
   },
   {
@@ -85,8 +82,8 @@ export const SITES = [
     name: ['Календарь', 'Calendar'],
     tagline: ['Когда сроки', 'When things are due'],
     about: [
-      'Весь месяц сразу: задачи по датам и быстрые правки.',
-      'The whole month: tasks by date and quick edits.',
+      'Задачи по датам на весь месяц и быстрые правки',
+      'Tasks by date for the whole month, with quick edits',
     ],
   },
   {
@@ -96,8 +93,8 @@ export const SITES = [
     name: ['Заметки', 'Notes'],
     tagline: ['Что записать', 'What to write down'],
     about: [
-      'Папки, закрепление, чек-листы и редактор с форматированием.',
-      'Folders, pins, checklists and a formatting editor.',
+      'Папки, закрепление, чек-листы и редактор с форматированием',
+      'Folders, pins, checklists and a formatting editor',
     ],
   },
   {
@@ -107,8 +104,8 @@ export const SITES = [
     name: ['Дневник', 'Diary'],
     tagline: ['Что на душе', 'What is on your mind'],
     about: [
-      'Страница на каждый день: настроение, карточки, рисунки и фото.',
-      'A page for every day: mood, cards, drawings and photos.',
+      'Страница на каждый день с настроением, карточками, рисунками и фото',
+      'A page for every day with mood, cards, drawings and photos',
     ],
   },
   {
@@ -118,8 +115,8 @@ export const SITES = [
     name: ['Эксперименты', 'Experiments'],
     tagline: ['Что проверил', 'What I tested'],
     about: [
-      'Статьи об экспериментах: гипотеза, ход, код и результат. Публикуйте, когда готово.',
-      'Write-ups of experiments: hypothesis, steps, code and result. Publish when ready.',
+      'Отчёты об экспериментах с кодом и картинками, публикация по желанию',
+      'Write-ups of experiments with code and images, published only if you want',
     ],
   },
   {
@@ -129,8 +126,8 @@ export const SITES = [
     name: ['Прогресс', 'Progress'],
     tagline: ['Как я расту', 'How I grow'],
     about: [
-      'Опыт и ранги за задачи, привычки, челленджи и освоенные темы.',
-      'XP and ranks for tasks, habits, challenges and mastered topics.',
+      'Опыт и ранги за задачи, привычки, челленджи и освоенные темы',
+      'XP and ranks for tasks, habits, challenges and mastered topics',
     ],
   },
   {
@@ -140,8 +137,8 @@ export const SITES = [
     name: ['Кабинет', 'Profile'],
     tagline: ['Мои настройки', 'My settings'],
     about: [
-      'Имя, тема, цвет, язык, Telegram, экспорт и безопасность.',
-      'Name, theme, colour, language, Telegram, export and security.',
+      'Имя, тема, цвет, язык, Telegram, экспорт и безопасность',
+      'Name, theme, colour, language, Telegram, export and security',
     ],
   },
 ]

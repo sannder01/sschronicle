@@ -81,7 +81,7 @@ export default function LabHome() {
       const item = await api('/api/experiments', { method: 'POST', body: {} })
       router.push(`/app/lab/${item.id}/edit`)
     } catch {
-      notify(t('Не удалось создать эксперимент.', 'Could not create an experiment.'), 'error')
+      notify(t('Не удалось создать эксперимент', 'Could not create an experiment'), 'error')
       setCreating(false)
     }
   }
@@ -93,10 +93,7 @@ export default function LabHome() {
           <p className="eyebrow">{t('Лаборатория', 'The lab')}</p>
           <h1>{t('Эксперименты', 'Experiments')}</h1>
           <p className="page-subtitle">
-            {t(
-              'Проверяйте идеи и рассказывайте, что вышло: гипотеза, ход, код и результат. Черновики видите только вы.',
-              'Test ideas and write up what happened: hypothesis, steps, code and result. Only you see drafts.',
-            )}
+            {t('Что проверили, как и что вышло', 'What you tested, how and what happened')}
           </p>
         </div>
         <Button variant="primary" onClick={create} disabled={creating}>
@@ -168,8 +165,8 @@ export default function LabHome() {
           icon="lab"
           title={t('Здесь будут ваши эксперименты', 'Your experiments will live here')}
           description={t(
-            'Опишите, что хотите проверить. Опубликуете, когда будет что рассказать.',
-            'Describe what you want to test. Publish once there is something to tell.',
+            'Опишите, что хотите проверить, а опубликуете, когда будет что рассказать',
+            'Describe what you want to test and publish once there is something to tell',
           )}
         >
           <Button variant="primary" onClick={create} disabled={creating}>
@@ -178,7 +175,7 @@ export default function LabHome() {
           </Button>
         </EmptyState>
       ) : visible.length === 0 ? (
-        <p className="lab-nothing">{t('Ничего не нашлось.', 'Nothing found.')}</p>
+        <p className="lab-nothing">{t('Ничего не нашлось', 'Nothing found')}</p>
       ) : (
         <div className="lab-feed">
           {visible.map((item) => (
@@ -202,7 +199,7 @@ export default function LabHome() {
             'Published experiments are visible to everyone in the ',
           )}
           <Link href="/lab">{t('публичной ленте', 'public feed')}</Link>
-          {t('. Снять с публикации можно в любой момент.', '. You can unpublish at any time.')}
+          {t(', снять с публикации можно в любой момент', ', and you can unpublish at any time')}
         </p>
       </aside>
     </div>

@@ -1,5 +1,6 @@
 // Must match the allowed values in lib/profile.js (settings.accent)
 export const ACCENTS = [
+  ['graphite', 'Чёрно-белый', 'Black and white'],
   ['blue', 'Синий', 'Blue'],
   ['indigo', 'Индиго', 'Indigo'],
   ['teal', 'Бирюзовый', 'Teal'],
@@ -7,6 +8,5 @@ export const ACCENTS = [
   ['orange', 'Оранжевый', 'Orange'],
   ['red', 'Красный', 'Red'],
   ['pink', 'Розовый', 'Pink'],
-  ['graphite', 'Графит', 'Graphite'],
 ]
 export const ACCENT_KEYS = ACCENTS.map(([key]) => key)

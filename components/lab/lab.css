@@ -146,7 +146,7 @@
   text-wrap: balance;
 }
 .lab-card-title a:hover {
-  color: var(--site);
+  color: color-mix(in srgb, var(--text) 68%, transparent);
 }
 .lab-card-title a::after {
   /* the whole card opens the article; tags stay clickable above it */
@@ -212,32 +212,18 @@
 .lab-outcome {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   padding: 3px 10px 3px 8px;
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 650;
-  background: color-mix(in srgb, var(--outcome) 13%, transparent);
-  color: color-mix(in srgb, var(--outcome) 75%, var(--text));
+  /* no colour: the glyph and the word carry the meaning */
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
 }
-.lab-outcome-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--outcome);
+.lab-outcome svg {
   flex-shrink: 0;
-}
-.lab-outcome--running {
-  --outcome: #0a84ff;
-}
-.lab-outcome--worked {
-  --outcome: #30b350;
-}
-.lab-outcome--mixed {
-  --outcome: #e9a100;
-}
-.lab-outcome--failed {
-  --outcome: #ff453a;
+  stroke-width: 2.4;
 }
 
 /* ---------- Reading ---------- */
@@ -359,7 +345,7 @@
   margin-left: 0;
   margin-right: 0;
   padding: 4px 0 4px 18px;
-  border-left: 3px solid var(--site);
+  border-left: 3px solid color-mix(in srgb, var(--text) 22%, transparent);
   color: color-mix(in srgb, var(--text) 80%, var(--muted));
 }
 .lab-prose code {
@@ -462,11 +448,11 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #30b350;
+  background: color-mix(in srgb, var(--text) 28%, transparent);
 }
 .lab-save-state.is-dirty .lab-save-dot,
 .lab-save-state.is-saving .lab-save-dot {
-  background: #e9a100;
+  background: var(--text);
 }
 .lab-save-state.is-error .lab-save-dot,
 .lab-save-state.is-conflict .lab-save-dot {

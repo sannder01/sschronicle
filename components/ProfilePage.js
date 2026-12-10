@@ -292,7 +292,7 @@ export default function ProfilePage() {
                       type="radio"
                       name="accent"
                       value={key}
-                      checked={(settings.accent || 'blue') === key}
+                      checked={(settings.accent || 'graphite') === key}
                       onChange={() => pickAccent(key)}
                       aria-label={t(ru, en)}
                     />

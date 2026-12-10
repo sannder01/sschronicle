@@ -81,8 +81,8 @@ test('schedule link validation rejects self links and invalid ids and normalizes
     assert.throws(() => validateScheduleLinkBody({ from_id: value, to_id: 3 }), { status: 400 })
 })
 
-test('profile accent defaults to blue and only accepts the supported palette', () => {
-  assert.equal(defaultSettings.accent, 'blue')
+test('profile accent defaults to black and white (graphite) and only accepts the supported palette', () => {
+  assert.equal(defaultSettings.accent, 'graphite')
   for (const accent of ['blue', 'indigo', 'teal', 'green', 'orange', 'red', 'pink', 'graphite'])
     assert.equal(validateSettings({ accent }).accent, accent)
   assert.throws(() => validateSettings({ accent: 'purple' }), { status: 400 })

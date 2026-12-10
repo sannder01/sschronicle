@@ -12,8 +12,8 @@ export default function PublishDialog({ open, onClose, onConfirm, busy, t, userN
       <div className="lab-publish">
         <p>
           {t(
-            'Его смогут прочитать все — по ссылке и в публичной ленте экспериментов. Будет видно:',
-            'Anyone will be able to read it, by link and in the public feed. Visible:',
+            'Его смогут прочитать все по ссылке и в публичной ленте, будет видно:',
+            'Anyone can read it by link and in the public feed, and they will see:',
           )}
         </p>
         <ul>
@@ -25,8 +25,8 @@ export default function PublishDialog({ open, onClose, onConfirm, busy, t, userN
         </ul>
         <p className="muted">
           {t(
-            'Снять с публикации можно в любой момент, ссылка при этом сохранится.',
-            'You can unpublish at any time; the link stays the same.',
+            'Снять с публикации можно в любой момент, ссылка при этом сохранится',
+            'You can unpublish at any time; the link stays the same',
           )}
         </p>
         <div className="lab-dialog-actions">

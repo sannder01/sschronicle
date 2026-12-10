@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
 export default async function PublicLabLayout({ children }) {
   const session = await getServerSession(authOptions).catch(() => null)
   return (
-    <div className="app-shell lab-public" data-site="lab" data-accent="blue">
+    <div className="app-shell lab-public" data-site="lab" data-accent="graphite">
       <a href="#main" className="skip-link">
         К содержимому
       </a>
@@ -47,7 +47,7 @@ export default async function PublicLabLayout({ children }) {
       </main>
       <footer className="lab-public-footer">
         <span>Chronicle · Эксперименты</span>
-        <span>Авторы отвечают за свои записи. Черновики никто, кроме автора, не видит.</span>
+        <span>Черновики видит только автор</span>
       </footer>
     </div>
   )

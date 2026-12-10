@@ -209,7 +209,7 @@ function Workspace({ initial }) {
         accepted = files.slice(0, Math.max(0, room))
       if (accepted.length < files.length)
         notify(
-          t('Не больше 6 картинок в одном эксперименте.', 'Up to 6 images per experiment.'),
+          t('Не больше 6 картинок в одном эксперименте', 'Up to 6 images per experiment'),
           'error',
         )
       for (const file of accepted) {
@@ -221,10 +221,10 @@ function Workspace({ initial }) {
         } catch (cause) {
           notify(
             cause.message === 'PHOTO_TYPE'
-              ? t('Подходят JPEG, PNG и WebP.', 'Use JPEG, PNG or WebP.')
+              ? t('Подходят JPEG, PNG и WebP', 'Use JPEG, PNG or WebP')
               : t(
-                  'Картинка слишком большая: до 20 МБ и 40 Мп.',
-                  'Image too large: up to 20 MB and 40 MP.',
+                  'Картинка слишком большая: до 20 МБ и 40 Мп',
+                  'Image too large: up to 20 MB and 40 MP',
                 ),
             'error',
           )
@@ -284,7 +284,7 @@ function Workspace({ initial }) {
     } catch {
       setTagError(
         tags.length >= 5
-          ? t('Не больше 5 тегов.', 'Up to 5 tags.')
+          ? t('Не больше 5 тегов', 'Up to 5 tags')
           : t(
               'Тег: до 32 символов — буквы, цифры, пробел и - + # . _',
               'Tag: up to 32 characters — letters, digits, space and - + # . _',
@@ -326,19 +326,16 @@ function Workspace({ initial }) {
     try {
       await save({ status: 'published' })
       setPublishOpen(false)
-      notify(t('Опубликовано. Ссылка готова.', 'Published. The link is ready.'))
+      notify(t('Опубликовано, ссылка готова', 'Published, the link is ready'))
     } catch (cause) {
       if (cause.code === 'EMPTY_EXPERIMENT') {
         setPublishOpen(false)
         notify(
-          t(
-            'Для публикации нужны название и текст.',
-            'A title and some text are needed to publish.',
-          ),
+          t('Для публикации нужны название и текст', 'A title and some text are needed to publish'),
           'error',
         )
         save().catch(() => {})
-      } else notify(t('Не удалось опубликовать.', 'Could not publish.'), 'error')
+      } else notify(t('Не удалось опубликовать', 'Could not publish'), 'error')
     } finally {
       setPublishing(false)
     }
@@ -346,9 +343,9 @@ function Workspace({ initial }) {
   async function unpublish() {
     try {
       await save({ status: 'draft' })
-      notify(t('Снято с публикации.', 'Unpublished.'))
+      notify(t('Снято с публикации', 'Unpublished'))
     } catch {
-      notify(t('Не удалось сохранить.', 'Could not save.'), 'error')
+      notify(t('Не удалось сохранить', 'Could not save'), 'error')
     }
   }
   async function done(event) {
@@ -457,8 +454,8 @@ function Workspace({ initial }) {
         <div className="lab-conflict" role="alert">
           <p>
             {t(
-              'Этот эксперимент изменили в другой вкладке или на другом устройстве.',
-              'This experiment was changed in another tab or device.',
+              'Этот эксперимент изменили в другой вкладке или на другом устройстве',
+              'This experiment was changed in another tab or device',
             )}
           </p>
           <div>
@@ -490,7 +487,6 @@ function Workspace({ initial }) {
                 queue({ outcome: key })
               }}
             >
-              {key && <span className={`lab-outcome-dot lab-outcome--${key}`} aria-hidden="true" />}
               {key ? t(...OUTCOMES[key]) : t('Без итога', 'No result yet')}
             </button>
           ))}

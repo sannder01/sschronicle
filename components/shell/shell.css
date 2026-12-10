@@ -1,8 +1,9 @@
 /* ======================================================================
    Chronicle shell: every section is its own site.
-   Identity comes from [data-site] on .app-shell: --site-1/--site-2 are the
-   site's gradient, --site its readable tint. They are registered so the
-   ambient light cross-fades when you move from one site to another.
+   Identity comes from [data-site] on .app-shell: --site-1/--site-2 colour
+   only the ambient light behind the page. Everything you read or press stays
+   neutral (black and white); --site is kept as the text tint for components.
+   The colours are registered so the light cross-fades between sites.
    ====================================================================== */
 @property --site-1 {
   syntax: '<color>';
@@ -21,6 +22,7 @@
 }
 :root {
   --header-h: 60px;
+  --site: var(--text);
 }
 
 /* ---------- Site identities ---------- */
@@ -29,130 +31,78 @@
 .site-tile--home {
   --site-1: #ff7a59;
   --site-2: #6e5cf0;
-  --site: #4b4b52;
 }
 [data-site='tasks'],
 .app-icon--tasks,
 .site-tile--tasks {
   --site-1: #0a84ff;
   --site-2: #5ac8fa;
-  --site: #0a6fdc;
 }
 [data-site='habits'],
 .app-icon--habits,
 .site-tile--habits {
   --site-1: #2fc65a;
   --site-2: #94d94a;
-  --site: #1d8a3c;
 }
 [data-site='challenges'],
 .app-icon--challenges,
 .site-tile--challenges {
   --site-1: #ff6a5c;
   --site-2: #e0245e;
-  --site: #c9214a;
 }
 [data-site='schedule'],
 .app-icon--schedule,
 .site-tile--schedule {
   --site-1: #2dd4bf;
   --site-2: #0e8fa3;
-  --site: #0b7d8a;
 }
 [data-site='board'],
 .app-icon--board,
 .site-tile--board {
   --site-1: #9b6bff;
   --site-2: #4b2fd6;
-  --site: #6234e0;
 }
 [data-site='learning'],
 .app-icon--learning,
 .site-tile--learning {
   --site-1: #2ec5f2;
   --site-2: #5b5ff0;
-  --site: #3d55e0;
 }
 [data-site='calendar'],
 .app-icon--calendar,
 .site-tile--calendar {
   --site-1: #ff453a;
   --site-2: #ff9f7a;
-  --site: #d92d20;
 }
 [data-site='notes'],
 .app-icon--notes,
 .site-tile--notes {
   --site-1: #ffd84d;
   --site-2: #ffb800;
-  --site: #8f6900;
 }
 [data-site='diary'],
 .app-icon--diary,
 .site-tile--diary {
   --site-1: #ff9ec7;
   --site-2: #b86bdc;
-  --site: #a83f8a;
 }
 [data-site='lab'],
 .app-icon--lab,
 .site-tile--lab {
   --site-1: #c6f432;
   --site-2: #2fd88f;
-  --site: #3f7a10;
 }
 [data-site='progress'],
 .app-icon--progress,
 .site-tile--progress {
   --site-1: #ffb340;
   --site-2: #ff6f1a;
-  --site: #b85400;
 }
 [data-site='profile'],
 .app-icon--profile,
 .site-tile--profile {
   --site-1: #a1a1a6;
   --site-2: #636366;
-  --site: #545458;
-}
-[data-theme='dark'] [data-site='home'] {
-  --site: #d1d1d6;
-}
-[data-theme='dark'] [data-site='tasks'] {
-  --site: #64b5ff;
-}
-[data-theme='dark'] [data-site='habits'] {
-  --site: #5fd97e;
-}
-[data-theme='dark'] [data-site='challenges'] {
-  --site: #ff7a8f;
-}
-[data-theme='dark'] [data-site='schedule'] {
-  --site: #4fe0cf;
-}
-[data-theme='dark'] [data-site='board'] {
-  --site: #b39bff;
-}
-[data-theme='dark'] [data-site='learning'] {
-  --site: #7fb2ff;
-}
-[data-theme='dark'] [data-site='calendar'] {
-  --site: #ff7b72;
-}
-[data-theme='dark'] [data-site='notes'] {
-  --site: #ffd84d;
-}
-[data-theme='dark'] [data-site='diary'] {
-  --site: #ffa3d1;
-}
-[data-theme='dark'] [data-site='lab'] {
-  --site: #c6f432;
-}
-[data-theme='dark'] [data-site='progress'] {
-  --site: #ffb054;
-}
-[data-theme='dark'] [data-site='profile'] {
-  --site: #c7c7cc;
 }
 
 /* ---------- App icons (continuous-corner tiles, 22.37% radius like Apple's) ---------- */
@@ -165,42 +115,26 @@
   width: var(--icon-size);
   height: var(--icon-size);
   border-radius: calc(var(--icon-size) * 0.2237);
-  color: #fff;
-  background: linear-gradient(145deg, var(--site-1), var(--site-2));
+  color: var(--text);
+  background: linear-gradient(
+    180deg,
+    var(--surface),
+    color-mix(in srgb, var(--text) 5%, var(--surface))
+  );
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 32%),
-    inset 0 -1px 0 rgb(0 0 0 / 8%),
-    0 1px 2px rgb(0 0 0 / 10%),
-    0 6px 14px -8px color-mix(in srgb, var(--site-2) 70%, transparent);
+    inset 0 0 0 0.5px color-mix(in srgb, var(--text) 16%, transparent),
+    0 1px 2px rgb(0 0 0 / 6%),
+    0 6px 14px -8px rgb(0 0 0 / 22%);
+}
+[data-theme='dark'] .app-icon {
+  background: linear-gradient(180deg, #3a3a3c, #242426);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 10%),
+    inset 0 0 0 0.5px rgb(255 255 255 / 8%),
+    0 6px 14px -8px rgb(0 0 0 / 70%);
 }
 .app-icon svg {
   stroke-width: 2.1;
-}
-.app-icon--home {
-  background:
-    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 30%), transparent 45%),
-    conic-gradient(from 210deg, #0a84ff, #2fd88f, #ffd84d, #ff6a5c, #b86bdc, #0a84ff);
-}
-.app-icon--calendar,
-.site-dock .site-tile--calendar .dock-face {
-  color: #ff3b30;
-  background: linear-gradient(180deg, #ffffff, #eef0f4);
-}
-.app-icon--notes,
-.site-dock .site-tile--notes .dock-face {
-  color: #6b4b00;
-}
-.app-icon--lab,
-.site-dock .site-tile--lab .dock-face {
-  color: #c6f432;
-  background:
-    radial-gradient(circle at 70% 85%, rgb(198 244 50 / 28%), transparent 55%),
-    linear-gradient(145deg, #3a3a3e, #161618);
-}
-.app-icon--all {
-  color: var(--text);
-  background: color-mix(in srgb, var(--text) 9%, var(--surface));
-  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 /* ---------- Page frame ---------- */
@@ -388,7 +322,7 @@
   text-wrap: balance;
 }
 .app-shell .eyebrow {
-  color: var(--site);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.12em;
@@ -412,16 +346,21 @@
   bottom: 14px;
 }
 .site-dock .site-tile .dock-face {
-  color: #fff;
-  background: linear-gradient(145deg, var(--site-1), var(--site-2));
+  color: var(--text);
+  background: linear-gradient(
+    180deg,
+    var(--surface),
+    color-mix(in srgb, var(--text) 6%, var(--surface))
+  );
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 32%),
-    inset 0 -1px 0 rgb(0 0 0 / 10%);
+    inset 0 0 0 0.5px color-mix(in srgb, var(--text) 16%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 60%);
 }
-.site-dock .site-tile--home .dock-face {
-  background:
-    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 30%), transparent 45%),
-    conic-gradient(from 210deg, #0a84ff, #2fd88f, #ffd84d, #ff6a5c, #b86bdc, #0a84ff);
+[data-theme='dark'] .site-dock .site-tile .dock-face {
+  background: linear-gradient(180deg, #3a3a3c, #242426);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 10%),
+    inset 0 0 0 0.5px rgb(255 255 255 / 8%);
 }
 .site-dock .site-tile .dock-face svg {
   width: 52%;

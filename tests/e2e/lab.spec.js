@@ -70,13 +70,13 @@ test('landing: the sign-in page shows the spaces and the open lab', async ({ bro
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(baseURL + '/auth')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Больше ясности.')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chronicle')
   await expect(page.getByRole('button', { name: 'Продолжить с Google' }).first()).toBeVisible()
   // the Dock demo: tapping a space shows what it is for
   await page.getByRole('toolbar', { name: 'Dock' }).getByRole('button', { name: 'Дневник' }).click()
   await expect(page.locator('.landing-site h3')).toHaveText('Дневник')
   await page.getByRole('button', { name: 'Switch to English' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('A clearer mind.')
+  await expect(page.getByRole('button', { name: 'Continue with Google' }).first()).toBeVisible()
   await visitor.close()
   expect(errors).toEqual([])
 })

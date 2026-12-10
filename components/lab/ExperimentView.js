@@ -36,23 +36,23 @@ export default function ExperimentView({ id }) {
       setDialog(null)
       notify(
         status === 'published'
-          ? t('Опубликовано. Ссылка готова.', 'Published. The link is ready.')
-          : t('Снято с публикации.', 'Unpublished.'),
+          ? t('Опубликовано, ссылка готова', 'Published, the link is ready')
+          : t('Снято с публикации', 'Unpublished'),
       )
     } catch (cause) {
       if (cause.status === 409 && cause.data?.current) setItem(cause.data.current)
       notify(
         cause.code === 'EMPTY_EXPERIMENT'
           ? t(
-              'Для публикации нужны название и текст.',
-              'A title and some text are needed to publish.',
+              'Для публикации нужны название и текст',
+              'A title and some text are needed to publish',
             )
           : cause.status === 409
             ? t(
-                'Эксперимент изменился в другом окне. Проверьте и повторите.',
-                'It changed in another window. Check and try again.',
+                'Эксперимент изменился в другом окне, проверьте и повторите',
+                'It changed in another window, check and try again',
               )
-            : t('Не удалось сохранить.', 'Could not save.'),
+            : t('Не удалось сохранить', 'Could not save'),
         'error',
       )
     } finally {
@@ -64,10 +64,10 @@ export default function ExperimentView({ id }) {
     setBusy(true)
     try {
       await api(`/api/experiments/${id}`, { method: 'DELETE' })
-      notify(t('Эксперимент удалён.', 'Experiment deleted.'))
+      notify(t('Эксперимент удалён', 'Experiment deleted'))
       router.replace('/app/lab')
     } catch {
-      notify(t('Не удалось удалить.', 'Could not delete.'), 'error')
+      notify(t('Не удалось удалить', 'Could not delete'), 'error')
       setBusy(false)
     }
   }
@@ -75,9 +75,9 @@ export default function ExperimentView({ id }) {
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(`${location.origin}/lab/${item.slug}`)
-      notify(t('Ссылка скопирована.', 'Link copied.'))
+      notify(t('Ссылка скопирована', 'Link copied'))
     } catch {
-      notify(t('Не удалось скопировать ссылку.', 'Could not copy the link.'), 'error')
+      notify(t('Не удалось скопировать ссылку', 'Could not copy the link'), 'error')
     }
   }
 
@@ -164,8 +164,14 @@ export default function ExperimentView({ id }) {
         <div className="lab-publish">
           <p>
             {t(
-              'Текст, картинки и публичная ссылка исчезнут навсегда. Если нужно просто скрыть его, снимите с публикации.',
-              'The text, images and public link will be gone for good. To just hide it, unpublish instead.',
+              'Текст, картинки и публичная ссылка удалятся навсегда',
+              'The text, images and public link will be gone for good',
+            )}
+          </p>
+          <p className="muted">
+            {t(
+              'Чтобы только скрыть запись, снимите её с публикации',
+              'To just hide it, unpublish instead',
             )}
           </p>
           <div className="lab-dialog-actions">
