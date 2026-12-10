@@ -1,0 +1,122 @@
+/* Styles for the ported library components (Fancy Components, Magic UI).
+   React Bits components keep their own CSS files next to them. */
+
+/* ---------- Text Rotate (Fancy Components) ---------- */
+.text-rotate {
+  display: inline-flex;
+  position: relative;
+  white-space: pre-wrap;
+}
+.text-rotate-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.text-rotate-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+.text-rotate-word {
+  display: inline-flex;
+}
+.text-rotate-clip {
+  display: inline-flex;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.text-rotate-char {
+  display: inline-block;
+}
+.text-rotate-space {
+  white-space: pre;
+}
+
+/* ---------- Border Beam (Magic UI) ---------- */
+.border-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--bb-width);
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.border-beam-light {
+  position: absolute;
+  width: var(--bb-size);
+  aspect-ratio: 1;
+  background: linear-gradient(to left, var(--bb-from), var(--bb-to), transparent);
+  offset-path: rect(0 auto auto 0 round var(--bb-size));
+  offset-distance: 0%;
+  animation: border-beam var(--bb-duration) linear var(--bb-delay) infinite;
+}
+.border-beam-reverse .border-beam-light {
+  animation-direction: reverse;
+}
+@keyframes border-beam {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* ---------- Marquee (Magic UI) ---------- */
+.marquee {
+  --marquee-gap: 12px;
+  display: flex;
+  gap: var(--marquee-gap);
+  overflow: hidden;
+  padding: 6px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-around;
+  gap: var(--marquee-gap);
+  animation: marquee var(--marquee-duration) linear infinite;
+}
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
+}
+.marquee-pause:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% - var(--marquee-gap)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border-beam {
+    display: none;
+  }
+  .marquee {
+    flex-wrap: wrap;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+  }
+  .marquee-track[aria-hidden='true'] {
+    display: none;
+  }
+}
+:root[data-motion='off'] .border-beam {
+  display: none;
+}
+:root[data-motion='off'] .marquee-track {
+  animation-play-state: paused;
+}

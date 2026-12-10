@@ -1,0 +1,28 @@
+# Third-party components
+
+Free components used in Chronicle's interface. All of them are free to use; nothing here is paid.
+
+| Component | Source | License | Changes |
+| --- | --- | --- | --- |
+| `react-bits/Dock.jsx`, `Dock.css` | [React Bits](https://reactbits.dev) — Dock | MIT + Commons Clause | items with `href` render as real links (`DockControl`), so a space opens in a new tab; themed through its CSS variables in `components/shell/shell.css` |
+| `react-bits/SpotlightCard.jsx`, `.css` | React Bits — Spotlight Card | MIT + Commons Clause | none |
+| `react-bits/Aurora.jsx`, `.css` | React Bits — Aurora | MIT + Commons Clause | none |
+| `react-bits/BlurText.jsx` | React Bits — Blur Text | MIT + Commons Clause | added an `as` prop so it can render a heading |
+| `react-bits/CountUp.jsx` | React Bits — Count Up | MIT + Commons Clause | none |
+| `fancy/TextRotate.jsx` | [Fancy Components](https://fancycomponents.dev) — Text Rotate | MIT | ported from TS + Tailwind to JSX + CSS, reduced-motion cross-fade |
+| `magicui/BorderBeam.jsx` | [Magic UI](https://magicui.design) — Border Beam | MIT | ported from Tailwind + motion to CSS |
+| `magicui/Marquee.jsx` | Magic UI — Marquee | MIT | ported from Tailwind to CSS |
+
+## React Bits — MIT + Commons Clause
+
+Copyright (c) 2026 David Haz. Permission is granted to use, copy, modify, merge, publish and distribute the Software as part of an application, website, or product, subject to the conditions in the original license (https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md). The Commons Clause forbids selling the components themselves; using them inside a site is allowed.
+
+## Magic UI — MIT
+
+Copyright (c) 2023 Magic UI. https://github.com/magicuidesign/magicui/blob/main/LICENSE.md
+
+## Fancy Components — MIT
+
+Copyright (c) Daniel Petho. https://github.com/danielpetho/fancy/blob/main/LICENSE.md
+
+The MIT license: permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to including the copyright notice and this permission notice in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

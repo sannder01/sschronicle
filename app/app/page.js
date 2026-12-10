@@ -1,4 +1,5 @@
-import { redirect } from 'next/navigation'
-export default function AppPage() {
-  redirect('/app/tasks')
+import HubPage from '@/components/hub/HubPage'
+export const metadata = { title: 'Главная' }
+export default function Page() {
+  return <HubPage />
 }

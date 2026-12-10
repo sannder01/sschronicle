@@ -6,7 +6,7 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
 const SHOTS = process.env.SCHEDULE_SHOTS
 
-test('phone: bottom nav has Notes, "More" is a sheet that swipes away, toasts by sonner', async ({
+test('phone: bottom nav has Notes, "All" is a sheet that swipes away, toasts by sonner', async ({
   page,
 }) => {
   const errors = []
@@ -15,9 +15,9 @@ test('phone: bottom nav has Notes, "More" is a sheet that swipes away, toasts by
   const bottom = page.getByRole('navigation', { name: 'Нижняя навигация' })
   await expect(bottom.getByRole('link', { name: 'Заметки' })).toBeVisible()
 
-  // "More" opens as a vaul bottom sheet
-  await bottom.getByRole('button', { name: 'Ещё' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Ваше пространство' })
+  // "All" opens as a vaul bottom sheet
+  await bottom.getByRole('button', { name: 'Все', exact: true }).click()
+  const sheet = page.getByRole('dialog', { name: 'Все разделы' })
   await expect(sheet).toBeVisible()
   await expect(page.locator('.sheet')).toBeVisible()
   await page.waitForTimeout(600) // vaul ignores drags while the sheet is still opening
@@ -31,7 +31,7 @@ test('phone: bottom nav has Notes, "More" is a sheet that swipes away, toasts by
   await expect(sheet).toBeHidden()
 
   // and it navigates
-  await bottom.getByRole('button', { name: 'Ещё' }).click()
+  await bottom.getByRole('button', { name: 'Все', exact: true }).click()
   await page.getByRole('dialog').getByRole('link', { name: 'Доска' }).click()
   await expect(page).toHaveURL(/\/app\/board/)
   await expect(page.getByRole('dialog')).toBeHidden()

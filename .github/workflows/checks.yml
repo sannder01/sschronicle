@@ -23,7 +23,7 @@ jobs:
       - run: npm test
       - run: npm run test:db
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/e2e/diary.spec.js
+      - run: npx playwright test tests/e2e/diary.spec.js tests/e2e/experiments-api.spec.js tests/e2e/lab.spec.js
       - run: npm run build
       - uses: actions/upload-artifact@v4
         if: always()

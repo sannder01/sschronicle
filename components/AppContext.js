@@ -88,12 +88,24 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
       settings,
       language,
       t,
+      theme: resolvedTheme,
       refreshProfile,
       setProfile,
       profileError,
       notify,
     }),
-    [profile, initialUser, settings, language, t, refreshProfile, setProfile, profileError, notify],
+    [
+      profile,
+      initialUser,
+      settings,
+      language,
+      t,
+      resolvedTheme,
+      refreshProfile,
+      setProfile,
+      profileError,
+      notify,
+    ],
   )
   return (
     <AppContext.Provider value={value}>

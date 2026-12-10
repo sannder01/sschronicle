@@ -29,6 +29,8 @@ test('task and folder UI, calendar editing, persistence and browser history', as
   await page.getByRole('button', { name: `Изменить: ${title}`, exact: true }).click()
   await page.getByLabel('Название', { exact: true }).fill(title + ' готов')
   await page.getByRole('dialog').getByRole('button', { name: 'Сохранить', exact: true }).click()
+  // the dialog closes once the server has the change; reloading earlier would cancel the save
+  await expect(page.getByRole('dialog')).toBeHidden()
   await page.reload()
   await expect(page.getByText(title + ' готов', { exact: true })).toBeVisible()
   await page.goBack()
@@ -196,7 +198,7 @@ test('mobile Notes is sequential, navigation remains reachable and keyboard focu
   await page.getByLabel('Название заметки', { exact: true }).fill('Мобильная заметка')
   await expect(page.locator('.notes-editor')).toBeVisible()
   await expect(page.locator('.notes-list')).not.toBeVisible()
-  await page.getByRole('button', { name: 'Ещё', exact: true }).click()
+  await page.getByRole('button', { name: 'Все', exact: true }).click()
   await page.getByRole('dialog').getByRole('link', { name: 'Календарь', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Календарь', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
