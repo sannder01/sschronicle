@@ -22,7 +22,16 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test:db
-      - run: npx playwright install --with-deps chromium
+      # Prefer the Chrome that ships with the runner image: no browser download and
+      # no apt step (a runner image can ship without the Ubuntu apt sources).
+      - name: Browser for e2e
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+            echo "PLAYWRIGHT_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
       - run: npx playwright test tests/e2e/diary.spec.js tests/e2e/experiments-api.spec.js tests/e2e/lab.spec.js
       - run: npm run build
       - uses: actions/upload-artifact@v4
