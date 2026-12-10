@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
 import pg from 'pg'
 import { createTestCluster, migrateTestDatabase } from './testing/postgres.mjs'
 
@@ -21,9 +22,11 @@ try {
   const fresh = await connect(freshUrl)
   // Exercise competing migrations against a truly empty database.
   await Promise.all([migrateTestDatabase(freshUrl), migrateTestDatabase(freshUrl)])
+  // every migration file is applied exactly once (counted, so a new migration needs no edit here)
   assert.equal(
     (await fresh.query('SELECT COUNT(*)::int AS count FROM schema_migrations')).rows[0].count,
-    8,
+    readdirSync(new URL('../migrations/', import.meta.url)).filter((name) => name.endsWith('.sql'))
+      .length,
   )
   const expected = [
     'users',
@@ -44,6 +47,10 @@ try {
     'task_links',
     'telegram_link_tokens',
     'tg_connections',
+    'learning_maps',
+    'learning_nodes',
+    'timetable_entries',
+    'experiments',
   ]
   for (const table of expected)
     assert.equal(

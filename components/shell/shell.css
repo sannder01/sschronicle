@@ -1,0 +1,633 @@
+/* ======================================================================
+   Chronicle shell: every section is its own site.
+   Identity comes from [data-site] on .app-shell: --site-1/--site-2 are the
+   site's gradient, --site its readable tint. They are registered so the
+   ambient light cross-fades when you move from one site to another.
+   ====================================================================== */
+@property --site-1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8e8e93;
+}
+@property --site-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #636366;
+}
+@property --site {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #545458;
+}
+:root {
+  --header-h: 60px;
+}
+
+/* ---------- Site identities ---------- */
+[data-site='home'],
+.app-icon--home,
+.site-tile--home {
+  --site-1: #ff7a59;
+  --site-2: #6e5cf0;
+  --site: #4b4b52;
+}
+[data-site='tasks'],
+.app-icon--tasks,
+.site-tile--tasks {
+  --site-1: #0a84ff;
+  --site-2: #5ac8fa;
+  --site: #0a6fdc;
+}
+[data-site='habits'],
+.app-icon--habits,
+.site-tile--habits {
+  --site-1: #2fc65a;
+  --site-2: #94d94a;
+  --site: #1d8a3c;
+}
+[data-site='challenges'],
+.app-icon--challenges,
+.site-tile--challenges {
+  --site-1: #ff6a5c;
+  --site-2: #e0245e;
+  --site: #c9214a;
+}
+[data-site='schedule'],
+.app-icon--schedule,
+.site-tile--schedule {
+  --site-1: #2dd4bf;
+  --site-2: #0e8fa3;
+  --site: #0b7d8a;
+}
+[data-site='board'],
+.app-icon--board,
+.site-tile--board {
+  --site-1: #9b6bff;
+  --site-2: #4b2fd6;
+  --site: #6234e0;
+}
+[data-site='learning'],
+.app-icon--learning,
+.site-tile--learning {
+  --site-1: #2ec5f2;
+  --site-2: #5b5ff0;
+  --site: #3d55e0;
+}
+[data-site='calendar'],
+.app-icon--calendar,
+.site-tile--calendar {
+  --site-1: #ff453a;
+  --site-2: #ff9f7a;
+  --site: #d92d20;
+}
+[data-site='notes'],
+.app-icon--notes,
+.site-tile--notes {
+  --site-1: #ffd84d;
+  --site-2: #ffb800;
+  --site: #8f6900;
+}
+[data-site='diary'],
+.app-icon--diary,
+.site-tile--diary {
+  --site-1: #ff9ec7;
+  --site-2: #b86bdc;
+  --site: #a83f8a;
+}
+[data-site='lab'],
+.app-icon--lab,
+.site-tile--lab {
+  --site-1: #c6f432;
+  --site-2: #2fd88f;
+  --site: #3f7a10;
+}
+[data-site='progress'],
+.app-icon--progress,
+.site-tile--progress {
+  --site-1: #ffb340;
+  --site-2: #ff6f1a;
+  --site: #b85400;
+}
+[data-site='profile'],
+.app-icon--profile,
+.site-tile--profile {
+  --site-1: #a1a1a6;
+  --site-2: #636366;
+  --site: #545458;
+}
+[data-theme='dark'] [data-site='home'] {
+  --site: #d1d1d6;
+}
+[data-theme='dark'] [data-site='tasks'] {
+  --site: #64b5ff;
+}
+[data-theme='dark'] [data-site='habits'] {
+  --site: #5fd97e;
+}
+[data-theme='dark'] [data-site='challenges'] {
+  --site: #ff7a8f;
+}
+[data-theme='dark'] [data-site='schedule'] {
+  --site: #4fe0cf;
+}
+[data-theme='dark'] [data-site='board'] {
+  --site: #b39bff;
+}
+[data-theme='dark'] [data-site='learning'] {
+  --site: #7fb2ff;
+}
+[data-theme='dark'] [data-site='calendar'] {
+  --site: #ff7b72;
+}
+[data-theme='dark'] [data-site='notes'] {
+  --site: #ffd84d;
+}
+[data-theme='dark'] [data-site='diary'] {
+  --site: #ffa3d1;
+}
+[data-theme='dark'] [data-site='lab'] {
+  --site: #c6f432;
+}
+[data-theme='dark'] [data-site='progress'] {
+  --site: #ffb054;
+}
+[data-theme='dark'] [data-site='profile'] {
+  --site: #c7c7cc;
+}
+
+/* ---------- App icons (continuous-corner tiles, 22.37% radius like Apple's) ---------- */
+.app-icon {
+  --icon-size: 32px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border-radius: calc(var(--icon-size) * 0.2237);
+  color: #fff;
+  background: linear-gradient(145deg, var(--site-1), var(--site-2));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 32%),
+    inset 0 -1px 0 rgb(0 0 0 / 8%),
+    0 1px 2px rgb(0 0 0 / 10%),
+    0 6px 14px -8px color-mix(in srgb, var(--site-2) 70%, transparent);
+}
+.app-icon svg {
+  stroke-width: 2.1;
+}
+.app-icon--home {
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 30%), transparent 45%),
+    conic-gradient(from 210deg, #0a84ff, #2fd88f, #ffd84d, #ff6a5c, #b86bdc, #0a84ff);
+}
+.app-icon--calendar,
+.site-dock .site-tile--calendar .dock-face {
+  color: #ff3b30;
+  background: linear-gradient(180deg, #ffffff, #eef0f4);
+}
+.app-icon--notes,
+.site-dock .site-tile--notes .dock-face {
+  color: #6b4b00;
+}
+.app-icon--lab,
+.site-dock .site-tile--lab .dock-face {
+  color: #c6f432;
+  background:
+    radial-gradient(circle at 70% 85%, rgb(198 244 50 / 28%), transparent 55%),
+    linear-gradient(145deg, #3a3a3e, #161618);
+}
+.app-icon--all {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 9%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* ---------- Page frame ---------- */
+.app-shell {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  transition:
+    --site-1 700ms ease,
+    --site-2 700ms ease,
+    --site 700ms ease;
+}
+.site-aura {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 560px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      55% 75% at 14% -8%,
+      color-mix(in srgb, var(--site-1) 24%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      48% 65% at 86% -12%,
+      color-mix(in srgb, var(--site-2) 20%, transparent),
+      transparent 70%
+    );
+}
+[data-theme='dark'] .site-aura {
+  opacity: 0.75;
+}
+.main-content {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 34px 32px 124px;
+}
+.app-shell[data-workspace] .main-content {
+  padding-bottom: 28px;
+}
+.main-content.notes-main {
+  max-width: none;
+  padding: 0;
+  height: calc(100dvh - var(--header-h));
+}
+
+/* ---------- Site header: a translucent material over the content ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+/* scroll edge effect instead of a hard divider: appears only once content is underneath */
+.site-header::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 14px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--text) 6%, transparent),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.site-header.is-scrolled::after {
+  opacity: 1;
+}
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.site-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.site-home {
+  display: inline-flex;
+  border-radius: 9px;
+}
+.site-home .brand-mark {
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+  border-radius: 8px;
+}
+.site-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+}
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border-radius: 10px;
+}
+.site-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+.site-brand-text strong {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+.site-brand-text small {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.site-links {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.site-links a {
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 560;
+  color: var(--muted);
+}
+.site-links a:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.site-links a.active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--site) 13%, transparent);
+}
+.site-account {
+  margin-left: auto;
+  border-radius: 50%;
+}
+.site-links + .site-account {
+  margin-left: 6px;
+}
+.site-account .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3px var(--border);
+}
+.site-account[aria-current='page'] .avatar {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--site);
+}
+
+/* ---------- Hero of each site (its .page-header) ---------- */
+.app-shell .page-header {
+  align-items: flex-end;
+  margin-bottom: 34px;
+  padding-top: 14px;
+}
+.app-shell .page-header h1 {
+  font-size: clamp(32px, 4.1vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  font-weight: 750;
+  text-wrap: balance;
+}
+.app-shell .eyebrow {
+  color: var(--site);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+.app-shell .page-subtitle {
+  max-width: 54ch;
+  margin-top: 12px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ---------- Desktop dock (React Bits Dock, themed) ---------- */
+.site-dock-host {
+  position: fixed;
+  inset: auto 0 0;
+  height: 0;
+  z-index: 50;
+}
+.site-dock-host .dock {
+  bottom: 14px;
+}
+.site-dock .site-tile .dock-face {
+  color: #fff;
+  background: linear-gradient(145deg, var(--site-1), var(--site-2));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 32%),
+    inset 0 -1px 0 rgb(0 0 0 / 10%);
+}
+.site-dock .site-tile--home .dock-face {
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 30%), transparent 45%),
+    conic-gradient(from 210deg, #0a84ff, #2fd88f, #ffd84d, #ff6a5c, #b86bdc, #0a84ff);
+}
+.site-dock .site-tile .dock-face svg {
+  width: 52%;
+  height: 52%;
+  stroke-width: 2.1;
+}
+.site-dock .dock-badge {
+  background: #ff3b30;
+}
+
+/* ---------- Phones and tablets: a bar with favourites + "All" ---------- */
+.site-mobilebar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  width: min(460px, calc(100% - 24px));
+  padding: 6px;
+  border-radius: 26px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--glass) 94%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    0 12px 40px rgb(0 0 0 / 14%);
+}
+.site-mobilebar-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 5px 2px;
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.site-mobilebar-link.active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.site-mobilebar-icon {
+  position: relative;
+  display: inline-flex;
+}
+.site-mobilebar-link .app-icon {
+  transition: transform 300ms var(--spring);
+}
+.site-mobilebar-link:active .app-icon {
+  transform: scale(0.88);
+  transition-duration: 70ms;
+}
+.site-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .site-mobilebar {
+    display: none;
+  }
+}
+@media not ((min-width: 901px) and (hover: hover) and (pointer: fine)) {
+  .main-content {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  .app-shell[data-workspace] .main-content {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .main-content.notes-main {
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- "All spaces": a home-screen grid ---------- */
+.launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 6px;
+  padding: 4px 0 10px;
+}
+.launcher-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 6px 2px;
+  border-radius: 16px;
+}
+.launcher-item:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.launcher-icon {
+  position: relative;
+  display: inline-flex;
+  transition: transform 300ms var(--spring);
+}
+.launcher-item:active .launcher-icon {
+  transform: scale(0.9);
+  transition-duration: 70ms;
+}
+.launcher-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 550;
+}
+.launcher-item.active .launcher-name {
+  color: var(--site);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .site-header-inner,
+  .main-content {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .site-links a {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 640px) {
+  .site-header-inner {
+    padding: 0 16px;
+    gap: 10px;
+  }
+  .main-content {
+    padding: 24px 17px calc(110px + env(safe-area-inset-bottom));
+  }
+  .site-brand-text small {
+    display: none;
+  }
+  .site-links {
+    gap: 0;
+  }
+  .site-links a {
+    padding: 6px 9px;
+    font-size: 12.5px;
+  }
+  .app-shell .page-header {
+    margin-bottom: 24px;
+    padding-top: 4px;
+  }
+  .app-shell .page-subtitle {
+    font-size: 14px;
+  }
+}
+@media (max-width: 400px) {
+  .site-divider,
+  .site-home {
+    display: none;
+  }
+}
+
+/* full-screen canvases sit above the site's chrome */
+.canvas-fullscreen .site-header,
+.canvas-fullscreen .site-dock-host,
+.canvas-fullscreen .site-mobilebar {
+  visibility: hidden;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header,
+  .site-mobilebar {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+[data-transparency='reduced'] .site-header,
+[data-transparency='reduced'] .site-mobilebar {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-contrast: more) {
+  .site-header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--text);
+  }
+  .site-mobilebar {
+    border-color: var(--text);
+  }
+}
