@@ -54,6 +54,13 @@ export const learningApi = {
   summary: () => api('/api/learning/summary'),
   assistantStatus: () => api('/api/learning/assistant'),
   ask: (body) => api('/api/learning/assistant', { method: 'POST', body }),
+  tree: () => api('/api/learning/tree'),
+  graph: () => api('/api/learning/graph'),
+  docs: (q) => api('/api/learning/docs' + (q ? '?q=' + encodeURIComponent(q) : '')),
+  doc: (id) => api('/api/learning/docs/' + id),
+  createDoc: (body) => api('/api/learning/docs', { method: 'POST', body }),
+  updateDoc: (id, body) => api('/api/learning/docs/' + id, { method: 'PATCH', body }),
+  deleteDoc: (id) => api('/api/learning/docs/' + id, { method: 'DELETE' }),
 }
 
 /** Human message for a failed request, by the contract's error codes. */

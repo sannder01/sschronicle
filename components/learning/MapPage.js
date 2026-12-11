@@ -14,6 +14,8 @@ import NodePanel from './NodePanel'
 import MapEditor from './MapEditor'
 import AssistantDialog from './AssistantDialog'
 import { MapCard } from './LearningHome'
+import DocCards from './docs/DocCards'
+import { useLearningTree } from './LearningLayout'
 import { KINDS, STATUSES, learningApi, errorText, ProgressBar, statusLabel } from './shared'
 import './learning.css'
 
@@ -30,7 +32,8 @@ function useWide() {
 }
 
 export default function MapPage({ id }) {
-  const { t, notify } = useApp(),
+  const { t, notify, language } = useApp(),
+    tree = useLearningTree(),
     router = useRouter(),
     params = useSearchParams(),
     wide = useWide()
@@ -242,6 +245,8 @@ export default function MapPage({ id }) {
     onDeleteMaterial: deleteMaterial,
     onAsk: (mode, nodeId) => setAiRequest({ mode, nodeId }),
     onSelect: setSelectedId,
+    docs: (data.docs || []).filter((d) => d.node_id === selected.id),
+    onNewDoc: () => tree?.createDoc(map.id, { node_id: selected.id, title: selected.title }),
   }
 
   return (
@@ -357,6 +362,38 @@ export default function MapPage({ id }) {
           )}
         </section>
       }
+
+      <section className="lm-docs" aria-label={t('Документы', 'Documents')}>
+        <div className="lm-docs-head">
+          <h2>{t('Документы', 'Documents')}</h2>
+          <div className="lm-docs-actions">
+            <Button variant="ghost" onClick={() => tree?.importWord(map.id)} disabled={tree?.busy}>
+              <span className="lt-word small">W</span>
+              {t('Из Word', 'From Word')}
+            </Button>
+            <Button variant="ghost" onClick={() => tree?.createDoc(map.id)} disabled={tree?.busy}>
+              <Icon name="plus" size={16} />
+              {t('Документ', 'Document')}
+            </Button>
+          </div>
+        </div>
+        {data.docs?.length ? (
+          <DocCards
+            docs={data.docs}
+            t={t}
+            language={language}
+            color={map.color}
+            topics={new Map(nodes.map((n) => [n.id, n.title]))}
+          />
+        ) : (
+          <p className="muted small">
+            {t(
+              'Конспекты, лекции и заметки к этой папке — как в Word: картинки, цвета, таблицы, стикеры. Можно импортировать .docx.',
+              'Notes and lectures for this folder, like in Word: pictures, colours, tables, stickers. You can import .docx.',
+            )}
+          </p>
+        )}
+      </section>
 
       <div className="lm-toolbar">
         <div className="segmented lm-seg" role="group" aria-label={t('Вид', 'View')}>
@@ -578,6 +615,7 @@ export default function MapPage({ id }) {
         maps={allMaps}
         onClose={() => setEditingMap(null)}
         onSaved={(saved) => {
+          tree?.reload()
           if (!editingMap?.id) router.push('/app/learning/' + saved.id)
           else load()
         }}

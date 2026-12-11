@@ -63,6 +63,7 @@ export default function GraphView({
   empty,
   structure = NO_STRUCTURE,
   canConnect,
+  directed = false,
 }) {
   const { t, notify } = useApp()
   const [settings, update] = useSettings()
@@ -421,16 +422,17 @@ export default function GraphView({
   async function connect(a, b) {
     const refusal = canConnect?.(a, b)
     if (refusal) return notify(refusal)
-    const [from_id, to_id] = a < b ? [a, b] : [b, a]
+    // Undirected links are stored once, smaller id first; directed ones keep the drag order.
+    const [from_id, to_id] = directed || a < b ? [a, b] : [b, a]
     if ([...links, ...structure].some((l) => l.from_id === from_id && l.to_id === to_id)) return
     const temp = { id: 'temp-' + Date.now(), from_id, to_id }
     setLinks((list) => [...list, temp])
     try {
       const created = await adapter.createLink(from_id, to_id)
       setLinks((list) => list.map((l) => (l.id === temp.id ? created : l)))
-    } catch {
+    } catch (err) {
       setLinks((list) => list.filter((l) => l.id !== temp.id))
-      notify(t('Не удалось создать связь', 'Could not create the link'), 'error')
+      if (!err?.shown) notify(t('Не удалось создать связь', 'Could not create the link'), 'error')
     }
   }
   async function cut(link) {

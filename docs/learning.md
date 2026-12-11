@@ -115,3 +115,36 @@ GROQ_MODEL=openai/gpt-oss-120b   # optional
 - `own_stats` on the map list uses the same stats shape as `stats`, restricted to that map's nodes.
 - Applying suggestions inserts new nodes with `not_started`; unresolved or cyclic parent references fail the transaction. Duplicate, cyclic, and over-limit dependency edges are skipped.
 - Map depth is counted with roots at level 1, and moving a map checks the full descendant height.
+
+## Documents (migration `migrations/015_learning_docs.sql`)
+
+Word-like pages in the learning section. A document lives in a map (shown as a folder in the
+section's tree) or at the top level (`map_id` null), and may be attached to one topic of that
+map (`node_id`). Code: `lib/learning-docs.js`, shared whitelist `lib/learning-docs/format.mjs`,
+editor `components/learning/docs/`.
+
+```
+learning_docs
+  id SERIAL PK, user_id → users ON DELETE CASCADE
+  map_id → learning_maps ON DELETE CASCADE (NULL = top level)
+  node_id → learning_nodes ON DELETE SET NULL (must be in map_id)
+  title VARCHAR(160), document JSONB (Tiptap), stickers JSONB, paper plain|lined|grid|dots,
+  font sans|serif|hand, content TEXT (plain text for search), version INT, position INT, timestamps
+```
+
+| Method & path                   | Body                                                                                  | Response                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET `/api/learning/docs?q=`     | —                                                                                     | `[doc meta + excerpt]`, `q` searches title and text                                                                                            |
+| POST `/api/learning/docs`       | `{title?, map_id?, node_id?, document?, stickers?, paper?, font?}`                    | full doc, 201 (≤500 per user, body ≤4.6 MB)                                                                                                    |
+| GET `/api/learning/docs/:id`    | —                                                                                     | full doc + `breadcrumbs:[{id,title,color}]` + `node:{id,title,status}\|null`                                                                   |
+| PATCH `/api/learning/docs/:id`  | `{version, title?, document?, stickers?, paper?, font?}` and/or `{map_id?, node_id?}` | doc meta. Content changes need the current `version` and bump it (409 `VERSION_CONFLICT` with `current`); moving needs no version and keeps it |
+| DELETE `/api/learning/docs/:id` | —                                                                                     | `{ok:true}`                                                                                                                                    |
+| GET `/api/learning/tree`        | —                                                                                     | `{maps:[{id,parent_id,title,color,topic,archived_at,nodes,percent}], docs:[meta]}` for the sidebar                                             |
+| GET `/api/learning/graph`       | —                                                                                     | `{maps, nodes, edges, docs}` for the board's "Learning" view                                                                                   |
+
+The document is sanitized on save (and in the browser before sending): only known node types,
+marks and attributes survive; links are http/https/mailto; pictures are `data:image/(jpeg|png|webp|gif)`
+only (≤30 per document, ≤460k characters each); colours are normalised to `#rrggbb`; unknown wrappers
+keep their text. Stickers: ≤40, `note` (x 0–1 of the sheet width, y px, w 120–420, colour, text ≤600)
+or `stamp` (emoji, size 24–160). Word import (.docx ≤15 MB) runs in the browser with mammoth and goes
+through the same schema and sanitizer.

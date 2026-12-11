@@ -2,10 +2,12 @@
 // Details of one topic: status, kind, notes / learning goal, place in the tree, dependencies,
 // materials (notes and links) and assistant shortcuts. Used as a side panel or a sheet.
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useApp } from '@/components/AppContext'
 import { Button, Input, Select } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { KINDS, STATUSES, kindLabel, statusLabel } from './shared'
+import { DocGlyph } from './LearningLayout'
 
 function MaterialForm({ initial, onSave, onCancel, t }) {
   const [m, setM] = useState({ kind: 'link', title: '', url: '', body: '', ...initial })
@@ -100,6 +102,8 @@ export default function NodePanel({
   onAsk,
   onSelect,
   onClose,
+  docs = [],
+  onNewDoc,
 }) {
   const { t } = useApp()
   const [title, setTitle] = useState(node.title),
@@ -294,6 +298,28 @@ export default function NodePanel({
               ))}
             </ul>
           </>
+        )}
+      </section>
+
+      <section className="lm-node-section">
+        <h3>{t('Конспекты', 'Notes documents')}</h3>
+        {docs.length > 0 && (
+          <ul className="lm-node-docs">
+            {docs.map((d) => (
+              <li key={d.id}>
+                <Link href={'/app/learning/doc/' + d.id}>
+                  <DocGlyph />
+                  {d.title || t('Без названия', 'Untitled')}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {onNewDoc && (
+          <Button variant="ghost" onClick={onNewDoc}>
+            <Icon name="plus" size={16} />
+            {t('Новый конспект к теме', 'New notes for this topic')}
+          </Button>
         )}
       </section>
 

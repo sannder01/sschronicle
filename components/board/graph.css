@@ -361,3 +361,21 @@
   margin: 0 2px;
   background: var(--border);
 }
+
+/* Learning view: documents are hollow rings, topics are coloured by status */
+.graph-node.doc .graph-dot {
+  fill: var(--surface);
+  stroke: var(--node-color);
+  stroke-width: 2.5px;
+}
+.graph-node.topic.done .graph-dot {
+  opacity: 0.85;
+}
+.board-mode {
+  margin-top: 10px;
+}
+.board-mode button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

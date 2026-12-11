@@ -9,6 +9,8 @@ import Icon from '@/components/Icon'
 import MapEditor from './MapEditor'
 import { learningApi, ProgressBar, ProgressRing, statusLabel } from './shared'
 import './learning.css'
+import DocCards from './docs/DocCards'
+import { useLearningTree } from './LearningLayout'
 
 export function MapCard({ map, t, sections }) {
   const s = map.stats || {}
@@ -36,7 +38,8 @@ export function MapCard({ map, t, sections }) {
 }
 
 export default function LearningHome() {
-  const { t } = useApp(),
+  const { t, language } = useApp(),
+    tree = useLearningTree(),
     router = useRouter()
   const [maps, setMaps] = useState(null),
     [summary, setSummary] = useState(null),
@@ -146,6 +149,35 @@ export default function LearningHome() {
               </p>
             )}
           </div>
+        </section>
+      )}
+
+      {tree?.tree?.docs?.length > 0 && (
+        <section className="lm-docs" aria-label={t('Недавние документы', 'Recent documents')}>
+          <div className="lm-docs-head">
+            <h2>{t('Недавние документы', 'Recent documents')}</h2>
+            <div className="lm-docs-actions">
+              <Button variant="ghost" onClick={() => tree.importWord(null)} disabled={tree.busy}>
+                <span className="lt-word small">W</span>
+                {t('Из Word', 'From Word')}
+              </Button>
+              <Button variant="ghost" onClick={() => tree.createDoc(null)} disabled={tree.busy}>
+                <Icon name="plus" size={16} />
+                {t('Документ', 'Document')}
+              </Button>
+            </div>
+          </div>
+          <DocCards
+            docs={[...tree.tree.docs]
+              .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+              .slice(0, 6)
+              .map((d) => {
+                const m = tree.tree.maps.find((x) => x.id === d.map_id)
+                return { ...d, color: m?.color, place: m?.title }
+              })}
+            t={t}
+            language={language}
+          />
         </section>
       )}
 

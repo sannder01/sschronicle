@@ -2,7 +2,8 @@
 // Board page: task folders and tasks as one graph, like Obsidian's graph view.
 // Every folder and task is a dot. Nesting (task in folder, folder in folder) is drawn
 // as fixed lines; hand-made links join a task to a task or a folder to a folder.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useApp } from '@/components/AppContext'
 import { useTasks } from '@/components/tasks/TasksContext'
 import { Button } from '@/components/ui'
@@ -12,6 +13,9 @@ import FolderEditor from '@/components/tasks/FolderEditor'
 import { api } from '@/lib/client'
 import { displayDate } from '@/lib/dates'
 import GraphView from './GraphView'
+import LearningBoard from './LearningBoard'
+
+const MODE_KEY = 'chronicle.board.mode'
 
 // Board node ids: tasks keep their id, folders are negative so both fit one id space.
 const folderNode = (id) => -Number(id)
@@ -65,7 +69,21 @@ export default function BoardPage() {
   const { t, language } = useApp(),
     { tasks, folders, loading, error, reload } = useTasks()
   const [editingTask, setEditingTask] = useState(null),
-    [editingFolder, setEditingFolder] = useState(null)
+    [editingFolder, setEditingFolder] = useState(null),
+    [mode, setModeState] = useState('tasks')
+  useEffect(() => {
+    try {
+      const saved =
+        new URLSearchParams(location.search).get('view') || localStorage.getItem(MODE_KEY)
+      if (saved === 'learning') setModeState('learning')
+    } catch {}
+  }, [])
+  const setMode = (next) => {
+    setModeState(next)
+    try {
+      localStorage.setItem(MODE_KEY, next)
+    } catch {}
+  }
 
   // ---------- items for the canvas ----------
   const items = useMemo(() => {
@@ -152,42 +170,81 @@ export default function BoardPage() {
     <div className="page board-page">
       <header className="board-header">
         <div>
-          <p className="eyebrow">{t('Граф папок и задач', 'Graph of folders and tasks')}</p>
+          <p className="eyebrow">
+            {mode === 'learning'
+              ? t('Граф карт, тем и документов', 'Graph of maps, topics and documents')
+              : t('Граф папок и задач', 'Graph of folders and tasks')}
+          </p>
           <h1>{t('Доска', 'Board')}</h1>
+          <div
+            className="segmented board-mode"
+            role="group"
+            aria-label={t('Что показать', 'What to show')}
+          >
+            {[
+              ['tasks', t('Задачи', 'Tasks'), 'tasks'],
+              ['learning', t('Обучение', 'Learning'), 'learning'],
+            ].map(([value, label, icon]) => (
+              <button
+                key={value}
+                className={mode === value ? 'selected' : ''}
+                aria-pressed={mode === value}
+                onClick={() => setMode(value)}
+              >
+                <Icon name={icon} size={16} />
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="board-day-nav">
-          <Button onClick={() => setEditingFolder({ name: '', color: '#007aff', parent_id: null })}>
-            <Icon name="folder" size={18} />
-            {t('Новая папка', 'New folder')}
-          </Button>
-          <Button variant="primary" onClick={() => setEditingTask({})}>
-            <Icon name="plus" size={18} />
-            {t('Новая задача', 'New task')}
-          </Button>
-        </div>
+        {mode === 'learning' ? (
+          <div className="board-day-nav">
+            <Link href="/app/learning" className="button button-primary">
+              <Icon name="learning" size={18} />
+              {t('Открыть обучение', 'Open learning')}
+            </Link>
+          </div>
+        ) : (
+          <div className="board-day-nav">
+            <Button
+              onClick={() => setEditingFolder({ name: '', color: '#007aff', parent_id: null })}
+            >
+              <Icon name="folder" size={18} />
+              {t('Новая папка', 'New folder')}
+            </Button>
+            <Button variant="primary" onClick={() => setEditingTask({})}>
+              <Icon name="plus" size={18} />
+              {t('Новая задача', 'New task')}
+            </Button>
+          </div>
+        )}
       </header>
 
-      <GraphView
-        items={items}
-        structure={structure}
-        canConnect={canConnect}
-        loading={loading}
-        error={error}
-        onRetry={reload}
-        adapter={adapter}
-        onOpen={edit}
-        empty={
-          <>
-            <h2>{t('На доске пусто', 'The board is empty')}</h2>
-            <p className="muted">
-              {t(
-                'Создайте папку или задачу. Каждая станет точкой на графе, а вложенность и связи — линиями.',
-                'Create a folder or a task. Each becomes a dot on the graph; nesting and links become lines.',
-              )}
-            </p>
-          </>
-        }
-      />
+      {mode === 'learning' ? (
+        <LearningBoard />
+      ) : (
+        <GraphView
+          items={items}
+          structure={structure}
+          canConnect={canConnect}
+          loading={loading}
+          error={error}
+          onRetry={reload}
+          adapter={adapter}
+          onOpen={edit}
+          empty={
+            <>
+              <h2>{t('На доске пусто', 'The board is empty')}</h2>
+              <p className="muted">
+                {t(
+                  'Создайте папку или задачу. Каждая станет точкой на графе, а вложенность и связи — линиями.',
+                  'Create a folder or a task. Each becomes a dot on the graph; nesting and links become lines.',
+                )}
+              </p>
+            </>
+          }
+        />
+      )}
 
       {editingTask && (
         <TaskEditor
