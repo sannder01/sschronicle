@@ -11,6 +11,7 @@ import { learningApi, ProgressBar, ProgressRing, statusLabel } from './shared'
 import './learning.css'
 import DocCards from './docs/DocCards'
 import { useLearningTree } from './LearningLayout'
+import SubjectStates from './SubjectStates'
 
 export function MapCard({ map, t, sections }) {
   const s = map.stats || {}
@@ -151,6 +152,8 @@ export default function LearningHome() {
           </div>
         </section>
       )}
+
+      <SubjectStates />
 
       {tree?.tree?.docs?.length > 0 && (
         <section className="lm-docs" aria-label={t('Недавние документы', 'Recent documents')}>

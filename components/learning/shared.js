@@ -61,6 +61,10 @@ export const learningApi = {
   createDoc: (body) => api('/api/learning/docs', { method: 'POST', body }),
   updateDoc: (id, body) => api('/api/learning/docs/' + id, { method: 'PATCH', body }),
   deleteDoc: (id) => api('/api/learning/docs/' + id, { method: 'DELETE' }),
+  subjects: () => api('/api/learning/subjects'),
+  createSubject: (body) => api('/api/learning/subjects', { method: 'POST', body }),
+  updateSubject: (id, body) => api('/api/learning/subjects/' + id, { method: 'PATCH', body }),
+  deleteSubject: (id) => api('/api/learning/subjects/' + id, { method: 'DELETE' }),
 }
 
 /** Human message for a failed request, by the contract's error codes. */

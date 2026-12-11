@@ -28,6 +28,8 @@ import { prepareImage, imageFiles, countImages } from './images'
 import Ribbon from './Ribbon'
 import Stickers, { newStickerId } from './Stickers'
 
+const DARK_KEY = 'chronicle.doc.dark'
+
 const hand = Caveat({ subsets: ['latin', 'cyrillic'], variable: '--doc-hand', display: 'swap' })
 const serif = Lora({ subsets: ['latin', 'cyrillic'], variable: '--doc-serif', display: 'swap' })
 
@@ -86,6 +88,7 @@ export default function DocEditor({ id }) {
     [title, setTitle] = useState(''),
     [paper, setPaper] = useState('plain'),
     [font, setFont] = useState('sans'),
+    [dark, setDark] = useState(false),
     [stickers, setStickers] = useState([]),
     [status, setStatus] = useState('saved'),
     [savedAt, setSavedAt] = useState(null),
@@ -276,6 +279,20 @@ export default function DocEditor({ id }) {
       setError(err)
     }
   }, [id])
+  // dark sheet: a per-device viewing preference, not part of the document
+  useEffect(() => {
+    try {
+      setDark(localStorage.getItem(DARK_KEY) === '1')
+    } catch {}
+  }, [])
+  const toggleDark = () =>
+    setDark((on) => {
+      try {
+        localStorage.setItem(DARK_KEY, on ? '0' : '1')
+      } catch {}
+      return !on
+    })
+
   useEffect(() => {
     load()
   }, [load])
@@ -534,6 +551,15 @@ export default function DocEditor({ id }) {
           </Button>
           <Button
             variant="ghost"
+            onClick={toggleDark}
+            aria-pressed={dark}
+            aria-label={t('Тёмный лист', 'Dark sheet')}
+            title={dark ? t('Светлый лист', 'Light sheet') : t('Тёмный лист', 'Dark sheet')}
+          >
+            <Icon name={dark ? 'sun' : 'moon'} size={17} />
+          </Button>
+          <Button
+            variant="ghost"
             onClick={() => (flush(), setTimeout(() => window.print(), 50))}
             title={t('Печать или сохранить как PDF', 'Print or save as PDF')}
           >
@@ -580,7 +606,7 @@ export default function DocEditor({ id }) {
       <div className="doc-desk">
         <article
           ref={sheet}
-          className={`doc-sheet paper-${paper} font-${font}`}
+          className={`doc-sheet paper-${paper} font-${font}${dark ? ' sheet-dark' : ''}`}
           style={{ minHeight: Math.max(1000, lowest + 80) }}
         >
           <textarea

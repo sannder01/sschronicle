@@ -148,3 +148,23 @@ only (≤30 per document, ≤460k characters each); colours are normalised to `#
 keep their text. Stickers: ≤40, `note` (x 0–1 of the sheet width, y px, w 120–420, colour, text ≤600)
 or `stamp` (emoji, size 24–160). Word import (.docx ≤15 MB) runs in the browser with mammoth and goes
 through the same schema and sanitizer.
+
+## Subject states (migration `migrations/016_learning_subjects.sql`)
+
+A plain self-assessed list on the learning home page ("Как дела по предметам"), not tied to maps.
+Table `learning_subjects`: `id`, `user_id`, `title` (1–120), `state` (`ok` | `improve` | `bad`),
+`note` (0–300), `created_at`, `updated_at`. At most 100 per user (`409 LIMIT_REACHED`).
+Listed in creation order. Code: `lib/learning-subjects.js`, `components/learning/SubjectStates.js`.
+
+| Route                               | Body                            | Result                            |
+| ----------------------------------- | ------------------------------- | --------------------------------- |
+| `GET /api/learning/subjects`        | —                               | array                             |
+| `POST /api/learning/subjects`       | `{title, state?, note?}`        | `201` subject                     |
+| `PATCH /api/learning/subjects/:id`  | any of `title`, `state`, `note` | subject; `404` if not the owner's |
+| `DELETE /api/learning/subjects/:id` | —                               | `{ok:true}`                       |
+
+The UI deletes after 5 s so the toast's "Вернуть" (Undo) can cancel it; leaving the page sends
+pending deletions at once.
+
+The document editor's dark sheet is a per-device viewing preference (`localStorage`
+`chronicle.doc.dark`), not stored with the document; printing always uses the light sheet.

@@ -1144,3 +1144,246 @@
   margin: 0 2px;
   background: var(--border);
 }
+
+/* ---------- Subject states: how each subject is going ---------- */
+.ls-panel {
+  --ok: #34c759;
+  --improve: #ff9f0a;
+  --bad: #ff453a;
+  padding: 18px 20px 16px;
+  margin-bottom: 22px;
+}
+.ls-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-bottom: 10px;
+}
+.ls-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.ls-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ls-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ls-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.ls-count.ok,
+.ls-row.ok {
+  --c: var(--ok);
+}
+.ls-count.improve,
+.ls-row.improve {
+  --c: var(--improve);
+}
+.ls-count.bad,
+.ls-row.bad {
+  --c: var(--bad);
+}
+.ls-empty {
+  margin: 4px 0 12px;
+  font-size: 14px;
+}
+.ls-list {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.ls-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr) auto auto 28px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ls-bar {
+  align-self: stretch;
+  background: var(--c);
+}
+.ls-main {
+  display: grid;
+  min-width: 0;
+}
+.ls-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.ls-row input:hover {
+  border-color: var(--border);
+}
+.ls-row input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  outline: none;
+}
+.ls-row .ls-name {
+  font-weight: 650;
+  font-size: 15px;
+}
+.ls-row .ls-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ls-row .ls-note:focus {
+  color: var(--text);
+}
+.ls-states {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.ls-state {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast, 0.15s),
+    color var(--dur-fast, 0.15s);
+}
+.ls-state:hover {
+  color: var(--text);
+}
+.ls-state[aria-checked='true'] {
+  background: var(--s);
+  color: #fff;
+}
+.ls-state.ok {
+  --s: var(--ok);
+}
+.ls-state.improve {
+  --s: var(--improve);
+}
+.ls-state.bad {
+  --s: var(--bad);
+}
+.ls-state.ok[aria-checked='true'],
+.ls-state.improve[aria-checked='true'] {
+  color: #1d1d1f;
+}
+.ls-when {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ls-remove {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+.ls-row:hover .ls-remove,
+.ls-remove:focus-visible {
+  opacity: 1;
+}
+.ls-remove:hover {
+  background: var(--surface);
+  color: var(--danger, #ff453a);
+}
+.ls-add {
+  display: flex;
+  gap: 8px;
+}
+.ls-add input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.ls-add input:focus {
+  border-style: solid;
+  border-color: var(--accent);
+  outline: none;
+}
+.ls-add-btn {
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ls-add-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (hover: none) {
+  .ls-remove {
+    opacity: 1;
+  }
+}
+@media (max-width: 640px) {
+  .ls-row {
+    grid-template-columns: 4px minmax(0, 1fr) 28px;
+    row-gap: 8px;
+  }
+  .ls-states {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .ls-when {
+    grid-column: 3;
+    grid-row: 2;
+    display: none;
+  }
+  .ls-remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .ls-bar {
+    grid-row: 1 / span 2;
+  }
+}

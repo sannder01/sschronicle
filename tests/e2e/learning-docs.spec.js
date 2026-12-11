@@ -95,6 +95,7 @@ test('learning docs UI: tree, Word-like editing, stickers, pictures, Word import
   page,
   playwright,
 }) => {
+  test.setTimeout(180000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   const api = await client(playwright)
@@ -163,6 +164,21 @@ test('learning docs UI: tree, Word-like editing, stickers, pictures, Word import
   const marks = stored.document.content[0].content[0].marks.map((m) => m.type).sort()
   expect(marks).toEqual(['bold', 'highlight', 'textStyle'])
   expect(stored.map_id).toBe(map.id)
+
+  // dark sheet: a viewing preference kept on the device
+  const sheet = page.locator('.doc-sheet')
+  const darkToggle = page.getByRole('button', { name: 'Тёмный лист' })
+  await darkToggle.click()
+  await expect(darkToggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(sheet).toHaveClass(/sheet-dark/)
+  await expect(sheet).toHaveCSS('background-color', 'rgb(29, 32, 39)')
+  // red ink under the yellow marker turns dark to stay readable
+  await expect(prose.getByText('Предел функции')).toHaveCSS('color', 'rgb(29, 29, 31)')
+  await page.reload()
+  await expect(sheet).toHaveClass(/sheet-dark/)
+  await page.screenshot({ path: test.info().outputPath('dark-sheet.png') })
+  await darkToggle.click()
+  await expect(sheet).not.toHaveClass(/sheet-dark/)
 
   // attach the document to a topic in its properties
   await page.getByRole('button', { name: 'Свойства документа' }).click()
