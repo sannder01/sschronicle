@@ -32,6 +32,13 @@ function errorText(err, t) {
 }
 
 function result(r, t) {
+  if (r.deleted !== undefined)
+    return t(
+      `Удалено задач: ${r.deleted}.` +
+        (r.kept_xp ? ` XP за выполненные (${r.kept_xp}) остался у вас.` : ''),
+      `Tasks deleted: ${r.deleted}.` +
+        (r.kept_xp ? ` XP for completed ones (${r.kept_xp}) is kept.` : ''),
+    )
   return t(
     `Новых задач: ${r.created}, обновлено: ${r.updated}.`,
     `New tasks: ${r.created}, updated: ${r.updated}.`,
@@ -44,6 +51,7 @@ export default function CalendarFeeds({ open, onClose, onImported }) {
     [url, setUrl] = useState(''),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(null),
+    [armed, setArmed] = useState(null), // 'all' or a feed id: the second click deletes
     file = useRef(null)
 
   useEffect(() => {
@@ -83,11 +91,20 @@ export default function CalendarFeeds({ open, onClose, onImported }) {
       setFeeds((list) => list.map((f) => (f.id === feed.id ? r.feed : f)))
       return r
     })
-  const remove = (feed) =>
+  const remove = (feed) => {
+    if (armed !== feed.id) return setArmed(feed.id)
+    setArmed(null)
     run(async () => {
-      await api('/api/calendar-feeds/' + feed.id, { method: 'DELETE' })
+      const r = await api('/api/calendar-feeds/' + feed.id, { method: 'DELETE' })
       setFeeds((list) => list.filter((f) => f.id !== feed.id))
+      return r
     })
+  }
+  const removeAll = () => {
+    if (armed !== 'all') return setArmed('all')
+    setArmed(null)
+    run(() => api('/api/calendar-feeds/import', { method: 'DELETE' }))
+  }
   const upload = (e) => {
     const f = e.target.files?.[0]
     e.target.value = ''
@@ -200,18 +217,49 @@ export default function CalendarFeeds({ open, onClose, onImported }) {
                 <Button variant="ghost" disabled={busy} onClick={() => sync(f)}>
                   {t('Обновить', 'Refresh')}
                 </Button>
-                <Button
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => remove(f)}
-                  aria-label={t('Отключить', 'Disconnect') + ' ' + (f.host || f.name)}
-                >
-                  <Icon name="close" size={16} />
-                </Button>
+                {armed === f.id ? (
+                  <Button variant="danger" disabled={busy} onClick={() => remove(f)}>
+                    {t('Удалить с задачами', 'Delete with tasks')}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => remove(f)}
+                    aria-label={t('Отключить', 'Disconnect') + ' ' + (f.host || f.name)}
+                  >
+                    <Icon name="close" size={16} />
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
         )}
+        {feeds.length > 0 && armed !== null && armed !== 'all' && (
+          <p className="feeds-hint">
+            {t(
+              'Ссылка отключится, а задачи из неё удалятся. XP за уже выполненные останется.',
+              'The link is removed together with its tasks. XP for completed ones is kept.',
+            )}
+          </p>
+        )}
+        <div className="feeds-danger">
+          <Button
+            variant={armed === 'all' ? 'danger' : 'ghost'}
+            disabled={busy}
+            onClick={removeAll}
+          >
+            <Icon name="trash" size={16} />
+            {armed === 'all'
+              ? t('Точно удалить все задачи из LMS?', 'Really delete all LMS tasks?')
+              : t('Удалить все задачи из LMS', 'Delete all LMS tasks')}
+          </Button>
+          {armed === 'all' && (
+            <Button variant="ghost" onClick={() => setArmed(null)}>
+              {t('Отмена', 'Cancel')}
+            </Button>
+          )}
+        </div>
       </div>
     </Dialog>
   )

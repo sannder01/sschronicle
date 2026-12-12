@@ -2430,3 +2430,18 @@ input[type='checkbox']:active {
 .feeds-name small {
   color: var(--muted);
 }
+
+.feeds-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.feeds-danger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}

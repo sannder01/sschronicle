@@ -7,6 +7,5 @@ export const POST = api(async (req, { params }, { user }) =>
   json(await syncUserFeed(user.id, params.id)),
 )
 export const DELETE = api(async (req, { params }, { user }) => {
-  await deleteFeed(user.id, params.id)
-  return json({ ok: true })
+  return json({ ok: true, ...(await deleteFeed(user.id, params.id)) })
 })

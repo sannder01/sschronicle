@@ -104,6 +104,16 @@ test('LMS import: .ics file creates tasks once, updates them, links are checked'
   expect(mine).toHaveLength(1)
   expect(mine[0]).toMatchObject({ source: 'lms', title: `${tag} · Calculus 2` })
 
+  // removing imported tasks keeps the XP already earned for them
+  await call(api, `/api/tasks/${mine[0].id}`, 'PATCH', { completed: true, priority: 'high' })
+  const xpBefore = (await call(api, '/api/profile')).stats.xp
+  const removed = await call(api, '/api/calendar-feeds/import', 'DELETE')
+  expect(removed.deleted).toBeGreaterThanOrEqual(1)
+  expect(removed.kept_xp).toBeGreaterThanOrEqual(50)
+  const left = await call(api, '/api/tasks')
+  expect((Array.isArray(left) ? left : left.tasks).some((x) => x.title.startsWith(tag))).toBe(false)
+  expect((await call(api, '/api/profile')).stats.xp).toBe(xpBefore)
+
   await call(api, '/api/calendar-feeds/import', 'POST', { ics: 'hello' }, 422)
   for (const url of [
     'http://example.com/cal.ics',
