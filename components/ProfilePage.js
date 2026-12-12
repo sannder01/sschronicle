@@ -434,6 +434,7 @@ export default function ProfilePage() {
               </p>
             )}
           </section>
+          <AIAppsPanel t={t} />
           <ChatGPTPanel t={t} />
           <AiKeyPanel t={t} />
           <section className="panel settings-panel">
@@ -558,17 +559,123 @@ export default function ProfilePage() {
   )
 }
 
-const CHRONICLE_MCP_PROMPT = `Создай MCP-интеграцию для моего сайта Chronicle: https://<домен-сайта>.
-
-Серверный мост Chronicle принимает POST https://<домен-сайта>/api/chatgpt с JSON {"name":"имя_инструмента","arguments":{...}} и отвечает JSON {"result":...}. Для каждого вызова передавай Authorization: Bearer <CHRONICLE_BRIDGE_TOKEN> и X-Chronicle-Verified-Email: <подтверждённый email пользователя>. Секрет CHRONICLE_BRIDGE_TOKEN задаётся только в секретах хостинга интеграции и должен совпадать с секретом Chronicle. Не помещай его в настройки клиента или браузер.
-
-Подключи инструменты к серверному API Chronicle, а не к базе данных напрямую. Интеграция должна использовать проверенную платформой личность пользователя и передавать подтверждённый email серверу. Не принимай user_id или email из аргументов инструмента. Секрет сервера храни только в защищённых переменных окружения; никогда не отправляй его в браузер, логи или ответы инструментов.
-
-Нужны инструменты: проверить подключение; привязать аккаунт одноразовым кодом из Chronicle → Профиль → ChatGPT; читать, создавать, изменять и удалять задачи; читать, создавать, изменять и переносить в корзину заметки; читать и создавать папки. Для изменения задачи сначала прочитай её и передай актуальный updated_at. Для изменения заметки используй текущую version. Не повторяй изменяющие запросы после неопределённого таймаута.
-
-При первой привязке попроси пользователя создать код в Chronicle и передать его тебе. Передай код только инструменту привязки, не сохраняй его и не включай в логи. Код одноразовый и действует 10 минут. Проверяй статус привязки перед доступом к данным. При отключении аккаунта доступ должен прекращаться сразу.
-
-Опиши, какие настройки сервера нужны, как безопасно развернуть интеграцию и как подключить её в выбранном ИИ-клиенте. Не утверждай, что подключение или изменение данных удалось, пока сервер не вернул успешный ответ.`
+function AIAppsPanel({ t }) {
+  const [apps, setApps] = useState(null),
+    [copied, setCopied] = useState(false),
+    [busy, setBusy] = useState(false)
+  const [origin, setOrigin] = useState('')
+  const url = origin + '/api/mcp'
+  const load = () =>
+    api('/api/profile/ai-apps')
+      .then(setApps)
+      .catch(() => setApps([]))
+  useEffect(() => {
+    setOrigin(window.location.origin)
+    load()
+  }, [])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {}
+  }
+  async function revoke(id) {
+    setBusy(true)
+    try {
+      await api('/api/profile/ai-apps?id=' + encodeURIComponent(id), { method: 'DELETE' })
+      await load()
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="panel glass settings-panel ai-apps">
+      <h2>{t('ИИ-приложения', 'AI apps')}</h2>
+      <p>
+        {t(
+          'Подключите Chronicle к ChatGPT, Codex или Claude: они смогут читать и менять ваши задачи, заметки и папки. Вход через ваш аккаунт Chronicle, без кодов.',
+          'Connect Chronicle to ChatGPT, Codex or Claude so they can read and change your tasks, notes and folders. You sign in with your Chronicle account, no codes.',
+        )}
+      </p>
+      <div className="ai-url">
+        <code aria-label={t('Адрес MCP-сервера', 'MCP server address')}>{url}</code>
+        <Button onClick={copy}>
+          {copied ? t('Скопировано', 'Copied') : t('Копировать', 'Copy')}
+        </Button>
+      </div>
+      <details className="settings-help">
+        <summary>Claude</summary>
+        <ol className="muted">
+          <li>
+            {t(
+              'claude.ai → Настройки → Коннекторы → «Добавить свой коннектор»',
+              'claude.ai → Settings → Connectors → “Add custom connector”',
+            )}
+          </li>
+          <li>
+            {t(
+              'Название Chronicle, адрес — ссылка выше → «Добавить» → «Подключить»',
+              'Name Chronicle, URL above → Add → Connect',
+            )}
+          </li>
+          <li>
+            {t('В Claude Code: ', 'In Claude Code: ')}
+            <code>claude mcp add --transport http chronicle {url}</code>
+            {t(', затем /mcp → Authenticate', ', then /mcp → Authenticate')}
+          </li>
+        </ol>
+      </details>
+      <details className="settings-help">
+        <summary>ChatGPT / Codex</summary>
+        <ol className="muted">
+          <li>
+            {t(
+              'ChatGPT → Настройки → Приложения и коннекторы → Расширенные → включите «Режим разработчика»',
+              'ChatGPT → Settings → Apps & Connectors → Advanced → turn on Developer mode',
+            )}
+          </li>
+          <li>
+            {t(
+              '«Создать»: название Chronicle, адрес — ссылка выше, аутентификация OAuth',
+              '“Create”: name Chronicle, URL above, authentication OAuth',
+            )}
+          </li>
+          <li>
+            {t('В Codex CLI: ', 'In Codex CLI: ')}
+            <code>codex mcp add chronicle --url {url}</code>
+            {t(', затем ', ', then ')}
+            <code>codex mcp login chronicle</code>
+          </li>
+        </ol>
+      </details>
+      <h3 className="ai-apps-title">{t('Подключены', 'Connected')}</h3>
+      {apps === null ? (
+        <p className="muted">{t('Загрузка…', 'Loading…')}</p>
+      ) : apps.length ? (
+        <ul className="ai-apps-list">
+          {apps.map((a) => (
+            <li key={a.grant_id}>
+              <span>
+                <strong>{a.client_name}</strong>
+                <small>
+                  {a.last_used_at
+                    ? t('Был активен ', 'Last used ') + new Date(a.last_used_at).toLocaleString()
+                    : t('Ещё не использовался', 'Not used yet')}
+                </small>
+              </span>
+              <Button disabled={busy} onClick={() => revoke(a.grant_id)}>
+                {t('Отключить', 'Disconnect')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">{t('Пока ничего не подключено', 'Nothing connected yet')}</p>
+      )}
+    </section>
+  )
+}
 
 function ChatGPTPanel({ t }) {
   const [state, setState] = useState(null),
@@ -600,7 +707,7 @@ function ChatGPTPanel({ t }) {
   }, [])
   return (
     <section className="panel glass settings-panel">
-      <h2>ChatGPT</h2>
+      <h2>{t('ChatGPT (старый способ, по коду)', 'ChatGPT (legacy, link code)')}</h2>
       <span className={`status-badge ${state?.connected ? 'connected' : ''}`}>
         {state?.connected ? t('Подключён', 'Connected') : t('Не подключён', 'Not connected')}
       </span>
@@ -648,16 +755,6 @@ function ChatGPTPanel({ t }) {
         </div>
       )}
       {error && <p className="form-error">{error}</p>}
-      <details className="settings-help">
-        <summary>{t('Инструкция для подключения других ИИ', 'Instructions for connecting other AI clients')}</summary>
-        <p className="muted">
-          {t(
-            'Скопируйте промпт в ИИ-помощник для настройки MCP-интеграции с Chronicle. Замените адрес сайта на свой.',
-            'Copy this prompt into an AI coding assistant to set up an MCP integration with Chronicle. Replace the site address with yours.',
-          )}
-        </p>
-        <pre className="settings-prompt">{CHRONICLE_MCP_PROMPT}</pre>
-      </details>
     </section>
   )
 }

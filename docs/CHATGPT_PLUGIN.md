@@ -1,4 +1,31 @@
-# Chronicle plugin integration
+# Chronicle for AI apps (MCP)
+
+## Built-in MCP server (recommended)
+
+`https://<site>/api/mcp` is a Model Context Protocol server (Streamable HTTP, stateless JSON
+responses) with OAuth 2.1. Any MCP client that supports OAuth connects to it directly:
+ChatGPT / Codex (developer mode connectors, `codex mcp add chronicle --url …`), Claude
+(custom connectors, `claude mcp add --transport http chronicle …`).
+
+- Discovery: `/.well-known/oauth-protected-resource` (RFC 9728) and
+  `/.well-known/oauth-authorization-server` (RFC 8414). A request without a token gets
+  `401` with `WWW-Authenticate: Bearer resource_metadata=…`.
+- `POST /api/oauth/register`: dynamic client registration (RFC 7591), public clients only,
+  https redirect URIs (http only for loopback), 20 registrations per IP per hour.
+- `/oauth/authorize`: the user signs in with Google if needed and approves the app. PKCE
+  S256 is required; codes are single-use (burnt even by a failed attempt) and live 5 min.
+- `POST /api/oauth/token`: `authorization_code` and `refresh_token`. Access tokens 1 h,
+  refresh tokens 60 days, rotated on every refresh (the old pair stops working).
+  `POST /api/oauth/revoke` (RFC 7009).
+- Only SHA-256 hashes of codes and tokens are stored (migration 019). Profile → «ИИ-приложения»
+  lists approved apps and disconnects them immediately.
+- Tools are the same as below (`lib/integrations/chronicle.mjs`), run for the approved user;
+  `link_account` is not offered because OAuth already identifies the user. 120 calls/min.
+
+No secrets have to be configured for this path.
+
+## Legacy ChatGPT bridge (link code)
+
 
 The private Chronicle plugin exposes eleven MCP tools for tasks, notes and folders.
 Its Site-hosted MCP transport calls `POST /api/chatgpt` on the existing Railway

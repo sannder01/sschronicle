@@ -96,6 +96,9 @@ export default function LandingPage() {
     [selected, setSelected] = useState('lab'),
     [latest, setLatest] = useState(null)
   const t = (ru, en) => (language === 'ru' ? ru : en)
+  // After sign-in, return to an approval screen (e.g. an AI app asking for access).
+  const next = params.get('next')
+  const target = next && /^\/oauth\/authorize\?[^\\]*$/.test(next) ? next : '/app'
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -111,8 +114,8 @@ export default function LandingPage() {
     return () => media.removeEventListener('change', update)
   }, [])
   useEffect(() => {
-    if (status === 'authenticated') router.replace('/app')
-  }, [status, router])
+    if (status === 'authenticated') router.replace(target)
+  }, [status, router, target])
   useEffect(() => {
     let alive = true
     fetch('/api/lab?limit=3')
@@ -129,7 +132,7 @@ export default function LandingPage() {
     setError('')
     setDismissed(false)
     try {
-      await signIn('google', { callbackUrl: '/app' })
+      await signIn('google', { callbackUrl: target })
     } catch {
       setError(
         t(

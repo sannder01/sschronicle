@@ -2445,3 +2445,119 @@ input[type='checkbox']:active {
   padding-top: 14px;
   border-top: 1px solid var(--border);
 }
+
+/* ---------- OAuth approval screen ---------- */
+.consent-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.consent-card {
+  width: min(440px, 100%);
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--glass, var(--surface));
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: var(--shadow);
+}
+.consent-card h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.consent-card h1 span {
+  color: var(--accent);
+}
+.consent-logo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 22px;
+}
+.consent-user {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  font-size: 14px;
+}
+.consent-user small {
+  color: var(--muted);
+}
+.consent-list {
+  margin: 18px 0;
+  padding: 14px 16px 14px 34px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.consent-note {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.consent-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.ai-url {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+}
+.ai-url code {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ai-apps ol {
+  padding-left: 20px;
+  line-height: 1.7;
+  font-size: 13px;
+}
+.ai-apps ol code {
+  overflow-wrap: anywhere;
+}
+.ai-apps-title {
+  font-size: 14px;
+  margin: 16px 0 8px;
+}
+.ai-apps-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ai-apps-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.ai-apps-list li > span {
+  display: grid;
+  min-width: 0;
+}
+.ai-apps-list small {
+  color: var(--muted);
+}
