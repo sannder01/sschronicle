@@ -104,8 +104,23 @@ export async function POST(req) {
   }
 }
 
-// No server-initiated stream and no sessions: GET/DELETE are not offered.
-export const GET = () =>
+// No server-initiated stream and no sessions. A person opening the address in a browser gets
+// a short explanation instead of an empty error.
+export function GET(req) {
+  if ((req.headers.get('accept') || '').includes('text/html')) {
+    const url = siteUrl(req) + '/api/mcp'
+    const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chronicle для ИИ</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:560px;margin:10vh auto;padding:0 20px;color:#1d1d1f}@media(prefers-color-scheme:dark){body{background:#000;color:#f2f2f7}code{background:#222!important}}h1{font-size:28px;letter-spacing:-.02em;line-height:1.2}code{background:#f2f2f7;padding:3px 7px;border-radius:7px;word-break:break-all}ol{padding-left:22px}a{color:#007aff}</style></head>
+<body><h1>Это адрес для ИИ-приложений</h1><p>В браузере здесь ничего нет — эту ссылку нужно вставить в ChatGPT, Claude или Codex:</p><p><code>${url}</code></p>
+<ol><li>Вставь ссылку в приложение как новый коннектор (MCP).</li><li>Откроется страница Chronicle — нажми «Разрешить».</li></ol>
+<p>Готово: подключение работает само, заново входить не нужно. Отключить — <a href="/app/profile">Профиль → ИИ-приложения</a>.</p></body></html>`
+    return new Response(html, {
+      status: 200,
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+    })
+  }
+  return new Response(null, { status: 405, headers: { ...CORS, Allow: 'POST, OPTIONS' } })
+}
+export const DELETE = () =>
   new Response(null, { status: 405, headers: { ...CORS, Allow: 'POST, OPTIONS' } })
-export const DELETE = GET
 export const OPTIONS = preflight
