@@ -15,6 +15,7 @@ const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05']
 // link codes are for the old ChatGPT bridge; OAuth already says who the user is
 const TOOLS = tools.filter((t) => t.name !== 'link_account')
 const NAMES = new Set(TOOLS.map((t) => t.name))
+const READ_TOOLS = TOOLS.filter((t) => t.annotations?.readOnlyHint)
 
 const adapter = (client) => ({
   unsafe: async (sql, values) => (await client.query(sql, values)).rows,
@@ -51,9 +52,14 @@ async function handle(message, user, site) {
     case 'ping':
       return result(id, {})
     case 'tools/list':
-      return result(id, { tools: TOOLS })
+      return result(id, { tools: user.scope === 'read' ? READ_TOOLS : TOOLS })
     case 'tools/call': {
       const name = params?.name
+      if (user.scope === 'read' && !READ_TOOLS.some((t) => t.name === name))
+        return result(id, {
+          content: [{ type: 'text', text: 'READ_ONLY: this key can only read Chronicle' }],
+          isError: true,
+        })
       if (!NAMES.has(name)) return failure(id, -32602, 'Unknown tool: ' + String(name).slice(0, 60))
       try {
         const value = await execute(database, name, params?.arguments ?? {}, null, {

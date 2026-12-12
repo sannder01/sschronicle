@@ -559,11 +559,46 @@ export default function ProfilePage() {
   )
 }
 
+/** Ready prompts: the user pastes one into an AI agent and the agent connects itself. */
+function agentPrompt(url, key) {
+  const auth = key
+    ? `Авторизация: заголовок Authorization: Bearer ${key}
+Это мой личный ключ Chronicle. Используй его только в настройке этого MCP-сервера: не показывай его в ответах, не пиши в логи и не сохраняй в другие файлы.
+
+- Claude Code: выполни
+  claude mcp add --scope user --transport http chronicle ${url} --header "Authorization: Bearer ${key}"
+- Codex CLI: добавь в ~/.codex/config.toml
+  [mcp_servers.chronicle]
+  url = "${url}"
+  http_headers = { Authorization = "Bearer ${key}" }
+- Другой агент: добавь MCP-сервер типа HTTP (Streamable HTTP) с этим адресом и заголовком.`
+    : `Вход: OAuth (откроется страница Chronicle, я нажму «Разрешить»).
+
+- Claude Code: выполни
+  claude mcp add --scope user --transport http chronicle ${url}
+  и попроси меня ввести /mcp → chronicle → Authenticate.
+- Codex CLI: выполни
+  codex mcp add chronicle --url ${url}
+  codex mcp login chronicle
+- Другой агент: добавь MCP-сервер типа HTTP (Streamable HTTP) с этим адресом и запусти вход OAuth.`
+  return `Подключи мой Chronicle (задачи, заметки, папки) к себе как MCP-сервер.
+
+Адрес: ${url}
+${auth}
+
+Определи, какой ты агент, и сделай подходящий вариант сам. Если нужен перезапуск, скажи мне. Потом проверь подключение инструментом get_connection и коротко скажи, что получилось.`
+}
+
 function AIAppsPanel({ t }) {
   const [apps, setApps] = useState(null),
-    [copied, setCopied] = useState(false),
-    [busy, setBusy] = useState(false)
-  const [origin, setOrigin] = useState('')
+    [copied, setCopied] = useState(''),
+    [busy, setBusy] = useState(false),
+    [keyForm, setKeyForm] = useState(false),
+    [keyName, setKeyName] = useState(''),
+    [readOnly, setReadOnly] = useState(false),
+    [made, setMade] = useState(null),
+    [error, setError] = useState(''),
+    [origin, setOrigin] = useState('')
   const url = origin + '/api/mcp'
   const load = () =>
     api('/api/profile/ai-apps')
@@ -573,12 +608,40 @@ function AIAppsPanel({ t }) {
     setOrigin(window.location.origin)
     load()
   }, [])
-  async function copy() {
+  async function copy(text, what) {
     try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch {}
+      await navigator.clipboard.writeText(text)
+      setCopied(what)
+      setTimeout(() => setCopied(''), 2000)
+    } catch {
+      setError(
+        t(
+          'Не получилось скопировать, выделите текст вручную',
+          'Could not copy, select the text manually',
+        ),
+      )
+    }
+  }
+  async function makeKey() {
+    setBusy(true)
+    setError('')
+    try {
+      const r = await api('/api/profile/ai-apps', {
+        method: 'POST',
+        body: { name: keyName || t('ИИ-агент', 'AI agent'), read_only: readOnly },
+      })
+      setMade({ ...r, prompt: agentPrompt(url, r.key) })
+      setKeyForm(false)
+      await load()
+    } catch (err) {
+      setError(
+        err?.code === 'LIMIT_REACHED'
+          ? t('Слишком много ключей: отключите ненужные', 'Too many keys: disconnect unused ones')
+          : t('Не удалось создать ключ', 'Could not create a key'),
+      )
+    } finally {
+      setBusy(false)
+    }
   }
   async function revoke(id) {
     setBusy(true)
@@ -594,60 +657,118 @@ function AIAppsPanel({ t }) {
       <h2>{t('ИИ-приложения', 'AI apps')}</h2>
       <p>
         {t(
-          'Подключите Chronicle к ChatGPT, Codex или Claude: они смогут читать и менять ваши задачи, заметки и папки. Вход через ваш аккаунт Chronicle, без кодов.',
-          'Connect Chronicle to ChatGPT, Codex or Claude so they can read and change your tasks, notes and folders. You sign in with your Chronicle account, no codes.',
+          'Скопируйте промпт и вставьте своему ИИ-агенту (Claude Code, Codex и др.): он подключит Chronicle сам и сможет работать с задачами, заметками и папками.',
+          'Copy a prompt and paste it to your AI agent (Claude Code, Codex…): it connects Chronicle by itself and can work with your tasks, notes and folders.',
         )}
       </p>
-      <div className="ai-url">
-        <code aria-label={t('Адрес MCP-сервера', 'MCP server address')}>{url}</code>
-        <Button onClick={copy}>
-          {copied ? t('Скопировано', 'Copied') : t('Копировать', 'Copy')}
-        </Button>
+      <div className="ai-choices">
+        <div className="ai-choice">
+          <strong>{t('Промпт', 'Prompt')}</strong>
+          <small>
+            {t(
+              'Безопасно: один раз нажмёте «Разрешить» в браузере',
+              'Safe: you click “Allow” once in the browser',
+            )}
+          </small>
+          <Button variant="primary" onClick={() => copy(agentPrompt(url), 'safe')}>
+            {copied === 'safe'
+              ? t('Скопировано', 'Copied')
+              : t('Скопировать промпт', 'Copy prompt')}
+          </Button>
+        </div>
+        <div className="ai-choice">
+          <strong>{t('Промпт с ключом', 'Prompt with a key')}</strong>
+          <small>
+            {t(
+              'Без кликов: ключ уже внутри. Не показывайте этот промпт другим',
+              'No clicks: the key is inside. Do not share this prompt',
+            )}
+          </small>
+          <Button
+            onClick={() => {
+              setKeyForm((v) => !v)
+              setMade(null)
+            }}
+          >
+            {t('Создать ключ', 'Create a key')}
+          </Button>
+        </div>
       </div>
+      {keyForm && (
+        <div className="ai-key-form">
+          <label>
+            {t('Для кого ключ', 'Key name')}
+            <input
+              className="input"
+              value={keyName}
+              maxLength={80}
+              placeholder={t('например, Codex на ноутбуке', 'e.g. Codex on my laptop')}
+              onChange={(e) => setKeyName(e.target.value)}
+            />
+          </label>
+          <label className="ai-check">
+            <input
+              type="checkbox"
+              checked={readOnly}
+              onChange={(e) => setReadOnly(e.target.checked)}
+            />
+            {t(
+              'Только чтение (агент ничего не сможет изменить)',
+              'Read only (the agent cannot change anything)',
+            )}
+          </label>
+          <Button variant="primary" disabled={busy} onClick={makeKey}>
+            {t('Создать и показать промпт', 'Create and show the prompt')}
+          </Button>
+        </div>
+      )}
+      {made && (
+        <div className="ai-made">
+          <p className="ai-warning">
+            {t(
+              'Промпт с ключом показывается один раз. Скопируйте его сейчас. Ключ действует год, отключить можно ниже.',
+              'The prompt with the key is shown once. Copy it now. The key lasts a year; disconnect it below any time.',
+            )}
+          </p>
+          <textarea
+            className="input settings-prompt"
+            readOnly
+            rows={8}
+            value={made.prompt}
+            aria-label={t('Промпт с ключом', 'Prompt with a key')}
+            onFocus={(e) => e.target.select()}
+          />
+          <div className="settings-actions">
+            <Button variant="primary" onClick={() => copy(made.prompt, 'key')}>
+              {copied === 'key'
+                ? t('Скопировано', 'Copied')
+                : t('Скопировать промпт с ключом', 'Copy prompt with key')}
+            </Button>
+            <Button onClick={() => setMade(null)}>{t('Готово', 'Done')}</Button>
+          </div>
+        </div>
+      )}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       <details className="settings-help">
-        <summary>Claude</summary>
-        <ol className="muted">
-          <li>
-            {t(
-              'claude.ai → Настройки → Коннекторы → «Добавить свой коннектор»',
-              'claude.ai → Settings → Connectors → “Add custom connector”',
-            )}
-          </li>
-          <li>
-            {t(
-              'Название Chronicle, адрес — ссылка выше → «Добавить» → «Подключить»',
-              'Name Chronicle, URL above → Add → Connect',
-            )}
-          </li>
-          <li>
-            {t('В Claude Code: ', 'In Claude Code: ')}
-            <code>claude mcp add --transport http chronicle {url}</code>
-            {t(', затем /mcp → Authenticate', ', then /mcp → Authenticate')}
-          </li>
-        </ol>
-      </details>
-      <details className="settings-help">
-        <summary>ChatGPT / Codex</summary>
-        <ol className="muted">
-          <li>
-            {t(
-              'ChatGPT → Настройки → Приложения и коннекторы → Расширенные → включите «Режим разработчика»',
-              'ChatGPT → Settings → Apps & Connectors → Advanced → turn on Developer mode',
-            )}
-          </li>
-          <li>
-            {t(
-              '«Создать»: название Chronicle, адрес — ссылка выше, аутентификация OAuth',
-              '“Create”: name Chronicle, URL above, authentication OAuth',
-            )}
-          </li>
-          <li>
-            {t('В Codex CLI: ', 'In Codex CLI: ')}
-            <code>codex mcp add chronicle --url {url}</code>
-            {t(', затем ', ', then ')}
-            <code>codex mcp login chronicle</code>
-          </li>
-        </ol>
+        <summary>
+          {t('Подключить вручную (ChatGPT, Claude.ai)', 'Connect manually (ChatGPT, Claude.ai)')}
+        </summary>
+        <div className="ai-url">
+          <code aria-label={t('Адрес MCP-сервера', 'MCP server address')}>{url}</code>
+          <Button onClick={() => copy(url, 'url')}>
+            {copied === 'url' ? t('Скопировано', 'Copied') : t('Копировать', 'Copy')}
+          </Button>
+        </div>
+        <p className="muted">
+          {t(
+            'Вставьте адрес как новый коннектор (MCP) в настройках приложения и нажмите «Разрешить» на странице Chronicle.',
+            'Add the address as a new connector (MCP) in the app settings and click “Allow” on the Chronicle page.',
+          )}
+        </p>
       </details>
       <h3 className="ai-apps-title">{t('Подключены', 'Connected')}</h3>
       {apps === null ? (
@@ -657,7 +778,10 @@ function AIAppsPanel({ t }) {
           {apps.map((a) => (
             <li key={a.grant_id}>
               <span>
-                <strong>{a.client_name}</strong>
+                <strong>
+                  {a.client_name}
+                  {a.read_only && <em className="ai-badge">{t('чтение', 'read')}</em>}
+                </strong>
                 <small>
                   {a.last_used_at
                     ? t('Был активен ', 'Last used ') + new Date(a.last_used_at).toLocaleString()

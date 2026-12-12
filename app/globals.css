@@ -2561,3 +2561,69 @@ input[type='checkbox']:active {
 .ai-apps-list small {
   color: var(--muted);
 }
+.ai-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.ai-choice {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+.ai-choice small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ai-choice .button {
+  margin-top: 4px;
+  justify-self: start;
+}
+.ai-key-form,
+.ai-made {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+.ai-key-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.ai-key-form .ai-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-key-form .button {
+  justify-self: start;
+}
+.ai-warning {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+}
+.ai-made textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+.ai-badge {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+}

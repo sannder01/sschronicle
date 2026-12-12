@@ -24,6 +24,12 @@ ChatGPT / Codex (developer mode connectors, `codex mcp add chronicle --url …`)
 
 No secrets have to be configured for this path.
 
+Personal keys (Profile → «ИИ-приложения» → «Создать ключ»): a ready prompt with
+`Authorization: Bearer ck_…` that an agent (Claude Code, Codex…) uses to configure itself
+without a browser step. Shown once, hashed, 1 year, optional read-only scope (only tools with
+`readOnlyHint`), max 20 per user, disconnected like any app (migration 020). The other button
+copies a prompt without a key: the agent adds the server and the user approves via OAuth.
+
 ## Legacy ChatGPT bridge (link code)
 
 

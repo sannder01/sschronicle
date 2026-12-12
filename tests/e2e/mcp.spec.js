@@ -226,3 +226,54 @@ test('approval screen: signed-out users sign in first, unknown apps are refused'
   await expect(page).toHaveURL(/\/auth\?next=%2Foauth%2Fauthorize/)
   await visitor.close()
 })
+
+test('personal keys: a prompt with a key works without a browser, read-only keys cannot write', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  await login(context)
+  const a = await client(playwright)
+  const anon = await playwright.request.newContext({ baseURL })
+  const rpc = (key, method, params) =>
+    anon.post('/api/mcp', {
+      headers: { Authorization: 'Bearer ' + key },
+      data: { jsonrpc: '2.0', id: 1, method, params },
+    })
+  const full = await call(a, '/api/profile/ai-apps', 'POST', { name: 'Codex' }, 201)
+  expect(full.key).toMatch(/^ck_/)
+  const title = unique('By key')
+  const made = await (
+    await rpc(full.key, 'tools/call', { name: 'create_task', arguments: { title } })
+  ).json()
+  expect(made.result.isError).toBeFalsy()
+
+  const ro = await call(a, '/api/profile/ai-apps', 'POST', { name: 'Reader', read_only: true }, 201)
+  const tools = (await (await rpc(ro.key, 'tools/list', {})).json()).result.tools.map((x) => x.name)
+  expect(tools).toContain('list_tasks')
+  expect(tools).not.toContain('create_task')
+  const refused = await (
+    await rpc(ro.key, 'tools/call', { name: 'create_task', arguments: { title: 'x' } })
+  ).json()
+  expect(refused.result.isError).toBe(true)
+  const read = await (
+    await rpc(ro.key, 'tools/call', { name: 'list_tasks', arguments: { query: title } })
+  ).json()
+  expect(read.result.content[0].text).toContain(title)
+
+  // Profile: two prompt buttons, the key prompt is shown once
+  await page.goto('/app/profile')
+  await expect(page.getByRole('button', { name: 'Скопировать промпт', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Создать ключ', exact: true }).click()
+  await page.getByRole('button', { name: 'Создать и показать промпт', exact: true }).click()
+  const prompt = page.getByRole('textbox', { name: 'Промпт с ключом', exact: true })
+  await expect(prompt).toHaveValue(/Authorization: Bearer ck_/)
+  await expect(page.locator('.ai-apps-list')).toContainText('Reader (ключ)')
+
+  const apps = await call(a, '/api/profile/ai-apps')
+  for (const app of apps.filter((x) => /\(ключ\)$/.test(x.client_name)))
+    await call(a, '/api/profile/ai-apps?id=' + app.grant_id, 'DELETE')
+  expect((await rpc(full.key, 'ping', {})).status()).toBe(401)
+  await a.dispose()
+  await anon.dispose()
+})
