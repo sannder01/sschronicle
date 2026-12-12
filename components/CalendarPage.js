@@ -7,6 +7,7 @@ import { Button, EmptyState, LoadingState, ErrorState } from './ui'
 import Icon from './Icon'
 import TaskEditor from './tasks/TaskEditor'
 import TaskRow from './tasks/TaskRow'
+import CalendarFeeds from './CalendarFeeds'
 import { addDays, todayInZone, validDate, weekday, displayDate } from '@/lib/dates'
 
 export default function CalendarPage() {
@@ -17,7 +18,8 @@ export default function CalendarPage() {
   const today = todayInZone(settings.timezone),
     selected = validDate(params.get('date')) ? params.get('date') : today
   const [month, setMonth] = useState(selected.slice(0, 7) + '-01'),
-    [editing, setEditing] = useState(null)
+    [editing, setEditing] = useState(null),
+    [feedsOpen, setFeedsOpen] = useState(false)
   const start = addDays(month, -weekday(month)),
     days = Array.from({ length: 42 }, (_, i) => addDays(start, i))
   const dayTasks = tasks
@@ -42,11 +44,18 @@ export default function CalendarPage() {
             {t('Ваши планы в одном месте.', 'Your plans, all in one place.')}
           </p>
         </div>
-        <Button variant="primary" onClick={() => setEditing({ due_date: selected })}>
-          <Icon name="plus" />
-          {t('Новая задача', 'New task')}
-        </Button>
+        <div className="row">
+          <Button onClick={() => setFeedsOpen(true)}>
+            <Icon name="download" />
+            {t('Импорт из LMS', 'Import from LMS')}
+          </Button>
+          <Button variant="primary" onClick={() => setEditing({ due_date: selected })}>
+            <Icon name="plus" />
+            {t('Новая задача', 'New task')}
+          </Button>
+        </div>
       </header>
+      <CalendarFeeds open={feedsOpen} onClose={() => setFeedsOpen(false)} onImported={reload} />
       <div className="calendar-layout">
         <section className="panel">
           <div className="calendar-toolbar">

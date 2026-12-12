@@ -5,6 +5,7 @@ import { useApp } from './AppContext'
 import { Avatar } from './AppShell'
 import { Button, Input, Dialog, LoadingState, ErrorState, Select } from './ui'
 import Icon from './Icon'
+import NotificationsPanel from './NotificationsPanel'
 import AiKeyPanel from './AiKeyPanel'
 import { ACCENTS } from './accents'
 import { api, clearPrivateCache } from '@/lib/client'
@@ -356,6 +357,7 @@ export default function ProfilePage() {
           </section>
         </div>
         <div className="settings-column">
+          <NotificationsPanel t={t} />
           <section className="panel glass settings-panel">
             <h2>Telegram</h2>
             <span className={`status-badge ${profile.telegram.connected ? 'connected' : ''}`}>

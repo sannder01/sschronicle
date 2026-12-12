@@ -84,6 +84,9 @@ try {
         TELEGRAM_BOT_USERNAME: '',
         GROQ_API_KEY: '',
         CRON_SECRET: 'local-cron-test',
+        // empty: the server generates its own VAPID keys and keeps them in the database
+        VAPID_PUBLIC_KEY: '',
+        VAPID_PRIVATE_KEY: '',
         NEXT_TELEMETRY_DISABLED: '1',
       },
     },

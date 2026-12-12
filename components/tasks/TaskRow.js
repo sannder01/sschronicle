@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useApp } from '@/components/AppContext'
 import Icon from '@/components/Icon'
 import { useTasks } from './TasksContext'
+import { addDays, todayInZone } from '@/lib/dates'
 export default function TaskRow({ task, onEdit }) {
   const { t, language, notify, settings } = useApp(),
     { saveTask, folders } = useTasks(),
@@ -26,6 +27,21 @@ export default function TaskRow({ task, onEdit }) {
     }
   }
   const folder = folders.find((f) => f.id === task.folder_id)
+  const today = todayInZone(settings.timezone),
+    tomorrow = addDays(today, 1),
+    plan = task.plan_date?.slice(0, 10) || null,
+    forTomorrow = plan === tomorrow,
+    forToday = !task.completed && plan && plan <= today
+  async function togglePlan() {
+    setBusy(true)
+    try {
+      await saveTask({ id: task.id, plan_date: forTomorrow ? null : tomorrow })
+    } catch {
+      notify(t('Не удалось изменить задачу', 'Could not update task'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
     <div
       className={`task-row ${task.completed ? 'is-completed' : ''} ${celebrating ? 'is-celebrating' : ''}`}
@@ -58,6 +74,10 @@ export default function TaskRow({ task, onEdit }) {
               {task.due_time && ` · ${task.due_time.slice(0, 5)}`}
             </span>
           )}
+          {forToday && (
+            <span className="task-plan-badge">{t('План на сегодня', 'Plan for today')}</span>
+          )}
+          {task.source === 'lms' && <span className="task-lms-badge">LMS</span>}
           {folder && (
             <span>
               <i className="folder-dot" style={{ background: folder.color }} />
@@ -66,6 +86,23 @@ export default function TaskRow({ task, onEdit }) {
           )}
         </span>
       </button>
+      {!task.completed && (
+        <button
+          type="button"
+          className={`task-plan ${forTomorrow ? 'on' : ''}`}
+          onClick={togglePlan}
+          disabled={busy}
+          aria-pressed={forTomorrow}
+          aria-label={`${t('В план на завтра', 'Plan for tomorrow')}: ${task.title}`}
+          title={t(
+            'В план на завтра — утром придёт в сводке',
+            'Plan for tomorrow — shows up in the morning summary',
+          )}
+        >
+          <Icon name="sun" size={14} />
+          <span>{t('Завтра', 'Tomorrow')}</span>
+        </button>
+      )}
       <span
         className={`priority priority-${task.priority}`}
         aria-label={t('Приоритет', 'Priority')}

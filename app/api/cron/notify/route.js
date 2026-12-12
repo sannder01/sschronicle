@@ -1,21 +1,31 @@
 import { api, json, ApiError } from '@/lib/api'
 import { transaction } from '@/lib/db'
 import { secretMatches, sendTelegramMessage } from '@/lib/telegram'
+import { sendDigests, sendDeadlineReminders } from '@/lib/digest'
+import { syncStaleFeeds } from '@/lib/calendar-feeds'
+import { isGithubCron } from '@/lib/github-oidc'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 export const GET = api(
   async (req) => {
-    if (
-      !process.env.CRON_SECRET ||
-      !secretMatches(req.headers.get('authorization'), 'Bearer ' + process.env.CRON_SECRET)
-    )
+    const authorization = req.headers.get('authorization')
+    const bySecret =
+      Boolean(process.env.CRON_SECRET) &&
+      secretMatches(authorization, 'Bearer ' + process.env.CRON_SECRET)
+    if (!bySecret && !(await isGithubCron(authorization)))
       throw new ApiError(401, 'Unauthorized.', 'UNAUTHORIZED')
-    if (!process.env.TELEGRAM_BOT_TOKEN)
-      throw new ApiError(503, 'Telegram is not configured.', 'TELEGRAM_UNAVAILABLE')
     const totals = { notified_1h: 0, notified_1d: 0, failed: 0 }
     const started = Date.now()
+    const deadline = started + 50000
+    // web push: morning digest and deadline reminders
+    totals.digests = await sendDigests({ deadline })
+    Object.assign(totals, await sendDeadlineReminders({ deadline }))
+    // LMS calendars not read for 3 hours
+    totals.feeds = await syncStaleFeeds({ deadline: started + 40000 })
     const attempted = []
+    // Telegram reminders only when a bot is configured
+    if (!process.env.TELEGRAM_BOT_TOKEN) return json({ ok: true, ...totals })
     // Commit each acknowledged delivery separately. A later failure must not
     // roll back flags for messages already delivered earlier in this invocation.
     for (const kind of ['1h', '1d']) {

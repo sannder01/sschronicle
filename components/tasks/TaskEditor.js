@@ -4,8 +4,9 @@ import { useApp } from '@/components/AppContext'
 import { Button, Dialog, Input, Select } from '@/components/ui'
 import { folderTree, folderOptions } from '@/lib/folder-shape.mjs'
 import { useTasks } from './TasksContext'
+import { addDays, todayInZone } from '@/lib/dates'
 export default function TaskEditor({ task, onClose }) {
-  const { t, notify } = useApp(),
+  const { t, notify, settings } = useApp(),
     { folders, saveTask, deleteTask } = useTasks()
   const [draft, setDraft] = useState({
       ...task,
@@ -14,10 +15,12 @@ export default function TaskEditor({ task, onClose }) {
       due_time: task.due_time || '',
       priority: task.priority || 'medium',
       folder_id: task.folder_id || '',
+      plan_date: task.plan_date?.slice(0, 10) || null,
     }),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [confirm, setConfirm] = useState(false)
+  const tomorrow = addDays(todayInZone(settings.timezone), 1)
   const change = (field, value) => setDraft((prev) => ({ ...prev, [field]: value }))
   async function submit(e) {
     e.preventDefault()
@@ -31,6 +34,7 @@ export default function TaskEditor({ task, onClose }) {
         due_time: draft.due_date ? draft.due_time || null : null,
         priority: draft.priority,
         folder_id: draft.folder_id ? Number(draft.folder_id) : null,
+        plan_date: draft.plan_date || null,
       })
       notify(t('Задача сохранена', 'Task saved'))
       onClose()
@@ -114,6 +118,19 @@ export default function TaskEditor({ task, onClose }) {
               { value: '', label: t('Без папки', 'No folder') },
               ...folderOptions(folderTree(folders)),
             ]}
+          />
+        </label>
+        <label className="setting-row task-plan-field">
+          <span>
+            {t('В план на завтра', 'Plan for tomorrow')}
+            <small>
+              {t('Утром придёт в сводке как план на день', 'Shows up in the morning summary')}
+            </small>
+          </span>
+          <input
+            type="checkbox"
+            checked={draft.plan_date === tomorrow}
+            onChange={(e) => change('plan_date', e.target.checked ? tomorrow : null)}
           />
         </label>
         {error && (

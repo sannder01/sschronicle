@@ -725,7 +725,7 @@ small {
 }
 .overview-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   margin-bottom: 30px;
 }
@@ -2241,4 +2241,165 @@ input[type='checkbox']:active {
 .canvas-fullscreen .sheet,
 .canvas-fullscreen [data-sonner-toaster] {
   z-index: 1100;
+}
+
+/* Profile → phone notifications */
+.push-steps {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 14px;
+}
+.push-steps ol {
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+}
+.push-steps li + li {
+  margin-top: 4px;
+}
+.setting-row .push-time {
+  width: auto;
+  min-width: 110px;
+}
+.push-devices {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.stat-icon.orange {
+  background: #fdf1e3;
+  color: #c9853b;
+}
+[data-theme='dark'] .stat-icon.orange {
+  background: rgb(255 159 10 / 14%);
+  color: #ffb35c;
+}
+@media (max-width: 700px) {
+  .overview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Tasks: plan for tomorrow */
+.task-plan {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.task-plan:hover {
+  color: var(--text);
+}
+.task-plan.on {
+  border-color: transparent;
+  background: #fdf1e3;
+  color: #b46e22;
+  font-weight: 600;
+}
+[data-theme='dark'] .task-plan.on {
+  background: rgb(255 159 10 / 16%);
+  color: #ffb35c;
+}
+.task-meta > .task-plan-badge,
+.task-meta > .task-lms-badge {
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.task-plan-badge {
+  background: #fdf1e3;
+  color: #b46e22;
+}
+[data-theme='dark'] .task-plan-badge {
+  background: rgb(255 159 10 / 16%);
+  color: #ffb35c;
+}
+.task-lms-badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  .task-plan span {
+    display: none;
+  }
+}
+
+/* Calendar → import from LMS */
+.feeds-help {
+  margin: 0;
+  font-size: 14px;
+}
+.feeds-how {
+  font-size: 14px;
+}
+.feeds-how summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.feeds-how ol {
+  margin: 8px 0 0;
+  padding-left: 1.3em;
+}
+.feeds-add {
+  display: flex;
+  gap: 8px;
+}
+.feeds-add input {
+  flex: 1;
+  min-width: 0;
+}
+.feeds-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.feeds-or::before,
+.feeds-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.feeds-ok {
+  margin: 0;
+  color: var(--success, #2f9e5a);
+  font-size: 14px;
+}
+.feeds-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feeds-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.feeds-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.feeds-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feeds-name small {
+  color: var(--muted);
 }

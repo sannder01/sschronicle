@@ -7,9 +7,14 @@ import { useTasks } from './TasksContext'
 import TaskEditor from './TaskEditor'
 import TaskRow from './TaskRow'
 import FolderEditor from './FolderEditor'
-import { todayInZone } from '@/lib/dates'
+import { addDays, todayInZone } from '@/lib/dates'
 import { useIndicator } from '@/components/motion'
 import { folderTree, descendantIds, folderOptions } from '@/lib/folder-shape.mjs'
+/** Due that day, or planned for it (a plan left undone carries over to the next days). */
+const dueOrPlannedOn = (x, day) =>
+  x.due_date?.slice(0, 10) === day || (x.plan_date && x.plan_date.slice(0, 10) <= day)
+const plannedFor = (x, day) => x.plan_date?.slice(0, 10) === day
+
 export default function TasksPage() {
   const { t, user, settings, language, notify } = useApp(),
     { tasks, folders, loading, error, reload } = useTasks()
@@ -27,6 +32,9 @@ export default function TasksPage() {
   )
   useIndicator(segmentedRef, '.selected', [filter, loading])
   const today = todayInZone(settings.timezone),
+    tomorrow = addDays(today, 1),
+    isToday = (x) => dueOrPlannedOn(x, today),
+    isTomorrow = (x) => plannedFor(x, tomorrow),
     active = tasks.filter((x) => !x.completed),
     done = tasks.filter((x) => x.completed).length
   const visible = useMemo(
@@ -38,10 +46,12 @@ export default function TasksPage() {
               (filter === 'completed'
                 ? x.completed
                 : filter === 'today'
-                  ? !x.completed && x.due_date?.slice(0, 10) === today
-                  : filter === 'upcoming'
-                    ? !x.completed && x.due_date?.slice(0, 10) > today
-                    : !x.completed)) &&
+                  ? !x.completed && dueOrPlannedOn(x, today)
+                  : filter === 'tomorrow'
+                    ? !x.completed && plannedFor(x, tomorrow)
+                    : filter === 'upcoming'
+                      ? !x.completed && x.due_date?.slice(0, 10) > today
+                      : !x.completed)) &&
             (folder === 'all' ||
               (folder === 'none' ? !x.folder_id : shownFolders?.has(Number(x.folder_id)))) &&
             x.title.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
@@ -52,7 +62,7 @@ export default function TasksPage() {
             (a.due_date || '9999').localeCompare(b.due_date || '9999') ||
             { high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority],
         ),
-    [tasks, filter, folder, shownFolders, search, today],
+    [tasks, filter, folder, shownFolders, search, today, tomorrow],
   )
   const overdue = visible.filter(
       (x) => !x.completed && x.due_date && x.due_date.slice(0, 10) < today,
@@ -98,9 +108,7 @@ export default function TasksPage() {
           <span className="stat-icon blue">
             <Icon name="sun" />
           </span>
-          <span className="stat-number">
-            {active.filter((x) => x.due_date?.slice(0, 10) === today).length}
-          </span>
+          <span className="stat-number">{active.filter(isToday).length}</span>
           <span className="stat-label">{t('На сегодня', 'Today')}</span>
           <span className="stat-hint">
             {t('Сфокусируйтесь на главном', 'Focus on what matters')}
@@ -118,6 +126,19 @@ export default function TasksPage() {
           </span>
           <span className="stat-label">{t('Впереди', 'Upcoming')}</span>
           <span className="stat-hint">{t('Всё в своё время', 'Everything in its own time')}</span>
+        </button>
+        <button
+          className={`overview-card ${filter === 'tomorrow' ? 'selected' : ''}`}
+          onClick={() => setFilter('tomorrow')}
+        >
+          <span className="stat-icon orange">
+            <Icon name="sun" />
+          </span>
+          <span className="stat-number">{active.filter(isTomorrow).length}</span>
+          <span className="stat-label">{t('План на завтра', 'Plan for tomorrow')}</span>
+          <span className="stat-hint">
+            {t('Утром придёт в сводке', 'Arrives in the morning summary')}
+          </span>
         </button>
         <button
           className={`overview-card ${filter === 'completed' ? 'selected' : ''}`}
