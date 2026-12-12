@@ -30,6 +30,16 @@ without a browser step. Shown once, hashed, 1 year, optional read-only scope (on
 `readOnlyHint`), max 20 per user, disconnected like any app (migration 020). The other button
 copies a prompt without a key: the agent adds the server and the user approves via OAuth.
 
+### Full control
+
+Besides tasks/notes/folders, the MCP server offers the timetable tools (`list_timetable`,
+`add_classes`, `update_class`, `delete_classes`, lib/integrations/timetable-tools.js) and
+`api_guide` / `api_get` / `api_call` (lib/integrations/api-tools.js): they call the site's
+own REST API with the caller's token, so an AI can do almost everything the web app does.
+`lib/api.js` accepts `Authorization: Bearer ca_…|ck_…` on every `api()` route (no CSRF check
+for tokens), refuses account-level routes for tokens (sign-in, OAuth, MCP, account deletion,
+AI apps/keys, AI provider keys, sessions, Telegram, cron) and limits read-only keys to GET.
+
 ## Legacy ChatGPT bridge (link code)
 
 

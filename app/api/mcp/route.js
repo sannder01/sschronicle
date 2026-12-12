@@ -6,6 +6,13 @@ import { tools, execute, BridgeError } from '@/lib/integrations/chronicle.mjs'
 import { consumeRateLimit } from '@/lib/rate-limit'
 import { siteUrl, userForToken } from '@/lib/oauth'
 import { reply, preflight, CORS } from '@/lib/oauth-http'
+import { ApiError } from '@/lib/api-error'
+import { apiTools, API_TOOL_NAMES, runApiTool, ApiToolError } from '@/lib/integrations/api-tools'
+import {
+  timetableTools,
+  TIMETABLE_TOOL_NAMES,
+  runTimetableTool,
+} from '@/lib/integrations/timetable-tools'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -13,7 +20,7 @@ export const maxDuration = 30
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05']
 // link codes are for the old ChatGPT bridge; OAuth already says who the user is
-const TOOLS = tools.filter((t) => t.name !== 'link_account')
+const TOOLS = [...tools.filter((t) => t.name !== 'link_account'), ...timetableTools, ...apiTools]
 const NAMES = new Set(TOOLS.map((t) => t.name))
 const READ_TOOLS = TOOLS.filter((t) => t.annotations?.readOnlyHint)
 
@@ -36,7 +43,7 @@ function unauthorized(req) {
   })
 }
 
-async function handle(message, user, site) {
+async function handle(message, user, site, authorization) {
   const { id, method, params } = message
   switch (method) {
     case 'initialize':
@@ -47,7 +54,7 @@ async function handle(message, user, site) {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'chronicle', title: 'Chronicle', version: '1.0.0' },
         instructions:
-          'Chronicle is the user’s personal planner: tasks, notes and folders. Dates are in the user’s timezone (see get_connection). Before updating a task read it and pass its updated_at; for notes pass the current version. Never repeat a write after an uncertain timeout.',
+          'Chronicle is the user’s personal planner: tasks, notes, folders, habits, challenges, diary, learning, experiments, schedule and the weekly class timetable. For anything without its own tool read api_guide and use api_get / api_call. Dates are in the user’s timezone (see get_connection). Before updating a task read it and pass its updated_at; for notes pass the current version. Never repeat a write after an uncertain timeout.',
       })
     case 'ping':
       return result(id, {})
@@ -62,16 +69,31 @@ async function handle(message, user, site) {
         })
       if (!NAMES.has(name)) return failure(id, -32602, 'Unknown tool: ' + String(name).slice(0, 60))
       try {
-        const value = await execute(database, name, params?.arguments ?? {}, null, {
-          userId: user.user_id,
-          siteUrl: site,
-        })
+        if (API_TOOL_NAMES.has(name)) {
+          const value = await runApiTool(name, params?.arguments ?? {}, { site, authorization })
+          return result(id, {
+            content: [{ type: 'text', text: JSON.stringify(value) }],
+            structuredContent: value,
+            ...(value.ok === false ? { isError: true } : {}),
+          })
+        }
+        const value = TIMETABLE_TOOL_NAMES.has(name)
+          ? await runTimetableTool(user.user_id, name, params?.arguments ?? {})
+          : await execute(database, name, params?.arguments ?? {}, null, {
+              userId: user.user_id,
+              siteUrl: site,
+            })
         return result(id, {
           content: [{ type: 'text', text: JSON.stringify(value) }],
           structuredContent: Array.isArray(value) ? { items: value } : value,
         })
       } catch (error) {
-        if (!(error instanceof BridgeError)) throw error
+        if (
+          !(error instanceof BridgeError) &&
+          !(error instanceof ApiError) &&
+          !(error instanceof ApiToolError)
+        )
+          throw error
         return result(id, {
           content: [{ type: 'text', text: `${error.code}: ${error.message}` }],
           isError: true,
@@ -103,7 +125,7 @@ export async function POST(req) {
       return reply(failure(message?.id, -32600, 'Invalid request'), 400)
     // notifications (no id) need no answer
     if (message.id === undefined) return new Response(null, { status: 202, headers: CORS })
-    return reply(await handle(message, user, siteUrl(req)))
+    return reply(await handle(message, user, siteUrl(req), req.headers.get('authorization')))
   } catch (error) {
     console.error('[MCP]', error?.code || error?.name)
     return reply(failure(null, -32603, 'Chronicle could not complete this request'), 500)

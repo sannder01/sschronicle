@@ -277,3 +277,142 @@ test('personal keys: a prompt with a key works without a browser, read-only keys
   await a.dispose()
   await anon.dispose()
 })
+
+test('timetable tools: an AI fills the weekly timetable and reads it back', async ({
+  context,
+  playwright,
+}) => {
+  await login(context)
+  const a = await client(playwright)
+  const anon = await playwright.request.newContext({ baseURL })
+  const { key } = await call(a, '/api/profile/ai-apps', 'POST', { name: 'Timetable test' }, 201)
+  const tool = async (name, args) =>
+    (
+      await (
+        await anon.post('/api/mcp', {
+          headers: { Authorization: 'Bearer ' + key },
+          data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } },
+        })
+      ).json()
+    ).result
+  const title = unique('Advanced programming')
+  const added = await tool('add_classes', {
+    classes: [
+      {
+        weekdays: [1],
+        start: '9:00',
+        end: '9:50',
+        title,
+        room: 'C1.1.354K',
+        teacher: 'Kazbekova D.',
+        note: 'Practical',
+      },
+      { weekdays: [2, 4], start: '13:05', end: '13:55', title: title + ' L' },
+    ],
+  })
+  expect(added.isError).toBeFalsy()
+  expect(JSON.parse(added.content[0].text).added).toBe(3)
+  const listed = JSON.parse((await tool('list_timetable', {})).content[0].text).classes
+  const mon = listed.find((c) => c.title === title)
+  expect(mon).toMatchObject({ weekday: 1, start: '09:00', end: '09:50', room: 'C1.1.354K' })
+  const bad = await tool('add_classes', {
+    classes: [{ weekdays: [1], start: '10:00', end: '09:00', title: 'x' }],
+  })
+  expect(bad.isError).toBe(true)
+  const ids = listed.filter((c) => c.title.startsWith(title)).map((c) => c.id)
+  expect(JSON.parse((await tool('delete_classes', { ids })).content[0].text).deleted).toBe(3)
+  await a.dispose()
+  await anon.dispose()
+})
+
+test('full control: api_get/api_call reach the whole site, account-level parts stay closed', async ({
+  context,
+  playwright,
+}) => {
+  await login(context)
+  const a = await client(playwright)
+  const anon = await playwright.request.newContext({ baseURL })
+  const full = await call(a, '/api/profile/ai-apps', 'POST', { name: 'Full' }, 201)
+  const ro = await call(a, '/api/profile/ai-apps', 'POST', { name: 'RO', read_only: true }, 201)
+  const tool = async (key, name, args) =>
+    (
+      await (
+        await anon.post('/api/mcp', {
+          headers: { Authorization: 'Bearer ' + key },
+          data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } },
+        })
+      ).json()
+    ).result
+  const guide = await tool(full.key, 'api_guide', {})
+  expect(guide.content[0].text).toContain('/api/habits')
+
+  const name = unique('Read 10 pages')
+  const made = await tool(full.key, 'api_call', {
+    method: 'POST',
+    path: '/api/habits',
+    body: { name, frequency: 'daily' },
+  })
+  expect(made.isError).toBeFalsy()
+  const habits = await tool(full.key, 'api_get', { path: '/api/habits' })
+  expect(JSON.stringify(habits.structuredContent.data)).toContain(name)
+  // the habit is really there for the web app too
+  expect(JSON.stringify(await call(a, '/api/habits'))).toContain(name)
+
+  // settings can change, account-level parts cannot
+  const prof = await tool(full.key, 'api_call', {
+    method: 'PATCH',
+    path: '/api/profile',
+    body: { settings: { accent: 'teal' } },
+  })
+  expect(prof.isError).toBeFalsy()
+  for (const path of ['/api/profile/account', '/api/profile/ai-apps', '/api/oauth/token'])
+    expect((await tool(full.key, 'api_call', { method: 'DELETE', path })).isError).toBe(true)
+  // the REST API itself refuses them for tokens, too
+  expect(
+    (
+      await anon.delete('/api/profile/account', {
+        headers: { Authorization: 'Bearer ' + full.key },
+      })
+    ).status(),
+  ).toBe(403)
+  expect(
+    (
+      await anon.get('/api/profile/ai-apps', { headers: { Authorization: 'Bearer ' + full.key } })
+    ).status(),
+  ).toBe(403)
+
+  // a read-only key can read through the API but not write, not even directly
+  const tools = (
+    await (
+      await anon.post('/api/mcp', {
+        headers: { Authorization: 'Bearer ' + ro.key },
+        data: { jsonrpc: '2.0', id: 1, method: 'tools/list' },
+      })
+    ).json()
+  ).result.tools.map((t) => t.name)
+  expect(tools).toContain('api_get')
+  expect(tools).not.toContain('api_call')
+  expect((await tool(ro.key, 'api_get', { path: '/api/habits' })).isError).toBeFalsy()
+  expect(
+    (
+      await anon.post('/api/habits', {
+        headers: { Authorization: 'Bearer ' + ro.key },
+        data: { name: 'x', frequency: 'daily' },
+      })
+    ).status(),
+  ).toBe(403)
+  // a made-up token gets nothing
+  expect(
+    (
+      await anon.get('/api/habits', { headers: { Authorization: 'Bearer ck_' + 'x'.repeat(40) } })
+    ).status(),
+  ).toBe(401)
+
+  await call(a, '/api/profile', 'PATCH', { settings: { accent: 'blue' } })
+  for (const app of (await call(a, '/api/profile/ai-apps')).filter((x) =>
+    /^(Full|RO) \(ключ\)$/.test(x.client_name),
+  ))
+    await call(a, '/api/profile/ai-apps?id=' + app.grant_id, 'DELETE')
+  await a.dispose()
+  await anon.dispose()
+})
