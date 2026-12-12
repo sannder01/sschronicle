@@ -144,3 +144,21 @@ test('drafts are isolated by account and date and disposal flushes pending chang
   assert.equal(storage.getItem(a.key), null)
   await b.dispose(); await tomorrow.dispose()
 })
+
+test('rich pages: text follows the document, stickers and mood words are bounded', async () => {
+  const { validateDiary, emptyDiary, textToRich, LIMITS } = await import('../lib/diary/format.mjs')
+  const rich = { type: 'doc', content: [{ type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Утро' }] }, { type: 'paragraph', content: [{ type: 'text', text: 'Кофе', marks: [{ type: 'bold' }] }] }] }
+  const out = validateDiary({ ...emptyDiary(), text: 'stale', rich, mood_note: 'тихо\nи ясно', stickers: [{ id: 's1', kind: 'note', x: 2, y: 10, w: 200, color: 'pink', text: 'hi' }] })
+  assert.equal(out.text, 'Утро\nКофе')
+  assert.equal(out.mood_note, 'тихо и ясно')
+  assert.equal(out.stickers[0].x, 1)
+  assert.throws(() => validateDiary({ ...emptyDiary(), mood_note: 'x'.repeat(LIMITS.moodNote + 1) }))
+  assert.throws(() => validateDiary({ ...emptyDiary(), rich: { type: 'paragraph' } }))
+  const img = { type: 'image', attrs: { src: 'data:image/png;base64,iVBORw0KGgo=' } }
+  assert.throws(() => validateDiary({ ...emptyDiary(), rich: { type: 'doc', content: Array.from({ length: LIMITS.richImages + 1 }, () => img) } }))
+  // old pages without the new fields still validate
+  const old = validateDiary({ text: 'a', paper: 'plain', mood: null, cards: [], strokes: [] })
+  assert.equal(old.rich, null)
+  assert.deepEqual(old.stickers, [])
+  assert.deepEqual(textToRich('a\n\nb').content.map((p) => p.content?.[0]?.text ?? ''), ['a', '', 'b'])
+})

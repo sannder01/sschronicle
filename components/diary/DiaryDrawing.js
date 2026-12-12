@@ -29,11 +29,11 @@ export default function DiaryDrawing({ strokes, onChange, t }) {
     setDraft(null)
     onChange([...strokes, stroke])
   }
-  const names = [t('Чернила', 'Ink'), t('Синий', 'Blue'), t('Розовый', 'Rose'), t('Зелёный', 'Sage')]
+  const names = [t('Чернила', 'Ink'), t('Синий', 'Blue'), t('Розовый', 'Rose'), t('Цвет профиля', 'Accent')]
   return (
     <section className="diary-sketch" aria-label={t('Рисунок', 'Drawing')}>
       <div className="diary-section-heading">
-        <div><span className="diary-kicker">03 / {t('БЕЗ СЛОВ', 'WITHOUT WORDS')}</span><h3>{t('Место для рисунка', 'A little room to draw')}</h3></div>
+        <div><span className="diary-kicker">{t('БЕЗ СЛОВ', 'WITHOUT WORDS')}</span><h3>{t('Место для рисунка', 'A little room to draw')}</h3></div>
         <Button variant={drawing ? 'primary' : 'secondary'} onClick={() => setDrawing(!drawing)} aria-pressed={drawing}>
           {drawing ? t('Готово', 'Done') : t('Рисовать', 'Draw')}
         </Button>

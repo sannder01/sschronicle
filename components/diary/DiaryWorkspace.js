@@ -1,28 +1,47 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { Lora } from 'next/font/google'
+import { EditorContent, useEditor } from '@tiptap/react'
 import { useApp } from '@/components/AppContext'
 import { Button, ErrorState, LoadingState } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { api } from '@/lib/client'
 import { addDays, displayDate, todayInZone } from '@/lib/dates'
-import { CARD_COLORS, LIMITS, MOODS, PAPERS, validDiaryDate, cardColor } from '@/lib/diary/format.mjs'
+import { LIMITS, MOODS, PAPERS, validDiaryDate, cardColor, textToRich } from '@/lib/diary/format.mjs'
+import { DOC_LIMITS, documentText } from '@/lib/learning-docs/format.mjs'
 import { DiaryWriter } from '@/lib/diary/autosave.mjs'
+import { docExtensions } from '@/components/learning/docs/extensions'
+import { prepareImage, imageFiles, countImages } from '@/components/learning/docs/images'
+import Ribbon from '@/components/learning/docs/Ribbon'
+import Stickers, { newStickerId } from '@/components/learning/docs/Stickers'
 import DiaryDrawing from './DiaryDrawing'
 import DiaryPhotos from './DiaryPhotos'
+import '@/components/learning/docs/docs.css'
 import './diary.css'
 
-const moodSymbols = ['☀', '☁', '✧', '☾']
+const serif = Lora({ subsets: ['latin', 'cyrillic'], variable: '--doc-serif', display: 'swap' })
+const moodSymbols = ['😊', '😌', '✨', '😴']
 const moodLabels = (t) => [t('Радостно', 'Happy'), t('Спокойно', 'Calm'), t('Вдохновение', 'Inspired'), t('Усталость', 'Tired')]
+const SHEET_PAPER = { ruled: 'lined', grid: 'grid', plain: 'plain' }
 
-function DiaryEntry({ day, userId, language, t, onSaved }) {
+/** Sticky notes from the old "notes in the margins" become stickers on the sheet. */
+function cardsToStickers(cards) {
+  return cards.slice(0, DOC_LIMITS.stickers).map((card, i) => ({
+    id: newStickerId() + i, kind: 'note', x: i % 2 ? 0.52 : 0.04, y: 330 + Math.floor(i / 2) * 190,
+    rot: ((i % 3) - 1) * 1.5, w: 220, color: cardColor(card.color) === 'white' ? 'blue' : 'yellow', text: card.text.slice(0, DOC_LIMITS.stickerText),
+  }))
+}
+
+function DiaryEntry({ day, userId, language, t, notify, theme, onSaved }) {
   const [state, setState] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const writer = useRef(null)
-  const textRef = useRef(null)
-  const cardsRef = useRef(null)
+  const sheet = useRef(null)
+  const imageInput = useRef(null)
+  const editorRef = useRef(null)
   useEffect(() => {
     let active = true
     let instance
@@ -35,7 +54,7 @@ function DiaryEntry({ day, userId, language, t, onSaved }) {
       instance = new DiaryWriter({ entry, userId, storage,
         request: async (body) => {
           const saved = await api(`/api/diary/${day}`, { method: 'PUT', body })
-          onSaved({ entry_date: day, version: saved.version, preview: saved.document.text.slice(0, 120), mood: saved.document.mood })
+          onSaved({ entry_date: day, version: saved.version, preview: saved.document.text.slice(0, 120), mood: saved.document.mood, mood_note: saved.document.mood_note })
           return saved
         },
         onChange: (snapshot) => {
@@ -44,6 +63,9 @@ function DiaryEntry({ day, userId, language, t, onSaved }) {
         },
       })
       writer.current = instance
+      // the old margin notes move onto the sheet as stickers
+      const doc = instance.document
+      if (doc.cards.length && !(doc.stickers || []).length) instance.update({ cards: [], stickers: cardsToStickers(doc.cards) })
       setState(instance.snapshot())
     }).catch((err) => { if (active) setError(err) })
     const unload = (event) => {
@@ -69,71 +91,132 @@ function DiaryEntry({ day, userId, language, t, onSaved }) {
     }
   }, [day, userId, attempt, onSaved])
 
-  useEffect(() => {
-    const textarea = textRef.current
-    if (textarea) { textarea.style.height = 'auto'; textarea.style.height = `${Math.max(280, textarea.scrollHeight)}px` }
-  }, [state?.document.text])
+  // ---------- the page as a document, same editor as in Learning ----------
+  async function insertImages(files, at) {
+    const editor = editorRef.current
+    if (!editor || !files.length) return
+    let room = LIMITS.richImages - countImages(editor.getJSON())
+    if (room <= 0) return notify(t(`Не больше ${LIMITS.richImages} картинок на странице`, `Up to ${LIMITS.richImages} pictures per page`), 'error')
+    for (const file of files.slice(0, room)) {
+      try {
+        const { src, width } = await prepareImage(file)
+        const attrs = { src, alt: file.name?.replace(/\.[a-z0-9]+$/i, '').slice(0, 120) || null, width: width < 500 ? Math.max(20, Math.round((width / 720) * 100)) : null }
+        editor.chain().focus().insertContentAt(at ?? editor.state.selection.to, { type: 'image', attrs }).run()
+        room--
+      } catch {
+        notify(t('Не удалось открыть картинку (подойдут JPG, PNG, WebP, GIF до 25 МБ)', 'Could not open the picture (JPG, PNG, WebP or GIF up to 25 MB)'), 'error')
+      }
+    }
+  }
+  const insertRef = useRef(insertImages)
+  insertRef.current = insertImages
+  const extensions = useMemo(() => docExtensions({ placeholder: t('Что хочется запомнить об этом дне? Начните с одной мысли…', 'What would you like to remember about this day? Start with a single thought…') }), [t])
+  const editor = useEditor({
+    extensions,
+    content: null,
+    immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
+    editable: false,
+    editorProps: {
+      attributes: { class: 'doc-prose', spellcheck: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': t('Запись в дневнике', 'Diary entry') },
+      transformPastedHTML: (html) => html.replace(/<img\b[^>]*\bsrc\s*=\s*["'](?!data:image\/)[^"']*["'][^>]*>/gi, ''),
+      handlePaste: (view, event) => {
+        const files = imageFiles(event.clipboardData)
+        if (!files.length) return false
+        event.preventDefault()
+        insertRef.current(files)
+        return true
+      },
+      handleDrop: (view, event, slice, moved) => {
+        if (moved) return false
+        const files = imageFiles(event.dataTransfer)
+        if (!files.length) return false
+        event.preventDefault()
+        insertRef.current(files, view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos)
+        return true
+      },
+    },
+    onUpdate: ({ editor: ed }) => {
+      const rich = ed.getJSON()
+      writer.current?.update({ rich, text: documentText(rich).slice(0, LIMITS.text) })
+    },
+  })
+  editorRef.current = editor
+  const loaded = state !== null
+  const showDocument = useCallback(() => {
+    const ed = editorRef.current
+    const doc = writer.current?.document
+    if (!ed || ed.isDestroyed || !doc) return
+    ed.commands.setContent(doc.rich || textToRich(doc.text), { emitUpdate: false })
+    ed.setEditable(true)
+  }, [])
+  useEffect(() => { if (editor && loaded) showDocument() }, [editor, loaded, showDocument])
 
   if (error) return <ErrorState error={error} onRetry={() => setAttempt((value) => value + 1)} t={t} />
   if (!state) return <LoadingState label={t('Открываем страницу…', 'Opening your page…')} />
   const doc = state.document
   const update = (patch) => writer.current.update(patch)
-  const updateCard = (id, patch) => update({ cards: doc.cards.map((card) => card.id === id ? { ...card, ...patch } : card) })
-  const addCard = () => {
-    if (doc.cards.length >= LIMITS.cards) return
-    update({ cards: [...doc.cards, { id: crypto.randomUUID(), text: '', color: 'yellow' }] })
-    requestAnimationFrame(() => cardsRef.current?.querySelector('.diary-card:last-child textarea')?.focus())
+  const stickers = doc.stickers || []
+  const resolve = async (choice) => { await writer.current?.resolve(choice); if (choice === 'server') showDocument() }
+  function addSticker(kind, emoji) {
+    if (stickers.length >= DOC_LIMITS.stickers) return notify(t(`Не больше ${DOC_LIMITS.stickers} стикеров на странице`, `Up to ${DOC_LIMITS.stickers} stickers per page`), 'error')
+    const rect = sheet.current?.getBoundingClientRect()
+    const y = Math.round(rect ? Math.max(30, Math.min(rect.height - 140, innerHeight * 0.32 - rect.top)) : 60)
+    const jitter = (Math.random() - 0.5) * 0.08
+    const s = kind === 'stamp'
+      ? { id: newStickerId(), kind: 'stamp', emoji, x: 0.82 + jitter, y, rot: Math.round((Math.random() - 0.5) * 16), size: 52 }
+      : { id: newStickerId(), kind: 'note', x: 0.62 + jitter, y, rot: Math.round((Math.random() - 0.5) * 50) / 10, w: 210, color: 'yellow', text: '' }
+    update({ stickers: [...stickers, s] })
+    if (kind !== 'stamp') setTimeout(() => sheet.current?.querySelector(`[data-sticker="${s.id}"] textarea`)?.focus(), 60)
   }
+  const lowest = stickers.reduce((max, s) => Math.max(max, s.y + (s.kind === 'stamp' ? s.size : 220)), 0)
   const status = state.status === 'saved' ? (state.version ? t('Все изменения сохранены', 'All changes saved') : t('Новая страница', 'A fresh page'))
     : state.status === 'saving' ? t('Сохраняем…', 'Saving…')
     : state.status === 'error' ? t('Не удалось сохранить', 'Could not save')
     : state.conflict ? t('Нужно выбрать версию', 'Choose a version') : t('Есть изменения…', 'Unsaved changes…')
+  const labels = moodLabels(t)
   return (
-    <div className="diary-entry">
+    <div className={`diary-entry ${serif.variable}`}>
       <div className="diary-page-tools">
         <div className="diary-paper-options" role="group" aria-label={t('Бумага', 'Paper')}>
           {PAPERS.map((paper, i) => <button key={paper} type="button" aria-pressed={doc.paper === paper} onClick={() => update({ paper })}>{[t('Линии', 'Lines'), t('Клетка', 'Grid'), t('Чистый лист', 'Plain')][i]}</button>)}
         </div>
         <span className={`diary-save-state ${state.status}`} role="status"><span />{status}</span>
       </div>
-      {state.status === 'error' && <div className="diary-alert" role="alert"><p>{writer.current?.error?.status === 401 ? t('Сессия истекла. Войдите снова, чтобы сохранить страницу.', 'Your session expired. Sign in again to save this page.') : t('Проверьте подключение. Изменения пока не сохранены в аккаунте.', 'Check your connection. Changes have not been saved to your account yet.')}</p><Button onClick={() => writer.current.flush(true)}>{t('Повторить сохранение', 'Retry saving')}</Button></div>}
+      {state.status === 'error' && <div className="diary-alert" role="alert"><p>{writer.current?.error?.status === 401 ? t('Сессия истекла. Войдите снова, чтобы сохранить страницу.', 'Your session expired. Sign in again to save this page.') : writer.current?.error?.status === 400 || writer.current?.error?.status === 413 ? t('Страница слишком большая: уберите часть картинок.', 'The page is too large: remove some pictures.') : t('Проверьте подключение. Изменения пока не сохранены в аккаунте.', 'Check your connection. Changes have not been saved to your account yet.')}</p><Button onClick={() => writer.current.flush(true)}>{t('Повторить сохранение', 'Retry saving')}</Button></div>}
       {state.conflict && <div className="diary-alert" role="alert">
         <div><strong>{state.status === 'recovered' ? t('На устройстве есть черновик', 'There is a draft on this device') : t('Страница изменилась в другом окне', 'This page changed in another window')}</strong>
           <p>{t('Сейчас показан ваш текст. Выберите, какую страницу сохранить.', 'Your text is shown below. Choose which page to keep.')}</p>
           {state.conflict.document.text && <blockquote>{state.conflict.document.text.slice(0, 240)}</blockquote>}
         </div>
-        <div className="diary-dialog-actions"><Button onClick={() => writer.current.resolve('server')}>{t('Открыть сохранённую', 'Use saved page')}</Button><Button variant="primary" onClick={() => writer.current.resolve('local')}>{t('Сохранить мой вариант', 'Keep my version')}</Button></div>
+        <div className="diary-dialog-actions"><Button onClick={() => resolve('server')}>{t('Открыть сохранённую', 'Use saved page')}</Button><Button variant="primary" onClick={() => resolve('local')}>{t('Сохранить мой вариант', 'Keep my version')}</Button></div>
       </div>}
-      {state.dirty && <p className="diary-tool-hint" role="status">{state.storageError ? t('Черновик недоступен. Не закрывайте вкладку до сохранения.', 'Draft storage is unavailable. Keep this tab open until saved.') : t('Несохранённые изменения хранятся в черновике этой вкладки.', 'Unsaved changes are kept in a draft in this tab.')}</p>}
-      <article className={`diary-paper diary-paper-${doc.paper}`}>
-        <span className="diary-binding" aria-hidden="true"><i /><i /><i /></span>
-        <header className="diary-sheet-header"><span className="diary-kicker">{t('ОДИН ДЕНЬ. ВАША ИСТОРИЯ.', 'ONE DAY. YOUR STORY.')}</span>
-          <h2>{displayDate(day, language, { day: 'numeric', month: 'long' })}<span className="diary-date-year">{day.slice(0, 4)}</span></h2>
-          <p>{displayDate(day, language, { weekday: 'long', day: undefined, month: undefined })}</p>
-        </header>
-        <div className="diary-moods" role="group" aria-label={t('Настроение дня', 'Today’s mood')}>
-          <span>{t('Как вы сегодня?', 'How are you today?')}</span>
-          <div>{MOODS.map((mood, i) => <button type="button" key={mood} title={moodLabels(t)[i]} aria-label={moodLabels(t)[i]} aria-pressed={doc.mood === mood} onClick={() => update({ mood: doc.mood === mood ? null : mood })}><b aria-hidden="true">{moodSymbols[i]}</b><span>{moodLabels(t)[i]}</span></button>)}</div>
+      {state.dirty && state.storageError && <p className="diary-tool-hint" role="status">{t('Черновик недоступен. Не закрывайте вкладку до сохранения.', 'Draft storage is unavailable. Keep this tab open until saved.')}</p>}
+
+      <section className="diary-mood" aria-label={t('Настроение дня', 'Today’s mood')}>
+        <h2>{t('Как ты сегодня?', 'How are you today?')}</h2>
+        <div className="diary-mood-chips" role="group" aria-label={t('Настроение', 'Mood')}>
+          {MOODS.map((mood, i) => <button type="button" key={mood} aria-label={labels[i]} aria-pressed={doc.mood === mood} onClick={() => update({ mood: doc.mood === mood ? null : mood })}><b aria-hidden="true">{moodSymbols[i]}</b><span>{labels[i]}</span></button>)}
         </div>
-        <section className="diary-writing">
-          <label className="diary-kicker" htmlFor="diary-text">01 / {t('МЫСЛИ НА БУМАГЕ', 'THOUGHTS ON PAPER')}</label>
-          <textarea ref={textRef} id="diary-text" aria-label={t('Запись в дневнике', 'Diary entry')} placeholder={t('Что хочется запомнить об этом дне?\nНачните с одной мысли…', 'What would you like to remember about this day?\nStart with a single thought…')} value={doc.text} maxLength={LIMITS.text} onChange={(e) => update({ text: e.target.value })} />
-          {doc.text.length > LIMITS.text - 1000 && <small className="diary-tool-hint">{doc.text.length} / {LIMITS.text}</small>}
-        </section>
-        <section className="diary-memories" aria-label={t('Маленькие заметки', 'Little notes')}>
-          <div className="diary-section-heading"><div><span className="diary-kicker">02 / {t('ВАЖНЫЕ МЕЛОЧИ', 'LITTLE THINGS')}</span><h3>{t('Мысли на полях', 'Notes in the margins')}</h3></div>
-            <Button onClick={addCard} disabled={doc.cards.length >= LIMITS.cards}><Icon name="plus" size={16} />{t('Заметка', 'Note')}</Button>
-          </div>
-          <div className="diary-cards" ref={cardsRef}>
-            {doc.cards.map((card, index) => { const look = stickyLook(card.id); return <div key={card.id} className={`diary-card sticky sticky-${cardColor(card.color)} is-${look.decor}`} style={{ '--tilt': look.tilt + 'deg' }}>
-              <StickyDecor decor={look.decor} />
-              <div className="diary-card-header"><span>{String(index + 1).padStart(2, '0')}</span><Button variant="ghost" aria-label={t(`Удалить заметку ${index + 1}`, `Delete note ${index + 1}`)} onClick={() => update({ cards: doc.cards.filter((item) => item.id !== card.id) })}><Icon name="close" size={15} /></Button></div>
-              <textarea aria-label={t(`Маленькая заметка ${index + 1}`, `Little note ${index + 1}`)} value={card.text} placeholder={t('Мысль, идея или маленькая радость…', 'A thought, an idea, a small joy…')} maxLength={LIMITS.cardText} onChange={(e) => updateCard(card.id, { text: e.target.value })} />
-              <div className="diary-card-colors" role="group" aria-label={t(`Цвет заметки ${index + 1}`, `Note ${index + 1} color`)}>{CARD_COLORS.map((color, i) => <button key={color} type="button" className={`diary-card-color diary-card-${color}`} aria-label={[t('Жёлтый', 'Yellow'), t('Белый', 'White')][i]} aria-pressed={cardColor(card.color) === color} onClick={() => updateCard(card.id, { color })} />)}</div>
-            </div> })}
-            {!doc.cards.length && <button type="button" className="diary-add-card" onClick={addCard}><Icon name="plus" size={24} /><span>{t('Сохранить маленькую мысль', 'Keep a little thought')}</span></button>}
-          </div>
-        </section>
+        <input className="diary-mood-note" type="text" value={doc.mood_note || ''} maxLength={LIMITS.moodNote} aria-label={t('Настроение своими словами', 'Mood in your own words')} placeholder={t('Или своими словами: «тревожно, но бодро»…', 'Or in your own words: “nervous but upbeat”…')} onChange={(e) => update({ mood_note: e.target.value.replace(/[\r\n]+/g, ' ') })} />
+      </section>
+
+      <div className="doc-ribbon-wrap diary-ribbon">
+        <Ribbon editor={editor} t={t} disabled={!editor?.isEditable} onPickImage={() => imageInput.current?.click()} onAddSticker={() => addSticker('note')} onAddStamp={(e) => addSticker('stamp', e)} />
+      </div>
+      <input ref={imageInput} type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={(e) => { insertImages([...e.target.files]); e.target.value = '' }} />
+
+      <article ref={sheet} className={`doc-sheet diary-sheet diary-paper diary-paper-${doc.paper} paper-${SHEET_PAPER[doc.paper]} font-serif${theme === 'dark' ? ' sheet-dark' : ''}`} style={{ minHeight: Math.max(560, lowest + 60) }}>
+        <header className="diary-sheet-header">
+          <p className="diary-weekday">{displayDate(day, language, { weekday: 'long', day: undefined, month: undefined })}</p>
+          <h2>{displayDate(day, language, { day: 'numeric', month: 'long' })}<span className="diary-date-year">{day.slice(0, 4)}</span></h2>
+          {(doc.mood || doc.mood_note) && <p className="diary-sheet-mood">{doc.mood && <span aria-hidden="true">{moodSymbols[MOODS.indexOf(doc.mood)]}</span>}{doc.mood_note || labels[MOODS.indexOf(doc.mood)]}</p>}
+        </header>
+        <EditorContent editor={editor} />
+        <Stickers stickers={stickers} editable={Boolean(editor?.isEditable)} onChange={(next) => update({ stickers: next })} sheetRef={sheet} t={t} />
+      </article>
+
+      <div className="diary-extras">
         <DiaryDrawing strokes={doc.strokes} onChange={(strokes) => update({ strokes })} t={t} />
         <DiaryPhotos photos={doc.photos || []} t={t} onAdd={(photo) => {
           const current = writer.current
@@ -146,14 +229,13 @@ function DiaryEntry({ day, userId, language, t, onSaved }) {
           const current = writer.current
           if (current) current.update({ photos: (current.document.photos || []).filter((photo) => photo.id !== id) })
         }} />
-        <footer className="diary-sheet-footer"><span>CHRONICLE / {t('ЛИЧНОЕ', 'PERSONAL')}</span><span>{t('В своём ритме.', 'At your own pace.')}</span></footer>
-      </article>
+      </div>
     </div>
   )
 }
 
 export default function DiaryWorkspace() {
-  const { user, settings, language, t } = useApp()
+  const { user, settings, language, t, notify, theme } = useApp()
   const router = useRouter()
   const params = useSearchParams()
   const today = todayInZone(settings.timezone || 'UTC')
@@ -192,30 +274,12 @@ export default function DiaryWorkspace() {
           <input id="diary-date" className="input diary-date-input" type="date" min="0001-01-01" max="9999-12-31" value={day} onChange={(e) => select(e.target.value)} />
           <div className="diary-day-step"><Button variant="ghost" aria-label={t('Предыдущий день', 'Previous day')} disabled={day === '0001-01-01'} onClick={() => select(addDays(day, -1))}><Icon name="back" size={17} /></Button><button type="button" onClick={() => select(today)}>{t('Сегодня', 'Today')}</button><Button variant="ghost" aria-label={t('Следующий день', 'Next day')} disabled={day === '9999-12-31'} onClick={() => select(addDays(day, 1))}><Icon name="chevron" size={17} /></Button></div>
           {error ? <ErrorState error={error} onRetry={load} t={t} /> : loading ? <LoadingState label={t('Загрузка…', 'Loading…')} /> : <div className="diary-page-list">
-            {entries.length ? entries.map((entry) => <button type="button" key={entry.entry_date} aria-current={entry.entry_date === day ? 'date' : undefined} className={`diary-page-link ${entry.entry_date === day ? 'active' : ''}`} onClick={() => select(entry.entry_date)}><span className="diary-page-link-top"><strong>{displayDate(entry.entry_date, language, { year: 'numeric' })}</strong><span aria-hidden="true">{moodSymbols[MOODS.indexOf(entry.mood)] || '·'}</span></span><span className="diary-page-preview">{entry.preview || t('Маленькая часть вашей истории', 'A little piece of your story')}</span></button>) : <div className="diary-archive-empty"><span aria-hidden="true">✧</span><p>{t('Здесь будут ваши дни.', 'Your days will live here.')}<br />{t('Первая страница уже ждёт.', 'Your first page is ready.')}</p></div>}
+            {entries.length ? entries.map((entry) => <button type="button" key={entry.entry_date} aria-current={entry.entry_date === day ? 'date' : undefined} className={`diary-page-link ${entry.entry_date === day ? 'active' : ''}`} onClick={() => select(entry.entry_date)}><span className="diary-page-link-top"><strong>{displayDate(entry.entry_date, language, { year: 'numeric' })}</strong><span aria-hidden="true">{moodSymbols[MOODS.indexOf(entry.mood)] || ''}</span></span>{entry.mood_note && <span className="diary-page-mood">{entry.mood_note}</span>}<span className="diary-page-preview">{entry.preview || t('Пустая страница', 'An empty page')}</span></button>) : <div className="diary-archive-empty"><span aria-hidden="true">✧</span><p>{t('Здесь будут ваши дни.', 'Your days will live here.')}<br />{t('Первая страница уже ждёт.', 'Your first page is ready.')}</p></div>}
           </div>}
           <p className="diary-archive-note">{t('Не обязательно писать много. Иногда достаточно одной строки.', 'You don’t have to write much. Sometimes one line is enough.')}</p>
         </aside>
-        <DiaryEntry key={`${user.id}:${day}`} day={day} userId={user.id} language={language} t={t} onSaved={saved} />
+        <DiaryEntry key={`${user.id}:${day}`} day={day} userId={user.id} language={language} t={t} notify={notify} theme={theme} onSaved={saved} />
       </div>
     </div>
   )
-}
-
-const DECORS = ['clip', 'pin', 'tape', 'curl']
-/** A stable look per note: the same note keeps its pin and tilt across reloads. */
-function stickyLook(id) {
-  let hash = 2166136261
-  for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
-  hash ^= hash >>> 15
-  hash = Math.imul(hash, 2246822507) >>> 0
-  return { decor: DECORS[hash % DECORS.length], tilt: (((hash >>> 8) % 7) - 3) * 0.55 }
-}
-function StickyDecor({ decor }) {
-  if (decor === 'clip')
-    return <svg className="sticky-clip" viewBox="0 0 28 64" aria-hidden="true"><path d="M9 20V8a5 5 0 0 1 10 0v38a8 8 0 0 1-16 0V14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
-  if (decor === 'pin')
-    return <svg className="sticky-pin" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="17" cy="35" rx="8" ry="2.5" fill="#0003" /><path d="M20 22 16 34" stroke="#7a7f86" strokeWidth="2" strokeLinecap="round" /><circle cx="22" cy="15" r="10" fill="#e3262b" /><circle cx="22" cy="15" r="10" fill="url(#pin-shine)" /><defs><radialGradient id="pin-shine" cx="0.35" cy="0.3" r="0.7"><stop offset="0" stopColor="#fff" stopOpacity="0.75" /><stop offset="0.35" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#600" stopOpacity="0.35" /></radialGradient></defs></svg>
-  if (decor === 'tape') return <span className="sticky-tape" aria-hidden="true" />
-  return null
 }

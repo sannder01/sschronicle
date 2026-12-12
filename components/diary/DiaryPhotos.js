@@ -58,7 +58,7 @@ export default function DiaryPhotos({ photos, onAdd, onRemove, t }) {
   return (
     <section className="diary-photos" aria-label={t('Фотографии дня', 'Photos of the day')} aria-busy={busy}>
       <div className="diary-section-heading">
-        <div><span className="diary-kicker">04 / {t('МОМЕНТЫ В КАДРЕ', 'MOMENTS IN PICTURES')}</span><h3>{t('Фотографии дня', 'Photos of the day')}</h3></div>
+        <div><span className="diary-kicker">{t('МОМЕНТЫ В КАДРЕ', 'MOMENTS IN PICTURES')}</span><h3>{t('Фотографии дня', 'Photos of the day')}</h3></div>
         <Button onClick={() => input.current?.click()} disabled={busy || photos.length >= LIMITS.photos}><Icon name="plus" size={16} />{t('Добавить фото', 'Add photos')}</Button>
       </div>
       <input ref={input} type="file" className="diary-photo-input" aria-label={t('Выбрать фотографии', 'Choose photos')} accept={PHOTO_TYPES.join(',')} multiple disabled={busy || photos.length >= LIMITS.photos} onChange={add} />

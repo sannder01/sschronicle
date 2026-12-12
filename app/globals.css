@@ -1235,6 +1235,33 @@ small {
   line-height: 1.7;
   margin: 12px 0;
 }
+.settings-help {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.settings-help summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.settings-help > p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.settings-prompt {
+  max-height: 340px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-strong, rgba(127, 127, 127, 0.12));
+  font: 12px/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
+  user-select: text;
+}
 .profile-identity {
   display: flex;
   gap: 22px;
