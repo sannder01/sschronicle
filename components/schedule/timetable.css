@@ -32,208 +32,436 @@
   margin-bottom: 7px;
 }
 
-/* now / next */
-.tt-now {
+/* layout: summary cards in a row, then the week at full width */
+.tt-layout {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  padding: 14px;
-  margin-bottom: 18px;
-}
-.tt-now-item {
-  display: grid;
-  gap: 3px;
-  align-content: start;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-  box-shadow: inset 4px 0 0 var(--accent);
+  gap: 16px;
   min-width: 0;
 }
-.tt-now-item.free,
-.tt-now-item.next {
-  background: var(--surface-2);
-  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--accent) 45%, var(--border));
+.tt-side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  min-width: 0;
 }
-.tt-now-item strong {
-  font-size: 18px;
+
+/* "now": an inverted card, like a highlighted event */
+.tt-hero {
+  display: grid;
+  gap: 6px;
+  padding: 18px 18px 16px;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.tt-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.tt-hero-time {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.tt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--bg) 16%, transparent);
+}
+.tt-hero-title {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
-.tt-now-item .muted {
+.tt-hero-sub {
+  font-size: 13px;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+.tt-hero .tt-progress {
+  background: color-mix(in srgb, var(--bg) 18%, transparent);
+}
+.tt-hero .tt-progress > div {
+  background: var(--bg);
+}
+.tt-hero-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tt-hero-btn {
+  min-height: 34px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--bg);
+  color: var(--text);
+  transition:
+    opacity 160ms ease,
+    transform 200ms var(--spring);
+}
+.tt-hero-btn:active {
+  transform: scale(0.96);
+}
+.tt-hero-btn.ghost {
+  background: transparent;
+  color: var(--bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 40%, transparent);
+}
+.tt-hero-btn[aria-pressed='true'] {
+  opacity: 0.7;
+}
+.tt-hero-btn:focus-visible {
+  outline: 2px solid var(--bg);
+  outline-offset: 2px;
+}
+
+.tt-side-card {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+.tt-side-card .eyebrow {
+  margin-bottom: 6px;
+}
+.tt-next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  color: inherit;
+  border-radius: 12px;
+}
+.tt-next:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.tt-next-time,
+.tt-row-time {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.tt-next-time b {
+  font-size: 17px;
+}
+.tt-next-time small,
+.tt-row-time small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tt-next-text {
+  display: grid;
+  min-width: 0;
+}
+.tt-next-text strong {
+  overflow-wrap: anywhere;
+}
+.tt-next-text .muted {
   font-size: 13px;
 }
 .tt-progress {
-  height: 6px;
+  height: 5px;
   margin-top: 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
   overflow: hidden;
 }
 .tt-progress > div {
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--text);
+  transition: width var(--dur) var(--spring);
+}
+.tt-today-done {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+.tt-today-done b {
+  color: var(--text);
+}
+.tt-cats ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.tt-cats li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  font-size: 14px;
+}
+.tt-cat-hours {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tt-cat-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  overflow: hidden;
+}
+.tt-cat-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text);
 }
 
 /* week grid (desktop) */
 .tt-week {
-  --time-col: 56px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
+  --time-col: 60px;
   overflow: hidden;
-  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.tt-week-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 4px;
+}
+.tt-week-top h2 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.tt-week-top .muted {
+  font-size: 13px;
 }
 .tt-week-head {
   display: grid;
   grid-template-columns: var(--time-col) repeat(var(--cols), minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 14px 16px 8px;
   border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 2;
   background: var(--surface);
+}
+.tt-corner {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
 }
 .tt-day-head {
   display: grid;
-  gap: 1px;
-  padding: 10px 12px;
+  justify-items: center;
+  gap: 0;
+  padding: 10px 6px 9px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  text-align: center;
+  min-width: 0;
+}
+.tt-day-name {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.tt-day-num {
+  font-size: 26px;
   font-weight: 700;
-  font-size: 14px;
-  border-left: 1px solid var(--border);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 .tt-day-head small {
-  font-weight: 500;
   font-size: 11px;
   color: var(--muted);
+  white-space: nowrap;
 }
 .tt-day-head.today {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  background: var(--text);
+  color: var(--bg);
+}
+.tt-day-head.today .tt-day-name,
+.tt-day-head.today small {
+  color: color-mix(in srgb, var(--bg) 70%, transparent);
 }
 .tt-week-body {
   position: relative;
   display: grid;
   grid-template-columns: var(--time-col) repeat(var(--cols), minmax(0, 1fr));
+  gap: 0 8px;
+  padding: 12px 14px 0 8px;
+  background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
 }
 .tt-hours {
   position: relative;
 }
 .tt-hours span {
   position: absolute;
-  right: 8px;
+  right: 6px;
   translate: 0 -50%;
   font-size: 11px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.tt-hours span:first-child {
-  translate: 0 2px;
-}
 .tt-col {
   position: relative;
-  border-left: 1px solid var(--border);
-  /* hour lines, and fainter half-hour lines */
-  background-image:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px);
-  background-size:
-    100% var(--hour),
-    100% calc(var(--hour) / 2);
+  /* hour lines only: quiet, so the cards carry the structure */
+  background-image: linear-gradient(var(--border) 1px, transparent 1px);
+  background-size: 100% var(--hour);
   cursor: copy;
 }
 .tt-col.today {
-  background-color: color-mix(in srgb, var(--accent) 4%, transparent);
+  background-color: color-mix(in srgb, var(--text) 3%, transparent);
+  border-radius: 12px;
 }
+
+/* every item is its own card: a gap above and below keeps back-to-back items apart */
 .tt-block {
   position: absolute;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 8px;
-  border-radius: 10px;
+  padding: 8px 30px 8px 10px;
+  border-radius: 12px;
   text-align: left;
   overflow: hidden;
   cursor: pointer;
-  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
-  color: color-mix(in srgb, var(--accent) 55%, var(--text));
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 1px 2px rgb(0 0 0 / 4%);
   transition:
-    box-shadow 160ms ease,
-    transform 160ms var(--spring);
+    box-shadow 200ms ease,
+    transform 240ms var(--spring);
+}
+.tt-block[data-accent] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .tt-block:hover {
-  box-shadow:
-    inset 3px 0 0 var(--accent),
-    0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent);
   z-index: 1;
-}
-.tt-block-body:focus-visible,
-.tt-card-body:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 8px 22px rgb(0 0 0 / 10%);
 }
 .tt-block.live,
 .tt-card.live {
-  box-shadow:
-    inset 3px 0 0 var(--accent),
-    0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--text);
 }
-.tt-block.short {
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-}
-.tt-block.short .tt-entry-meta {
-  display: none;
-}
-.tt-entry-time {
+.tt-block-body,
+.tt-card-body {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.85;
-  white-space: nowrap;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  border-radius: inherit;
+  min-width: 0;
 }
-.tt-kind {
-  padding: 0 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+.tt-block-body:focus-visible,
+.tt-card-body:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
 .tt-entry-title {
   font-size: 13px;
+  font-weight: 600;
   line-height: 1.25;
-  color: var(--text);
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.tt-entry-time {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tt-block[data-accent] .tt-entry-time,
+.tt-block[data-accent] .tt-entry-meta {
+  color: color-mix(in srgb, var(--accent) 35%, var(--muted));
+}
+.tt-entry-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 0;
   overflow-wrap: anywhere;
 }
+.tt-block.short {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+.tt-block.short .tt-block-body {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
 .tt-block.short .tt-entry-title {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.tt-entry-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  font-size: 11px;
-  color: var(--muted);
-}
-.tt-entry-meta span {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
+.tt-block.short .tt-entry-time {
+  flex: 0 100 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-ghost {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed color-mix(in srgb, var(--text) 30%, transparent);
+  border-radius: 12px;
+  color: var(--muted);
+  pointer-events: none;
+  animation: tt-fade 160ms ease both;
+}
+@keyframes tt-fade {
+  from {
+    opacity: 0;
+  }
 }
 .tt-now-line {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: -4px;
+  right: -4px;
   height: 2px;
   background: var(--danger);
   pointer-events: none;
@@ -242,7 +470,7 @@
 .tt-now-line::before {
   content: '';
   position: absolute;
-  left: -5px;
+  left: -4px;
   top: -4px;
   width: 10px;
   height: 10px;
@@ -250,76 +478,176 @@
   background: var(--danger);
 }
 
-/* day list (phone) */
+/* phone: day tabs, then a time column and cards */
+.tt-phone {
+  display: grid;
+  gap: 16px;
+}
 .tt-tabs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 14px;
-  border-radius: 16px;
-  background: var(--surface-2);
+  gap: 6px;
 }
 .tt-tab {
   display: grid;
   justify-items: center;
-  gap: 1px;
-  min-height: 52px;
-  padding: 6px 0;
-  border-radius: 12px;
-  font-weight: 600;
-  color: var(--muted);
+  gap: 0;
+  min-height: 58px;
+  padding: 8px 0;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 200ms var(--spring);
+}
+.tt-tab:active {
+  transform: scale(0.95);
 }
 .tt-tab small {
   font-size: 11px;
   font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
-.tt-tab.today {
-  color: var(--accent);
+.tt-tab.today:not(.selected) {
+  box-shadow: inset 0 0 0 1.5px var(--text);
 }
 .tt-tab.selected {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow);
+  background: var(--text);
+  color: var(--bg);
 }
-.tt-tab.selected.today {
-  color: var(--accent);
+.tt-tab.selected small {
+  color: color-mix(in srgb, var(--bg) 70%, transparent);
 }
 .tt-day {
   display: grid;
+  gap: 14px;
+}
+.tt-day-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 12px;
+  padding: 6px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.tt-day-title h2 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.tt-day-title .muted {
+  font-size: 13px;
+  text-align: right;
 }
 .tt-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 .tt-list li {
   display: grid;
-  gap: 8px;
+  gap: 10px;
+}
+.tt-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.tt-row-time b {
+  font-size: 17px;
 }
 .tt-card {
+  position: relative;
   display: grid;
-  gap: 4px;
-  width: 100%;
-  padding: 14px 16px;
-  border-radius: 16px;
-  text-align: left;
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  box-shadow: inset 4px 0 0 var(--accent);
+  padding: 14px 54px 14px 16px;
+  border-radius: 18px;
+  background: var(--surface);
   color: var(--text);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow);
+  min-width: 0;
 }
-.tt-card .tt-entry-time {
-  font-size: 13px;
-  color: color-mix(in srgb, var(--accent) 60%, var(--text));
+.tt-card[data-accent] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.tt-card-body {
+  gap: 4px;
+}
+.tt-card-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tt-live-pill {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  letter-spacing: 0;
+  text-transform: none;
 }
 .tt-card .tt-entry-title {
   font-size: 17px;
 }
-.tt-card .tt-entry-meta {
+.tt-room {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.tt-card[data-accent] .tt-room {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.tt-card-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tt-gap {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 10px;
+}
+.tt-gap-box {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 64px;
+  padding: 0 18px;
+  border: 1.5px dashed color-mix(in srgb, var(--text) 22%, transparent);
+  border-radius: 18px;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 9px,
+    color-mix(in srgb, var(--text) 6%, transparent) 9px 10px
+  );
   font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tt-gap-box b {
+  font-size: 16px;
+  color: var(--text);
 }
 .tt-break {
   justify-self: center;
@@ -340,28 +668,67 @@
   justify-self: stretch;
   justify-content: center;
 }
+@media (max-width: 899px) {
+  .tt-hero {
+    padding: 16px;
+  }
+  .tt-hero-title {
+    font-size: 18px;
+  }
+}
 
-/* legend and editor */
-.tt-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 14px;
-  font-size: 12px;
+/* tick-off button and done state */
+.tt-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent);
+  background: var(--surface);
+  color: transparent;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 200ms var(--spring);
 }
-.tt-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.tt-legend-item::before {
+.tt-check::after {
   content: '';
-  width: 14px;
-  height: 10px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
-  box-shadow: inset 2px 0 0 var(--accent);
+  position: absolute;
+  inset: -10px;
 }
+.tt-check:active {
+  transform: scale(0.88);
+}
+.tt-check[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.tt-check:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.tt-card .tt-check {
+  top: 50%;
+  right: 16px;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+}
+.tt-block.done,
+.tt-card.done {
+  opacity: 0.55;
+}
+.tt-block.done .tt-entry-title,
+.tt-card.done .tt-entry-title {
+  text-decoration: line-through;
+}
+
+/* editor */
 .tt-fieldset {
   border: 0;
   margin: 0;
@@ -390,106 +757,18 @@
   font-size: 13px;
   color: var(--danger);
 }
-
 @media (max-width: 640px) {
-  .tt-now {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 10px;
-  }
   .chip {
     min-height: 44px;
   }
 }
 
-/* block and card are wrappers: the body opens the editor, the round button ticks it off */
-.tt-block-body,
-.tt-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  height: 100%;
-  text-align: left;
-  color: inherit;
-  border-radius: inherit;
-  min-width: 0;
-}
-.tt-block-body {
-  padding: 0;
-}
-.tt-block.short .tt-block-body {
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
-}
-.tt-block {
-  padding-right: 30px;
-}
-.tt-card {
-  position: relative;
-  padding-right: 58px;
-}
-.tt-card-body {
-  gap: 4px;
-}
-.tt-check {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--accent) 60%, var(--muted));
-  background: var(--surface);
-  color: transparent;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    transform 200ms var(--spring);
-}
-.tt-check::after {
-  content: '';
-  position: absolute;
-  inset: -10px;
-}
-.tt-check:active {
-  transform: scale(0.88);
-}
-.tt-check[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-.tt-check:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.tt-card .tt-check {
-  top: 50%;
-  right: 16px;
-  width: 30px;
-  height: 30px;
-  margin-top: -15px;
-}
-.tt-block.done,
-.tt-card.done {
-  opacity: 0.6;
-}
-.tt-block.done .tt-entry-title,
-.tt-card.done .tt-entry-title {
-  text-decoration: line-through;
-}
-.tt-today-done {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 14px;
-  padding: 2px 4px 2px;
-  font-size: 14px;
-}
-.tt-today-done .tt-progress {
-  margin: 0;
+@media (prefers-reduced-motion: reduce) {
+  .tt-block,
+  .tt-tab,
+  .tt-progress > div,
+  .tt-ghost {
+    transition: none;
+    animation: none;
+  }
 }
