@@ -9,7 +9,7 @@ import { ACCENTS } from '@/components/accents'
 import { api } from '@/lib/client'
 import { DAYS, KINDS, fmt, parseTime, breakLabel, overlaps } from './timetable-shape'
 
-const LENGTHS = [15, 30, 60, 90, 120]
+const LENGTHS = [15, 30, 50, 60, 90, 120]
 
 export default function TimetableEditor({ value, entries = [], onClose, onSaved }) {
   const { t, notify } = useApp()

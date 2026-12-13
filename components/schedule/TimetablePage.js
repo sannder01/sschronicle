@@ -14,8 +14,8 @@ import TimetableEditor from './TimetableEditor'
 import { DAYS, KINDS, entryLanes, fmt, kindLabel, todayInZone, breakLabel } from './timetable-shape'
 import './timetable.css'
 
-const HOUR_PX = 84
-const GAP_PX = 2 // space above and below every block, so back-to-back items stay apart
+const HOUR_PX = 76
+const GAP_PX = 1 // space above and below every block, so back-to-back items stay apart
 const BIG_GAP = 30 // free windows from this many minutes get their own hatched block on the phone
 
 function useWide() {
@@ -196,14 +196,31 @@ export default function TimetablePage() {
   const hours = []
   for (let m = range.from; m < range.to; m += 60) hours.push(m)
 
+  // a new item takes the most common length and category, e.g. a 50-minute class
+  const mostCommon = (values = [], fallback) => {
+    const counts = new Map()
+    for (const v of values) counts.set(v, (counts.get(v) || 0) + 1)
+    let best = fallback,
+      top = 0
+    for (const [v, c] of counts) if (c > top) [best, top] = [v, c]
+    return best
+  }
+  const usualLength = mostCommon(
+    entries?.map((e) => e.end_min - e.start_min),
+    60,
+  )
+  const usualKind = mostCommon(
+    entries?.map((e) => e.kind),
+    'other',
+  )
   const newEntry = (weekday, start) => {
     const s = start ?? 9 * 60
     setEditing({
       weekdays: [weekday ?? selectedDay],
       start_min: s,
-      end_min: Math.min(1440, s + 60),
+      end_min: Math.min(1440, s + usualLength),
       title: '',
-      kind: 'other',
+      kind: usualKind,
       room: '',
       teacher: '',
       note: '',
@@ -418,8 +435,17 @@ export default function TimetablePage() {
           const list = byDay.get(d.n),
             lanes = entryLanes(list),
             isToday = d.n === now.weekday
-          const slotAt = (y) =>
-            Math.min(1440 - 60, Math.floor((range.from + (y / HOUR_PX) * 60) / 30) * 30)
+          // hovering an empty spot offers a new item there: on the hour or half hour, or right
+          // after the item above it; nothing is offered where it would overlap something
+          const slotAt = (y) => {
+            const at = range.from + (y / HOUR_PX) * 60
+            let start = Math.floor(at / 30) * 30
+            const before = list.filter((e) => e.end_min <= at).at(-1)
+            if (before && before.end_min > start) start = before.end_min
+            start = Math.min(1440 - usualLength, start)
+            const end = start + usualLength
+            return list.some((e) => e.start_min < end && start < e.end_min) ? null : start
+          }
           return (
             <div
               key={d.n}
@@ -428,11 +454,13 @@ export default function TimetablePage() {
               className={`tt-col ${isToday ? 'today' : ''}`}
               onClick={(e) => {
                 if (e.target !== e.currentTarget) return
-                newEntry(d.n, slotAt(e.nativeEvent.offsetY))
+                const start = slotAt(e.nativeEvent.offsetY)
+                if (start != null) newEntry(d.n, start)
               }}
               onMouseMove={(e) => {
                 if (e.target !== e.currentTarget) return setGhost(null)
                 const start = slotAt(e.nativeEvent.offsetY)
+                if (start == null) return setGhost(null)
                 if (ghost?.day !== d.n || ghost?.start !== start) setGhost({ day: d.n, start })
               }}
               onMouseLeave={() => setGhost(null)}
@@ -443,10 +471,11 @@ export default function TimetablePage() {
                   aria-hidden="true"
                   style={{
                     top: ((ghost.start - range.from) / 60) * HOUR_PX + GAP_PX,
-                    height: HOUR_PX - GAP_PX * 2,
+                    height: (usualLength / 60) * HOUR_PX - GAP_PX * 2,
                   }}
                 >
-                  <Icon name="plus" size={16} />
+                  <Icon name="plus" size={14} />
+                  {fmt(ghost.start)} – {fmt(ghost.start + usualLength)}
                 </span>
               )}
               {list.map((e) => {
