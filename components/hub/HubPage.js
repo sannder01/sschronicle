@@ -259,10 +259,12 @@ export default function HubPage() {
               <strong>{schedule ? t('На сегодня всё', 'Done for today') : '—'}</strong>
             </span>
           )}
-          <small className="hub-foot">
-            {schedule ? `${schedule.today_done}/${schedule.today_total}` : '—'}{' '}
-            {t('сделано', 'done')}
-          </small>
+          {(!schedule || schedule.today_total > 0) && (
+            <small className="hub-foot">
+              {schedule ? `${schedule.today_done}/${schedule.today_total}` : '—'}{' '}
+              {t('сделано', 'done')}
+            </small>
+          )}
         </Widget>
 
         <Widget site={S.diary} href="/app/diary" theme={theme} t={t}>

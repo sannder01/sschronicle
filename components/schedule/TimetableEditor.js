@@ -17,14 +17,21 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
     [copyTo, setCopyTo] = useState([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
-    [confirming, setConfirming] = useState(false)
+    [confirming, setConfirming] = useState(false),
+    [tickTouched, setTickTouched] = useState(false)
   useEffect(() => {
     if (!value) return setDraft(null)
     setDraft(
       value.id
-        ? { ...value, weekdays: [value.weekday] }
-        : { ...value, weekdays: value.weekdays || [1] },
+        ? { ...value, weekdays: [value.weekday], checkable: value.checkable !== false }
+        : {
+            ...value,
+            weekdays: value.weekdays || [1],
+            // classes usually need no tick; other items do
+            checkable: value.checkable ?? value.kind !== 'study',
+          },
     )
+    setTickTouched(false)
     setCopyTo([])
     setError('')
     setConfirming(false)
@@ -56,6 +63,7 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
     teacher: (draft.teacher || '').trim(),
     note: draft.note,
     color: draft.color,
+    checkable: draft.checkable,
   })
   async function submit(e) {
     e.preventDefault()
@@ -155,7 +163,14 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
                   role="radio"
                   aria-checked={draft.kind === k.value}
                   className={`chip ${draft.kind === k.value ? 'selected' : ''}`}
-                  onClick={() => set({ kind: k.value })}
+                  onClick={() =>
+                    set(
+                      // a new item follows its category until the tick is switched by hand
+                      editingId || tickTouched
+                        ? { kind: k.value }
+                        : { kind: k.value, checkable: k.value !== 'study' },
+                    )
+                  }
                 >
                   {t(k.ru, k.en)}
                 </button>
@@ -213,6 +228,28 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
                 .join(', ')}
             </p>
           )}
+
+          <label className="tt-switch-row">
+            <span>
+              {t('Отмечать выполнение', 'Track as done')}
+              <small>
+                {t(
+                  'Галочка на сегодня и счётчик «сделано». Для пар обычно не нужна',
+                  'A tick for today and the done counter. Classes usually go without',
+                )}
+              </small>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="tt-switch"
+              checked={draft.checkable}
+              onChange={(e) => {
+                setTickTouched(true)
+                set({ checkable: e.target.checked })
+              }}
+            />
+          </label>
 
           <label className="field">
             {t('Место', 'Place')}

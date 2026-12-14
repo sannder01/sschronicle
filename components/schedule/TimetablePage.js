@@ -162,7 +162,10 @@ export default function TimetablePage() {
   const current = today.find((e) => e.start_min <= now.minutes && now.minutes < e.end_min)
   const started = today.some((e) => e.start_min <= now.minutes)
   const laterToday = today.find((e) => e.start_min > now.minutes)
-  const doneToday = today.filter((e) => done.has(e.id)).length
+  // only items with a tick count in today's progress (classes can go without one)
+  const checkable = (e) => e.checkable !== false
+  const todayTicks = today.filter(checkable)
+  const doneToday = todayTicks.filter((e) => done.has(e.id)).length
   let upcoming = laterToday,
     upcomingDay = now.weekday
   if (!upcoming)
@@ -303,7 +306,7 @@ export default function TimetablePage() {
           />
         </div>
       )}
-      {current && today.includes(current) && (
+      {current && checkable(current) && (
         <div className="tt-hero-actions">
           <button
             className="tt-hero-btn"
@@ -342,12 +345,12 @@ export default function TimetablePage() {
       ) : (
         <span className="muted">{t('Добавьте первое дело', 'Add your first item')}</span>
       )}
-      {today.length > 0 && (
+      {todayTicks.length > 0 && (
         <div className="tt-today-done">
           <span>
             {t('Сегодня сделано', 'Done today')}{' '}
             <b>
-              {doneToday} {t('из', 'of')} {today.length}
+              {doneToday} {t('из', 'of')} {todayTicks.length}
             </b>
           </span>
           <div
@@ -356,9 +359,9 @@ export default function TimetablePage() {
             aria-label={t('Сделано сегодня', 'Done today')}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={percent(doneToday, today.length)}
+            aria-valuenow={percent(doneToday, todayTicks.length)}
           >
-            <div style={{ width: percent(doneToday, today.length) + '%' }} />
+            <div style={{ width: percent(doneToday, todayTicks.length) + '%' }} />
           </div>
         </div>
       )}
@@ -413,8 +416,8 @@ export default function TimetablePage() {
                 {dateOfWeekday(date, now.weekday, d.n).getUTCDate()}
               </span>
               <small>
-                {isToday && count
-                  ? doneToday + '/' + count + t(' сделано', ' done')
+                {isToday && todayTicks.length
+                  ? doneToday + '/' + todayTicks.length + t(' сделано', ' done')
                   : count
                     ? count + ' ' + t('дел', count === 1 ? 'item' : 'items')
                     : t('свободно', 'free')}
@@ -488,7 +491,7 @@ export default function TimetablePage() {
                 return (
                   <div
                     key={e.id}
-                    className={`tt-block ${e.kind} ${live ? 'live' : ''} ${ticked ? 'done' : ''} ${short ? 'short' : ''}`}
+                    className={`tt-block ${e.kind} ${live ? 'live' : ''} ${ticked ? 'done' : ''} ${short ? 'short' : ''} ${isToday && checkable(e) ? 'has-tick' : ''}`}
                     data-accent={e.color !== 'accent' ? e.color : undefined}
                     style={{
                       top,
@@ -512,7 +515,9 @@ export default function TimetablePage() {
                         </span>
                       )}
                     </button>
-                    {isToday && <DoneButton entry={e} done={ticked} onToggle={toggleDone} t={t} />}
+                    {isToday && checkable(e) && (
+                      <DoneButton entry={e} done={ticked} onToggle={toggleDone} t={t} />
+                    )}
                   </div>
                 )
               })}
@@ -595,7 +600,7 @@ export default function TimetablePage() {
                       <small>{fmt(e.end_min)}</small>
                     </span>
                     <div
-                      className={`tt-card ${e.kind} ${live ? 'live' : ''} ${ticked ? 'done' : ''}`}
+                      className={`tt-card ${e.kind} ${live ? 'live' : ''} ${ticked ? 'done' : ''} ${isToday && checkable(e) ? 'has-tick' : ''}`}
                       data-accent={e.color !== 'accent' ? e.color : undefined}
                     >
                       <button className="tt-card-body" onClick={() => setEditing(e)}>
@@ -615,7 +620,7 @@ export default function TimetablePage() {
                           </span>
                         )}
                       </button>
-                      {isToday && (
+                      {isToday && checkable(e) && (
                         <DoneButton entry={e} done={ticked} onToggle={toggleDone} t={t} />
                       )}
                     </div>

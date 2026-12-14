@@ -17,6 +17,7 @@ test('timetable validation accepts defaults and every weekday', () => {
     teacher: '',
     note: '',
     color: 'accent',
+    checkable: true,
   })
   for (let weekday = 1; weekday <= 7; weekday++)
     assert.equal(validateTimetableEntry({ ...validEntry, weekday }).weekday, weekday)
@@ -113,4 +114,13 @@ test('timetable partial updates validate supplied fields and reject empty patche
   assert.deepEqual(validateTimetableEntry({ weekday: 7, note: '' }, true), { weekday: 7, note: '' })
   assert.throws(() => validateTimetableEntry({}, true), { status: 400 })
   assert.throws(() => validateTimetableEntry({ start_min: 541 }, true), { status: 400 })
+})
+
+test('timetable checkable flag defaults to true, is optional on update and must be boolean', () => {
+  assert.equal(validateTimetableEntry(validEntry).checkable, true)
+  assert.equal(validateTimetableEntry({ ...validEntry, checkable: false }).checkable, false)
+  assert.equal('checkable' in validateTimetableEntry({ title: 'Physics' }, true), false)
+  assert.equal(validateTimetableEntry({ checkable: false }, true).checkable, false)
+  for (const checkable of ['false', 0, null])
+    assert.throws(() => validateTimetableEntry({ ...validEntry, checkable }), { status: 400 })
 })

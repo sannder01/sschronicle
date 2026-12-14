@@ -1,6 +1,12 @@
 /* ---------- Weekly timetable ---------- */
 .tt-page {
   min-width: 0;
+  /* highlight for "now" and "today": the accent, toned down so it is easy on the eyes */
+  --tt-hl: color-mix(in srgb, var(--accent) 78%, #000);
+  --tt-on-hl: #fff;
+}
+[data-theme='dark'] .tt-page {
+  --tt-hl: color-mix(in srgb, var(--accent) 50%, var(--surface));
 }
 .chip {
   min-height: 36px;
@@ -52,9 +58,9 @@
   gap: 6px;
   padding: 18px 18px 16px;
   border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 28%, transparent);
+  background: var(--tt-hl);
+  color: var(--tt-on-hl);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--tt-hl) 28%, transparent);
   min-width: 0;
 }
 .tt-hero-top {
@@ -78,7 +84,7 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  background: color-mix(in srgb, var(--on-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--tt-on-hl) 18%, transparent);
 }
 .tt-hero-title {
   font-size: 20px;
@@ -92,10 +98,10 @@
   overflow-wrap: anywhere;
 }
 .tt-hero .tt-progress {
-  background: color-mix(in srgb, var(--on-accent) 22%, transparent);
+  background: color-mix(in srgb, var(--tt-on-hl) 22%, transparent);
 }
 .tt-hero .tt-progress > div {
-  background: var(--on-accent);
+  background: var(--tt-on-hl);
 }
 .tt-hero-actions {
   display: flex;
@@ -108,8 +114,8 @@
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
-  background: var(--on-accent);
-  color: var(--accent);
+  background: var(--tt-on-hl);
+  color: var(--tt-hl);
   transition:
     opacity 160ms ease,
     transform 200ms var(--spring);
@@ -119,14 +125,14 @@
 }
 .tt-hero-btn.ghost {
   background: transparent;
-  color: var(--on-accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-accent) 45%, transparent);
+  color: var(--tt-on-hl);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt-on-hl) 45%, transparent);
 }
 .tt-hero-btn[aria-pressed='true'] {
   opacity: 0.7;
 }
 .tt-hero-btn:focus-visible {
-  outline: 2px solid var(--on-accent);
+  outline: 2px solid var(--tt-on-hl);
   outline-offset: 2px;
 }
 
@@ -297,13 +303,13 @@
   white-space: nowrap;
 }
 .tt-day-head.today {
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 26%, transparent);
+  background: var(--tt-hl);
+  color: var(--tt-on-hl);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--tt-hl) 26%, transparent);
 }
 .tt-day-head.today .tt-day-name,
 .tt-day-head.today small {
-  color: color-mix(in srgb, var(--on-accent) 78%, transparent);
+  color: color-mix(in srgb, var(--tt-on-hl) 78%, transparent);
 }
 .tt-week-body {
   position: relative;
@@ -339,7 +345,7 @@
 .tt-block {
   position: absolute;
   display: flex;
-  padding: 7px 28px 7px 10px;
+  padding: 7px 10px;
   border-radius: 10px;
   text-align: left;
   overflow: hidden;
@@ -523,11 +529,11 @@
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .tt-tab.selected {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--tt-hl);
+  color: var(--tt-on-hl);
 }
 .tt-tab.selected small {
-  color: color-mix(in srgb, var(--on-accent) 78%, transparent);
+  color: color-mix(in srgb, var(--tt-on-hl) 78%, transparent);
 }
 .tt-day {
   display: grid;
@@ -572,7 +578,7 @@
 .tt-card {
   position: relative;
   display: grid;
-  padding: 14px 54px 14px 16px;
+  padding: 14px 16px;
   border-radius: 18px;
   background: var(--surface);
   color: var(--text);
@@ -601,8 +607,8 @@
 .tt-live-pill {
   padding: 1px 8px;
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--tt-hl);
+  color: var(--tt-on-hl);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -781,4 +787,67 @@
 
 .tt-col:has(.tt-ghost) {
   cursor: pointer;
+}
+
+.tt-block.has-tick {
+  padding-right: 28px;
+}
+.tt-card.has-tick {
+  padding-right: 54px;
+}
+
+/* "track as done" switch in the editor */
+.tt-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  cursor: pointer;
+  font-weight: 500;
+}
+.tt-switch-row > span {
+  display: grid;
+  gap: 2px;
+}
+.tt-switch-row small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.tt-switch {
+  appearance: none;
+  flex-shrink: 0;
+  position: relative;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+.tt-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: transform 260ms var(--spring);
+}
+.tt-switch:checked {
+  background: var(--accent);
+}
+.tt-switch:checked::after {
+  transform: translateX(18px);
+}
+.tt-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

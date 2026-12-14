@@ -133,6 +133,35 @@ test('daily schedule: weekly items on several days, edit, copy, overlap, done ma
   await expect
     .poll(async () => (await call(api, '/api/timetable/done?day=' + todayDate)).entry_ids)
     .not.toContain(made.id)
+  // a class without a tick: no done button, and the API refuses a mark
+  const lecture = unique('Лекция')
+  const [noTick] = await call(
+    api,
+    '/api/timetable',
+    'POST',
+    {
+      weekdays: [todayWeekday],
+      start_min: 35,
+      end_min: 60,
+      title: lecture,
+      kind: 'study',
+      checkable: false,
+    },
+    201,
+  )
+  expect(noTick.checkable).toBe(false)
+  await page.reload()
+  await expect(page.getByRole('button', { name: new RegExp(lecture) }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Отметить сделанным: ' + lecture })).toHaveCount(0)
+  const refused = await api.fetch(`/api/timetable/${noTick.id}/done`, {
+    method: 'PUT',
+    data: { day: todayDate, done: true },
+  })
+  expect(refused.status()).toBe(400)
+  await call(api, '/api/timetable/' + noTick.id, 'PATCH', { checkable: true })
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Отметить сделанным: ' + lecture })).toBeVisible()
+
   // a mark for a date whose weekday does not match is refused
   const wrong = await api.fetch(`/api/timetable/${made.id}/done`, {
     method: 'PUT',

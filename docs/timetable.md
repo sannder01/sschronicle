@@ -64,3 +64,11 @@ Index on (user_id, day).
 | PUT `/api/timetable/:id/done` | `{day, done: boolean}` | `{day, entry_id, done}` — idempotent. 400 `VALIDATION_ERROR` if `day`'s weekday (ISO, Monday = 1) is not the entry's weekday, or `day` is more than 1 day in the future or more than 30 days in the past (compare with the user's local date from `users.settings->>'timezone'`, default UTC; see `lib/dates.js` helpers). 404 if the entry is not the user's. |
 
 Export adds `timetable_done`.
+
+## Items without a done mark (migration `migrations/021_timetable_checkable.sql`)
+
+`timetable_entries.checkable BOOLEAN NOT NULL DEFAULT TRUE`. POST and PATCH accept
+`checkable` (boolean; true when left out on create) and every entry carries it. Items with
+`checkable = false` (for example university classes) show no tick: PUT
+`/api/timetable/:id/done` with `done: true` answers 400 `VALIDATION_ERROR` (unmarking is always
+allowed), and the dashboard's "done today" counts only checkable items.
