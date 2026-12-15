@@ -37,22 +37,26 @@ export function reminderLabel(minutes, t) {
   return t('За ' + parts.join(' '), parts.join(' ') + ' before')
 }
 
+const PRESETS = [0, 15, 60, 1440]
+
 function Reminders({ t, value, onChange }) {
-  const [amount, setAmount] = useState('15'),
+  const [adding, setAdding] = useState(false),
+    [amount, setAmount] = useState('30'),
     [unit, setUnit] = useState('min')
   const list = [...value].sort((a, b) => b - a)
   const set = (next) => onChange([...new Set(next)].sort((a, b) => b - a))
+  const add = (m) => {
+    set([...list, m])
+    setAdding(false)
+  }
   const minutes = Math.round(Number(amount) * UNITS[unit])
-  const valid =
-    amount !== '' && Number.isFinite(minutes) && minutes >= 0 && minutes <= 7 * 1440
+  const valid = amount !== '' && Number.isFinite(minutes) && minutes > 0 && minutes <= 7 * 1440
   const full = list.length >= MAX_REMINDERS
+  const presets = PRESETS.filter((m) => !list.includes(m))
   return (
     <div className="reminders">
       <div className="setting-row reminders-head">
         <span>{t('Напоминания о сроке задачи', 'Task deadline reminders')}</span>
-        <span className="muted">
-          {list.length}/{MAX_REMINDERS}
-        </span>
       </div>
       {list.length ? (
         <ul className="reminder-list">
@@ -72,45 +76,60 @@ function Reminders({ t, value, onChange }) {
       ) : (
         <p className="muted">{t('Напоминаний нет.', 'No reminders.')}</p>
       )}
-      <div className="reminder-add">
-        {!list.includes(0) && (
-          <Button disabled={full} onClick={() => set([...list, 0])}>
-            {t('+ В момент срока', '+ At the deadline')}
+      {!adding ? (
+        !full && (
+          <Button onClick={() => setAdding(true)}>
+            {t('+ Добавить напоминание', '+ Add a reminder')}
           </Button>
-        )}
-        <span className="reminder-custom">
-          <span>{t('За', 'Before:')}</span>
-          <Input
-            type="number"
-            inputMode="numeric"
-            min="1"
-            className="reminder-amount"
-            aria-label={t('Сколько', 'Amount')}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-          <Select
-            className="reminder-unit"
-            aria-label={t('Единица', 'Unit')}
-            value={unit}
-            onChange={(u) => setUnit(String(u))}
-            options={[
-              { value: 'min', label: t('минут', 'minutes') },
-              { value: 'h', label: t('часов', 'hours') },
-              { value: 'd', label: t('дней', 'days') },
-            ]}
-          />
-          <Button
-            variant="primary"
-            disabled={full || !valid || list.includes(minutes)}
-            onClick={() => set([...list, minutes])}
-          >
-            {t('Добавить', 'Add')}
-          </Button>
-        </span>
-      </div>
-      {!valid && amount !== '' && (
-        <p className="form-error">{t('Не больше 7 дней.', 'At most 7 days.')}</p>
+        )
+      ) : (
+        <div className="reminder-form">
+          {presets.length > 0 && (
+            <div className="reminder-presets">
+              {presets.map((m) => (
+                <Button key={m} onClick={() => add(m)}>
+                  {reminderLabel(m, t)}
+                </Button>
+              ))}
+            </div>
+          )}
+          <div className="reminder-custom">
+            <span>{t('Своё: за', 'Custom:')}</span>
+            <Input
+              type="number"
+              inputMode="numeric"
+              min="1"
+              className="reminder-amount"
+              aria-label={t('Сколько', 'Amount')}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+            <Select
+              className="reminder-unit"
+              aria-label={t('Единица', 'Unit')}
+              value={unit}
+              onChange={(u) => setUnit(String(u))}
+              options={[
+                { value: 'min', label: t('минут', 'minutes') },
+                { value: 'h', label: t('часов', 'hours') },
+                { value: 'd', label: t('дней', 'days') },
+              ]}
+            />
+          </div>
+          <div className="reminder-actions">
+            <Button
+              variant="primary"
+              disabled={!valid || list.includes(minutes)}
+              onClick={() => add(minutes)}
+            >
+              {t('Добавить', 'Add')}
+            </Button>
+            <Button onClick={() => setAdding(false)}>{t('Отмена', 'Cancel')}</Button>
+          </div>
+          {amount !== '' && !valid && (
+            <p className="form-error">{t('От 1 минуты до 7 дней.', 'From 1 minute to 7 days.')}</p>
+          )}
+        </div>
       )}
     </div>
   )

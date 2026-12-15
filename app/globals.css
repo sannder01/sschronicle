@@ -2671,15 +2671,22 @@ input[type='checkbox']:active {
   opacity: 1;
   background: var(--border);
 }
-.reminder-add {
+.reminder-form {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.reminder-presets,
+.reminder-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .reminder-custom {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
 }
@@ -2687,5 +2694,7 @@ input[type='checkbox']:active {
   width: 76px;
 }
 .reminder-custom .reminder-unit {
-  min-width: 110px;
+  width: 120px;
+  min-width: 0;
+  flex: 0 0 120px;
 }
