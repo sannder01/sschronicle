@@ -731,9 +731,22 @@
   height: 28px;
   margin-top: -14px;
 }
-.tt-block.done,
-.tt-card.done {
-  opacity: 0.55;
+/* fade the text only: the filled tick stays crisp */
+.tt-block.done .tt-block-body,
+.tt-card.done .tt-card-body {
+  opacity: 0.5;
+}
+/* short blocks are one line high: the tick sits in the middle, not clipped at the top */
+.tt-block.short .tt-check {
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  width: 18px;
+  height: 18px;
+}
+.tt-card .tt-check svg {
+  width: 16px;
+  height: 16px;
 }
 .tt-block.done .tt-entry-title,
 .tt-card.done .tt-entry-title {

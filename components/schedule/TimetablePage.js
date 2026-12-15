@@ -4,7 +4,7 @@
 // the days of the current week on top; every item is its own card, so two classes in a row read
 // as two. Phone: day tabs with the first start time, then the day as a time column and cards,
 // with long free windows drawn as hatched blocks. Today's items can be ticked off per date.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/components/AppContext'
 import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -79,6 +79,7 @@ export default function TimetablePage() {
     [done, setDone] = useState(() => new Set()),
     [day, setDay] = useState(null),
     [ghost, setGhost] = useState(null)
+  const pending = useRef(new Map())
 
   const load = useCallback(async () => {
     setError(null)
@@ -103,8 +104,15 @@ export default function TimetablePage() {
   }, [zone])
   useEffect(() => {
     let alive = true
+    pending.current = new Map()
     api('/api/timetable/done?day=' + date)
-      .then((r) => alive && setDone(new Set(r.entry_ids)))
+      .then((r) => {
+        if (!alive) return
+        // ticks made while this was loading win over the loaded list
+        const set = new Set(r.entry_ids)
+        for (const [id, on] of pending.current) on ? set.add(id) : set.delete(id)
+        setDone(set)
+      })
       .catch(() => {})
     return () => {
       alive = false
@@ -121,6 +129,7 @@ export default function TimetablePage() {
         return copy
       })
     flip(next)
+    pending.current.set(entry.id, next)
     try {
       await api(`/api/timetable/${entry.id}/done`, {
         method: 'PUT',
@@ -128,6 +137,7 @@ export default function TimetablePage() {
       })
     } catch {
       flip(!next)
+      pending.current.set(entry.id, !next)
       notify(t('Не удалось сохранить отметку', 'Could not save the mark'), 'error')
     }
   }
