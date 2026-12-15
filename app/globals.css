@@ -2627,3 +2627,65 @@ input[type='checkbox']:active {
   font-style: normal;
   font-weight: 500;
 }
+
+/* Profile → custom deadline reminders */
+.reminders {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.reminders .reminders-head {
+  border-bottom: 0;
+  padding-bottom: 8px;
+}
+.reminder-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.reminder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+}
+.reminder-chip button {
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+  font-size: 17px;
+  line-height: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.reminder-chip button:hover,
+.reminder-chip button:focus-visible {
+  opacity: 1;
+  background: var(--border);
+}
+.reminder-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.reminder-custom {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.reminder-custom .reminder-amount {
+  width: 76px;
+}
+.reminder-custom .reminder-unit {
+  min-width: 110px;
+}

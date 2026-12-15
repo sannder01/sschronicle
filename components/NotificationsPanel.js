@@ -2,7 +2,7 @@
 // Profile → notifications on this device (web push): morning digest and deadline reminders.
 // On iPhone, web push only works from the app added to the Home Screen (iOS 16.4+).
 import { useCallback, useEffect, useState } from 'react'
-import { Button, Input } from './ui'
+import { Button, Input, Select } from './ui'
 import { api } from '@/lib/client'
 
 function keyBytes(base64) {
@@ -19,6 +19,101 @@ function deviceName() {
   if (/Windows/.test(ua)) return 'Windows'
   if (/Linux/.test(ua)) return 'Linux'
   return 'Browser'
+}
+
+const UNITS = { min: 1, h: 60, d: 1440 }
+const MAX_REMINDERS = 10
+
+/** "At the deadline" / "1 d 2 h before": how a reminder reads in the list. */
+export function reminderLabel(minutes, t) {
+  if (!minutes) return t('В момент срока', 'At the deadline')
+  const d = Math.floor(minutes / 1440),
+    h = Math.floor((minutes % 1440) / 60),
+    m = minutes % 60
+  const parts = []
+  if (d) parts.push(d + t(' дн', ' d'))
+  if (h) parts.push(h + t(' ч', ' h'))
+  if (m) parts.push(m + t(' мин', ' min'))
+  return t('За ' + parts.join(' '), parts.join(' ') + ' before')
+}
+
+function Reminders({ t, value, onChange }) {
+  const [amount, setAmount] = useState('15'),
+    [unit, setUnit] = useState('min')
+  const list = [...value].sort((a, b) => b - a)
+  const set = (next) => onChange([...new Set(next)].sort((a, b) => b - a))
+  const minutes = Math.round(Number(amount) * UNITS[unit])
+  const valid =
+    amount !== '' && Number.isFinite(minutes) && minutes >= 0 && minutes <= 7 * 1440
+  const full = list.length >= MAX_REMINDERS
+  return (
+    <div className="reminders">
+      <div className="setting-row reminders-head">
+        <span>{t('Напоминания о сроке задачи', 'Task deadline reminders')}</span>
+        <span className="muted">
+          {list.length}/{MAX_REMINDERS}
+        </span>
+      </div>
+      {list.length ? (
+        <ul className="reminder-list">
+          {list.map((m) => (
+            <li key={m} className="reminder-chip">
+              <span>{reminderLabel(m, t)}</span>
+              <button
+                type="button"
+                aria-label={t('Убрать: ', 'Remove: ') + reminderLabel(m, t)}
+                onClick={() => set(list.filter((x) => x !== m))}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">{t('Напоминаний нет.', 'No reminders.')}</p>
+      )}
+      <div className="reminder-add">
+        {!list.includes(0) && (
+          <Button disabled={full} onClick={() => set([...list, 0])}>
+            {t('+ В момент срока', '+ At the deadline')}
+          </Button>
+        )}
+        <span className="reminder-custom">
+          <span>{t('За', 'Before:')}</span>
+          <Input
+            type="number"
+            inputMode="numeric"
+            min="1"
+            className="reminder-amount"
+            aria-label={t('Сколько', 'Amount')}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+          <Select
+            className="reminder-unit"
+            aria-label={t('Единица', 'Unit')}
+            value={unit}
+            onChange={(u) => setUnit(String(u))}
+            options={[
+              { value: 'min', label: t('минут', 'minutes') },
+              { value: 'h', label: t('часов', 'hours') },
+              { value: 'd', label: t('дней', 'days') },
+            ]}
+          />
+          <Button
+            variant="primary"
+            disabled={full || !valid || list.includes(minutes)}
+            onClick={() => set([...list, minutes])}
+          >
+            {t('Добавить', 'Add')}
+          </Button>
+        </span>
+      </div>
+      {!valid && amount !== '' && (
+        <p className="form-error">{t('Не больше 7 дней.', 'At most 7 days.')}</p>
+      )}
+    </div>
+  )
 }
 
 export default function NotificationsPanel({ t }) {
@@ -240,22 +335,11 @@ export default function NotificationsPanel({ t }) {
               />
             </label>
           )}
-          <label className="setting-row">
-            <span>{t('За сутки до срока задачи', 'A day before a deadline')}</span>
-            <input
-              type="checkbox"
-              checked={prefs.deadline_1d}
-              onChange={(e) => pref({ deadline_1d: e.target.checked })}
-            />
-          </label>
-          <label className="setting-row">
-            <span>{t('За час до срока задачи', 'An hour before a deadline')}</span>
-            <input
-              type="checkbox"
-              checked={prefs.deadline_1h}
-              onChange={(e) => pref({ deadline_1h: e.target.checked })}
-            />
-          </label>
+          <Reminders
+            t={t}
+            value={prefs.reminders || []}
+            onChange={(reminders) => pref({ reminders })}
+          />
           <p className="muted push-devices">
             {t('Устройства', 'Devices')}: {state.devices.map((d) => d.device || '—').join(', ')}
           </p>

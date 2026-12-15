@@ -1,11 +1,12 @@
 name: Notifications
-# Every 15 minutes asks the site to send due notifications (morning digest, deadline
-# reminders) and refresh LMS calendars. Vercel's free plan only runs its own cron once a day.
+# Every 5 minutes starts a job that asks the site, once a minute for 5 minutes, to send due
+# notifications (morning digest, deadline reminders) and refresh LMS calendars, so a reminder
+# set for the exact deadline arrives within about a minute (GitHub may start a run late). Vercel's free plan only runs its own cron once a day.
 # No shared secret: the job shows the site a GitHub-signed OIDC token, which the site checks
 # (lib/github-oidc.js).
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 permissions:
   id-token: write
@@ -15,13 +16,18 @@ concurrency:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
       - name: Call /api/cron/notify
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://schronicle.vercel.app' }}
         run: |
-          token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=chronicle-cron" | jq -r .value)
-          curl --fail-with-body --silent --show-error --max-time 90 \
-            -H "Authorization: Bearer $token" "$SITE_URL/api/cron/notify"
+          for i in 1 2 3 4 5; do
+            token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=chronicle-cron" | jq -r .value)
+            curl --fail-with-body --silent --show-error --max-time 90 \
+              -H "Authorization: Bearer $token" "$SITE_URL/api/cron/notify" || failed=1
+            echo
+            [ "$i" = 5 ] || sleep 55
+          done
+          exit ${failed:-0}

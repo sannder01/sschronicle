@@ -41,6 +41,38 @@ test('push API: subscribe, prefs, test send, privacy, cron', async ({ playwright
     deadline_1h: false,
     digest_enabled: true,
   })
+  expect(prefs.prefs.reminders).toEqual([1440])
+  // custom reminders: any times before the deadline, 0 = at the deadline
+  const custom = await call(api, '/api/push', 'PATCH', { reminders: [0, 15, 60, 15] })
+  expect(custom.prefs).toMatchObject({ reminders: [60, 15, 0], deadline_1h: true, deadline_1d: false })
+  await call(api, '/api/push', 'PATCH', { reminders: [-5] }, 400)
+  // a task due in 10 minutes: its "15 min before" reminder is due now
+  const tz = (await call(api, '/api/profile')).settings.timezone || 'UTC'
+  const soon = new Date(Date.now() + 10 * 60000)
+  const local = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(soon)
+      .map((p) => [p.type, p.value]),
+  )
+  await call(
+    api,
+    '/api/tasks',
+    'POST',
+    {
+      title: unique('Reminder soon'),
+      due_date: `${local.year}-${local.month}-${local.day}`,
+      due_time: `${local.hour}:${local.minute}`,
+    },
+    201,
+  )
 
   // the fake push service is unreachable: nothing delivered, reported as such
   const res = await api.fetch('/api/push/test', { method: 'POST', data: { kind: 'digest' } })
@@ -68,6 +100,7 @@ test('push API: subscribe, prefs, test send, privacy, cron', async ({ playwright
   const totals = await run.json()
   expect(totals).toMatchObject({ ok: true })
   expect(totals).toHaveProperty('digests')
+  expect(totals.reminders).toBeGreaterThanOrEqual(1)
   expect(totals).toHaveProperty('feeds')
 
   await call(api, '/api/push', 'DELETE', { endpoint: sub.subscription.endpoint })
