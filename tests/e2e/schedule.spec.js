@@ -20,6 +20,8 @@ test('daily schedule: weekly items on several days, edit, copy, overlap, done ma
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/app/schedule')
   await expect(page.getByRole('heading', { name: 'Расписание дня', exact: true })).toBeVisible()
+  // the computer starts on the phone-style day; the week grid is one click away
+  await expect(page.locator('.tt-tabs')).toHaveCount(0) // empty routine: no toggle, no tabs yet
   await page.getByRole('button', { name: 'Добавить дело' }).first().click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Что делаю' }).fill(title)
@@ -49,6 +51,20 @@ test('daily schedule: weekly items on several days, edit, copy, overlap, done ma
     [1, 600, 690, 'study', 'C1.3.305'],
     [3, 600, 690, 'study', 'C1.3.305'],
   ])
+  const dayView = page.getByRole('button', { name: 'День', exact: true })
+  await expect(dayView).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.tt-tabs')).toBeVisible()
+  // the switch fits its box instead of shrinking to the global 19px checkbox
+  await page.getByRole('button', { name: 'Добавить дело' }).first().click()
+  const sw = dialog.getByRole('switch')
+  expect((await sw.boundingBox()).width).toBeGreaterThan(40)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Неделя', exact: true }).click()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Неделя', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   const block = page.getByRole('button', {
     name: `Понедельник, 10:00–11:30, ${title}, C1.3.305`,
   })

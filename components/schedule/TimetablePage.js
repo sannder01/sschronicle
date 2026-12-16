@@ -16,6 +16,7 @@ import './timetable.css'
 
 const HOUR_PX = 76
 const GAP_PX = 1 // space above and below every block, so back-to-back items stay apart
+const VIEW_KEY = 'chronicle.timetable.view' // 'day' or 'week', the computer's choice
 const BIG_GAP = 30 // free windows from this many minutes get their own hatched block on the phone
 
 function useWide() {
@@ -80,6 +81,19 @@ export default function TimetablePage() {
     [day, setDay] = useState(null),
     [ghost, setGhost] = useState(null)
   const pending = useRef(new Map())
+  // on a computer: the phone-style day (default) or the whole week as a grid
+  const [view, setViewState] = useState('day')
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(VIEW_KEY) === 'week') setViewState('week')
+    } catch {}
+  }, [])
+  const setView = (next) => {
+    setViewState(next)
+    try {
+      localStorage.setItem(VIEW_KEY, next)
+    } catch {}
+  }
 
   const load = useCallback(async () => {
     setError(null)
@@ -665,6 +679,23 @@ export default function TimetablePage() {
           </p>
           <h1>{t('Расписание дня', 'Daily schedule')}</h1>
         </div>
+        {wide && entries.length > 0 && (
+          <div className="segmented tt-view" role="group" aria-label={t('Вид', 'View')}>
+            {[
+              ['day', t('День', 'Day')],
+              ['week', t('Неделя', 'Week')],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                className={view === value ? 'selected' : ''}
+                aria-pressed={view === value}
+                onClick={() => setView(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <Button variant="primary" onClick={() => newEntry()}>
           <Icon name="plus" size={18} />
           {t('Добавить дело', 'Add item')}
@@ -685,6 +716,15 @@ export default function TimetablePage() {
             {t('Добавить первое дело', 'Add the first item')}
           </Button>
         </EmptyState>
+      ) : wide && view === 'day' ? (
+        <div className="tt-layout tt-layout-day">
+          <aside className="tt-side">
+            {nowCard}
+            {nextCard}
+            {categoriesCard}
+          </aside>
+          <div className="tt-phone">{phone}</div>
+        </div>
       ) : wide ? (
         <div className="tt-layout">
           <aside className="tt-side">

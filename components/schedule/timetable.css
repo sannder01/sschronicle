@@ -44,6 +44,16 @@
   gap: 16px;
   min-width: 0;
 }
+/* computer, day view: the side cards on the left, the phone-style day beside them */
+.tt-layout-day {
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: start;
+}
+.tt-layout-day .tt-side {
+  grid-template-columns: 1fr;
+  position: sticky;
+  top: 16px;
+}
 .tt-side {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -648,10 +658,12 @@
   padding: 0 18px;
   border: 1.5px dashed color-mix(in srgb, var(--text) 22%, transparent);
   border-radius: 18px;
+  /* soft 1px ramps on each stripe edge, so the diagonals render smooth instead of jagged */
   background: repeating-linear-gradient(
     -45deg,
-    transparent 0 9px,
-    color-mix(in srgb, var(--text) 6%, transparent) 9px 10px
+    transparent 0 6px,
+    color-mix(in srgb, var(--text) 7%, transparent) 7px 8px,
+    transparent 9px 12px
   );
   font-size: 13px;
   color: var(--muted);
@@ -830,7 +842,8 @@
   font-weight: 400;
   color: var(--muted);
 }
-.tt-switch {
+/* input.tt-switch: beats the global 19px input[type='checkbox'] size */
+input.tt-switch {
   appearance: none;
   flex-shrink: 0;
   position: relative;
@@ -841,6 +854,9 @@
   background: color-mix(in srgb, var(--text) 18%, transparent);
   cursor: pointer;
   transition: background-color 200ms ease;
+}
+input.tt-switch:active {
+  transform: none;
 }
 .tt-switch::after {
   content: '';
@@ -863,4 +879,10 @@
 .tt-switch:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* day / week toggle in the header, next to "add" */
+.tt-view {
+  margin-left: auto;
+  align-self: flex-end;
 }
