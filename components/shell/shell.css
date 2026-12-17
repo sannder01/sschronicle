@@ -344,165 +344,253 @@
   text-wrap: pretty;
 }
 
-/* ---------- Spaces: a round button that opens a quarter circle ---------- */
-.site-orbit {
-  --orbit-size: 56px;
-  --orbit-reach: 252px;
+/* ---------- Spaces: a corner button and a rotary dial ---------- */
+/* Typed custom properties can be transitioned, so the needle and the lit arc turn smoothly
+   and the dial's glow fades between idle and turning. */
+@property --dial-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --dial-heat {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+.site-dial {
+  --dial-size: min(340px, 88vw);
+  --dial-radius: calc(var(--dial-size) * 0.385);
   position: fixed;
   right: calc(20px + env(safe-area-inset-right));
   bottom: calc(20px + env(safe-area-inset-bottom));
   z-index: 60;
-  width: var(--orbit-size);
-  height: var(--orbit-size);
+  width: 56px;
+  height: 56px;
 }
-.site-orbit-veil {
+.site-dial-veil {
   position: fixed;
   inset: 0;
   background: rgb(0 0 0 / 0%);
-  pointer-events: none;
-  transition: background 260ms ease;
-}
-.site-orbit.is-open .site-orbit-veil {
-  background: rgb(0 0 0 / 16%);
-}
-.site-orbit-disc {
-  position: absolute;
-  left: calc(var(--orbit-size) / 2 - var(--orbit-reach));
-  top: calc(var(--orbit-size) / 2 - var(--orbit-reach));
-  width: calc(var(--orbit-reach) * 2);
-  height: calc(var(--orbit-reach) * 2);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--glass) 90%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 20px 60px rgb(0 0 0 / 16%);
-  opacity: 0;
-  transform: scale(0.1);
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
   pointer-events: none;
   transition:
-    transform 380ms var(--spring),
-    opacity 200ms ease;
+    background 260ms ease,
+    backdrop-filter 260ms ease,
+    -webkit-backdrop-filter 260ms ease;
 }
-.site-orbit.is-open .site-orbit-disc {
+.site-dial.is-open .site-dial-veil {
+  background: rgb(0 0 0 / 22%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+.site-dial-face {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: var(--dial-size);
+  height: var(--dial-size);
+  margin: calc(var(--dial-size) / -2) 0 0 calc(var(--dial-size) / -2);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--accent) calc(var(--dial-heat) * 0.18), transparent) 0 34%,
+      transparent 58%
+    ),
+    color-mix(in srgb, var(--glass) 94%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 30px 80px rgb(0 0 0 / 22%),
+    inset 0 1px 0 rgb(255 255 255 / 18%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(calc(50vw - 50% - 48px), calc(50vh - 50% - 48px)) scale(0.12);
+  transition:
+    transform 340ms var(--spring),
+    opacity 180ms ease,
+    visibility 0s linear 340ms,
+    --dial-angle 520ms var(--spring),
+    --dial-heat 320ms ease;
+}
+.site-dial.is-open .site-dial-face {
   opacity: 1;
+  visibility: visible;
   transform: none;
   transition:
-    transform 520ms var(--spring),
-    opacity 160ms ease;
+    transform 560ms var(--spring),
+    opacity 160ms ease,
+    visibility 0s,
+    --dial-angle 520ms var(--spring),
+    --dial-heat 320ms ease;
 }
-.site-orbit-menu {
+.site-dial.is-busy .site-dial-face {
+  --dial-heat: 100%;
+  transition:
+    transform 560ms var(--spring),
+    opacity 160ms ease,
+    visibility 0s,
+    --dial-angle 240ms var(--spring),
+    --dial-heat 200ms ease;
+}
+/* a tick for every space, like the marks on a hardware knob */
+.site-dial-ticks {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from calc(var(--dial-step) / -2 + 0.6deg),
+    color-mix(in srgb, var(--text) 22%, transparent) 0 1.2deg,
+    transparent 0 var(--dial-step)
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  pointer-events: none;
+}
+/* the lit sector follows the needle */
+.site-dial-arc {
   position: absolute;
   inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from calc(var(--dial-angle) - var(--dial-step) / 2),
+    color-mix(in srgb, var(--accent) calc(22% + var(--dial-heat) * 0.2), transparent) 0
+      var(--dial-step),
+    transparent 0
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 50%, #000 51% 99%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 50%, #000 51% 99%, transparent 100%);
+  pointer-events: none;
 }
-.site-orbit-item {
+.site-dial-needle {
   position: absolute;
   left: 50%;
   top: 50%;
+  width: 2px;
+  height: calc(var(--dial-radius) - 30px);
+  margin-left: -1px;
+  border-radius: 2px;
+  background: linear-gradient(to top, transparent, var(--accent));
+  transform-origin: 50% 0;
+  transform: rotate(calc(var(--dial-angle) + 180deg));
+  pointer-events: none;
+}
+.site-dial-item {
+  position: absolute;
+  left: calc(50% + var(--dial-radius) * var(--sx));
+  top: calc(50% + var(--dial-radius) * var(--sy));
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
   border-radius: 50%;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 8%);
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(0.3);
-  pointer-events: none;
+  color: var(--muted);
   -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease;
+}
+.site-dial-glyph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
   transition:
-    transform 240ms var(--spring),
-    opacity 140ms ease,
-    background 160ms ease,
-    box-shadow 160ms ease,
-    visibility 0s linear 240ms;
+    transform 320ms var(--spring),
+    background 160ms ease;
 }
-.site-orbit.is-open .site-orbit-item {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(var(--x), var(--y));
-  pointer-events: auto;
-  transition:
-    transform 460ms var(--spring) var(--delay),
-    opacity 180ms ease var(--delay),
-    background 160ms ease,
-    box-shadow 160ms ease,
-    visibility 0s;
+.site-dial.is-open .site-dial-glyph {
+  animation: site-dial-in 460ms var(--spring) both;
+  animation-delay: calc(var(--i) * 18ms + 60ms);
 }
-.site-orbit-item.active {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: transparent;
+@keyframes site-dial-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
 }
-.site-orbit.is-open .site-orbit-item.hot,
-.site-orbit.is-open .site-orbit-item:focus-visible {
-  z-index: 2;
-  transform: translate(var(--x), var(--y)) scale(1.2);
-  box-shadow: 0 8px 22px rgb(0 0 0 / 16%);
-  transition-delay: 0ms;
+.site-dial-item:hover,
+.site-dial-item.hot {
+  color: var(--text);
 }
-.site-orbit-item:focus-visible {
+.site-dial-item.hot .site-dial-glyph {
+  transform: scale(1.18);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.site-dial-item.active {
+  color: var(--accent);
+}
+.site-dial-item:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-@media (hover: hover) and (pointer: fine) {
-  .site-orbit.is-open .site-orbit-item:hover {
-    z-index: 2;
-    transform: translate(var(--x), var(--y)) scale(1.12);
-    transition-delay: 0ms;
-  }
-}
-.site-orbit-label {
+.site-dial-badge {
   position: absolute;
-  bottom: calc(100% + 7px);
-  left: 50%;
-  padding: 4px 8px;
-  border-radius: 7px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 11.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translate(-50%, 4px);
-  pointer-events: none;
-  transition:
-    opacity 120ms ease,
-    transform 200ms var(--spring);
-}
-.site-orbit-item.hot .site-orbit-label,
-.site-orbit-item:focus-visible .site-orbit-label {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-@media (hover: hover) and (pointer: fine) {
-  .site-orbit-item:hover .site-orbit-label {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-.site-orbit-badge {
-  position: absolute;
-  top: -3px;
-  right: -3px;
+  top: 2px;
+  right: 0;
   display: grid;
   place-items: center;
-  min-width: 16px;
-  height: 16px;
+  min-width: 15px;
+  height: 15px;
   padding: 0 4px;
   border-radius: 8px;
   background: #ff3b30;
   color: #fff;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   line-height: 1;
   box-shadow: 0 0 0 2px var(--surface);
 }
-.site-orbit-button {
+.site-dial-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  border-radius: 50%;
+  color: var(--text);
+  background: radial-gradient(
+    circle at 50% 30%,
+    var(--surface),
+    color-mix(in srgb, var(--text) 5%, var(--surface))
+  );
+  box-shadow:
+    0 0 0 1px var(--glass-border),
+    0 0 0 6px color-mix(in srgb, var(--accent) calc(var(--dial-heat) * 0.25), transparent),
+    0 10px 26px rgb(0 0 0 / 14%);
+  transition:
+    transform 260ms var(--spring),
+    box-shadow 200ms ease;
+}
+.site-dial-knob:active {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+.site-dial-knob:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.site-dial-name {
+  max-width: 100%;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.site-dial-button {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -523,31 +611,31 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform 320ms var(--spring);
 }
-.site-orbit-button:active {
+.site-dial-button:active {
   transform: scale(0.9);
   transition-duration: 90ms;
 }
-.site-orbit-button:focus-visible {
+.site-dial-button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.site-orbit-glyph {
+.site-dial-icon {
   grid-area: 1 / 1;
   display: grid;
   transition:
     transform 360ms var(--spring),
     opacity 160ms ease;
 }
-.site-orbit-glyph--close,
-.site-orbit.is-open .site-orbit-glyph--here {
+.site-dial-icon--close,
+.site-dial.is-open .site-dial-icon--here {
   opacity: 0;
   transform: rotate(-90deg) scale(0.6);
 }
-.site-orbit.is-open .site-orbit-glyph--close {
+.site-dial.is-open .site-dial-icon--close {
   opacity: 1;
   transform: none;
 }
-.site-orbit-dot {
+.site-dial-dot {
   position: absolute;
   top: 5px;
   right: 5px;
@@ -633,19 +721,19 @@
 
 /* full-screen canvases sit above the site's chrome */
 .canvas-fullscreen .site-header,
-.canvas-fullscreen .site-orbit {
+.canvas-fullscreen .site-dial {
   visibility: hidden;
 }
 @media (prefers-reduced-transparency: reduce) {
   .site-header,
-  .site-orbit-disc {
+  .site-dial-face {
     background: var(--bg);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
 [data-transparency='reduced'] .site-header,
-[data-transparency='reduced'] .site-orbit-disc {
+[data-transparency='reduced'] .site-dial-face {
   background: var(--bg);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -655,7 +743,7 @@
     background: var(--bg);
     border-bottom: 1px solid var(--text);
   }
-  .site-orbit-disc {
+  .site-dial-face {
     border-color: var(--text);
   }
 }

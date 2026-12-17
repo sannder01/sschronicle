@@ -33,7 +33,7 @@ test('phone: the round button opens the spaces by tap or by hold-and-slide, toas
 
   // hold, slide to Notes and let go
   const start = await orbit.boundingBox()
-  const notes = page.locator('.site-orbit-item[data-key="notes"]')
+  const notes = page.locator('.site-dial-item[data-key="notes"]')
   await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
   await page.mouse.down()
   await expect(orbit).toHaveAttribute('aria-expanded', 'true')

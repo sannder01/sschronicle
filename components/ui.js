@@ -135,11 +135,50 @@ export function EmptyState({ icon = 'tasks', title, description, children }) {
     </div>
   )
 }
-export function LoadingState({ label = 'Загрузка / Loading' }) {
+/**
+ * A skeleton of the page while its data loads: grey shapes where the content will be,
+ * with a soft sheen running across them. `variant` picks the rough shape: a list of rows
+ * (default), a grid of cards, or a page with a heading, cards and rows.
+ */
+export function LoadingState({ label = 'Загрузка / Loading', variant = 'list', rows = 5 }) {
+  const lines = Array.from({ length: rows }, (_, i) => i)
   return (
-    <div className="loading-state" role="status">
-      <span className="spinner" />
-      <span className="text-shimmer">{label}</span>
+    <div className={`skeleton skeleton--${variant}`} role="status" aria-busy="true">
+      <span className="sr-only">{label}</span>
+      {variant === 'page' && (
+        <div className="skeleton-head" aria-hidden="true">
+          <span className="skeleton-bone skeleton-bone--eyebrow" />
+          <span className="skeleton-bone skeleton-bone--title" />
+          <span className="skeleton-bone skeleton-bone--text" />
+        </div>
+      )}
+      {variant !== 'list' && (
+        <div className="skeleton-cards" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="skeleton-card" style={{ '--i': i }}>
+              <span className="skeleton-bone skeleton-bone--icon" />
+              <span className="skeleton-bone skeleton-bone--number" />
+              <span className="skeleton-bone skeleton-bone--short" />
+            </span>
+          ))}
+        </div>
+      )}
+      {variant !== 'cards' && (
+        <div className="skeleton-rows" aria-hidden="true">
+          {lines.map((i) => (
+            <span key={i} className="skeleton-row" style={{ '--i': i }}>
+              <span className="skeleton-bone skeleton-bone--dot" />
+              <span className="skeleton-row-text">
+                <span className="skeleton-bone" style={{ width: `${72 - ((i * 17) % 34)}%` }} />
+                <span
+                  className="skeleton-bone skeleton-bone--small"
+                  style={{ width: `${38 - ((i * 11) % 18)}%` }}
+                />
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

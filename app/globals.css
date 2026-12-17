@@ -615,6 +615,118 @@ small {
     transform: rotate(360deg);
   }
 }
+
+/* ---------- Skeleton while data loads ---------- */
+.skeleton {
+  --bone: color-mix(in srgb, var(--text) 7%, transparent);
+  --sheen: color-mix(in srgb, var(--text) 4%, transparent);
+  display: grid;
+  gap: 18px;
+  padding: 6px 0 24px;
+  animation: skeleton-in 360ms ease both;
+}
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+.skeleton-bone {
+  display: block;
+  height: 12px;
+  border-radius: 7px;
+  background: var(--bone)
+    linear-gradient(100deg, transparent 20%, var(--sheen) 50%, transparent 80%) no-repeat;
+  background-size: 220% 100%;
+  animation: skeleton-sheen 1.5s ease-in-out infinite;
+}
+@keyframes skeleton-sheen {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+.skeleton-head {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.skeleton-bone--eyebrow {
+  width: 130px;
+  height: 10px;
+}
+.skeleton-bone--title {
+  width: min(420px, 70%);
+  height: 34px;
+  border-radius: 10px;
+}
+.skeleton-bone--text {
+  width: min(300px, 50%);
+}
+.skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+.skeleton-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-height: 132px;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.skeleton-bone--icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.skeleton-bone--number {
+  width: 46px;
+  height: 28px;
+  border-radius: 8px;
+}
+.skeleton-bone--short {
+  width: 60%;
+}
+.skeleton-rows {
+  display: grid;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  overflow: hidden;
+}
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+}
+.skeleton-row + .skeleton-row {
+  border-top: 1px solid var(--border);
+}
+.skeleton-row-text {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+.skeleton-bone--dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.skeleton-bone--small {
+  height: 9px;
+}
+/* the sheen runs down the list instead of everywhere at once */
+.skeleton-row .skeleton-bone,
+.skeleton-card .skeleton-bone {
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
 .error-panel {
   padding: 28px;
   display: grid;
@@ -1259,7 +1371,11 @@ small {
   padding: 14px;
   border-radius: 12px;
   background: var(--surface-strong, rgba(127, 127, 127, 0.12));
-  font: 12px/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
+  font:
+    12px/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    monospace;
   user-select: text;
 }
 .profile-identity {
