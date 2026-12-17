@@ -563,18 +563,6 @@
 }
 
 /* ---------- Preferences ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .landing-site-body,
-  .landing-alert {
-    animation-name: landing-fade;
-  }
-  .landing-lab-skeleton {
-    animation: none;
-  }
-  .landing-lab-item {
-    transition: box-shadow 220ms ease;
-  }
-}
 @keyframes landing-fade {
   from {
     opacity: 0;

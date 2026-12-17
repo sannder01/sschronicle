@@ -816,8 +816,3 @@
     padding: 0 17px 120px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .lab-card {
-    transition: none;
-  }
-}

@@ -341,12 +341,3 @@
     grid-column: auto;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hub-widget,
-  .hub-index-item {
-    transition: none;
-  }
-  .hub-widget:hover {
-    transform: none;
-  }
-}

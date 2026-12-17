@@ -294,6 +294,15 @@
 .site-links + .site-account {
   margin-left: 6px;
 }
+.site-bubbles {
+  margin-left: auto;
+}
+.site-links + .site-bubbles {
+  margin-left: 6px;
+}
+.site-bubbles + .site-account {
+  margin-left: 0;
+}
 .site-account .avatar {
   width: 32px;
   height: 32px;
@@ -547,13 +556,6 @@
   border-radius: 50%;
   background: #ff3b30;
   box-shadow: 0 0 0 2px var(--text);
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-orbit *,
-  .site-orbit.is-open * {
-    transition-duration: 0ms !important;
-    transition-delay: 0ms !important;
-  }
 }
 .site-badge {
   position: absolute;

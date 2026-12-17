@@ -151,7 +151,7 @@ function DockMenu({
     const layers = [outer.firstElementChild, glass, shapeRef.current, list].filter(Boolean);
     const { x, y } = point ?? { x: 0, y: 0 };
     const box = edge ?? { left: 0, right: 0, top: 0 };
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = document.documentElement.dataset.motion === 'off';
     reduceRef.current = reduce;
     const width = list.offsetWidth;
     const height = list.offsetHeight;
@@ -537,7 +537,7 @@ export default function Dock({
     const root = rootRef.current;
     if (!root) return undefined;
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = document.documentElement.dataset.motion === 'off';
     const motion = new Map();
     const pointer = { x: 0, y: 0, inside: false };
     let focused = -1;

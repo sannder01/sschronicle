@@ -326,7 +326,7 @@ export default function CountUp({
       if (typeof latestRef.current.onEnd === 'function') latestRef.current.onEnd();
     };
 
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (document.documentElement.dataset.motion === 'off') {
       finish();
       return undefined;
     }

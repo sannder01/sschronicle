@@ -373,7 +373,7 @@ const BlurText = ({
   };
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <Tag
         ref={ref}
         className={className}

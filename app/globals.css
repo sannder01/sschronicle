@@ -1492,15 +1492,6 @@ small {
     background: var(--surface);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
 @media (min-width: 1500px) {
   .page-header {
     margin-bottom: 40px;
@@ -1996,12 +1987,6 @@ input[type='checkbox']:active {
 }
 
 /* Reduced motion: keep cross-fades, drop movement */
-@media (prefers-reduced-motion: reduce) {
-  .has-indicator.indicator-ready::before {
-    transition: none;
-  }
-}
-
 /* ---------- Toasts (sonner) in Chronicle's material ---------- */
 [data-sonner-toaster] {
   --normal-bg: var(--glass);

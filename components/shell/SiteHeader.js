@@ -4,6 +4,12 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import AppIcon from './AppIcon'
 import Avatar from './Avatar'
+import Icon from '../Icon'
+import BubbleMenu from '../vendor/react-bits/BubbleMenu'
+import { SITES } from '../sites'
+
+// a small alternating tilt keeps the pills playful without turning them into a mess
+const TILT = [-4, 3, -2, 4, -3, 2]
 
 // A site's own sections, shown in its header (only sites that have more than one page).
 const SITE_LINKS = {
@@ -69,6 +75,22 @@ export default function SiteHeader({ site, user, t }) {
             })}
           </nav>
         )}
+        <BubbleMenu
+          className="site-bubbles"
+          menuAriaLabel={t('Все разделы', 'All spaces')}
+          listAriaLabel={t('Все разделы', 'All spaces')}
+          menuBg="var(--surface)"
+          menuContentColor="var(--text)"
+          hoverBg="var(--accent)"
+          hoverColor="var(--on-accent)"
+          items={SITES.map((item, index) => ({
+            href: item.href,
+            label: t(...item.name),
+            icon: <Icon name={item.icon} size={22} />,
+            active: item.key === site.key,
+            rotation: TILT[index % TILT.length],
+          }))}
+        />
         <Link
           className="site-account"
           href="/app/profile"

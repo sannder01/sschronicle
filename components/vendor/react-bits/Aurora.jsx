@@ -291,7 +291,7 @@ const Aurora = ({
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = document.documentElement.dataset.motion === 'off';
     const cache = new Map();
     const parse = value => {
       if (cache.has(value)) return cache.get(value);

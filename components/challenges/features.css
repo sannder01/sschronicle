@@ -1219,16 +1219,6 @@
     font-size: 10px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .challenge-card,
-  .tracking-progress > span {
-    transition: none;
-  }
-  .challenge-card:hover {
-    transform: none;
-  }
-}
-
 /* Daily ring: one arc per habit scheduled today, filled in the habit's color. */
 .daily-ring {
   position: relative;

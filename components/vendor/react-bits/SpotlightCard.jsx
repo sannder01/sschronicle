@@ -101,7 +101,7 @@ const SpotlightCard = ({
     const edge = edgeRef.current;
     if (!root || !light || !noise || !edge) return undefined;
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = document.documentElement.dataset.motion === 'off';
     const state = { x: 0, y: 0, presence: 0, flare: 0, time: Math.random() * 60, pressed: false, visible: true };
     const pointer = { x: 0, y: 0, active: false };
     const drawn = { light: '', edge: '', noise: '' };

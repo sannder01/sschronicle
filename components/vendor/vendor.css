@@ -97,23 +97,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .border-beam {
-    display: none;
-  }
-  .marquee {
-    flex-wrap: wrap;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .marquee-track {
-    animation: none;
-    flex-wrap: wrap;
-  }
-  .marquee-track[aria-hidden='true'] {
-    display: none;
-  }
-}
 :root[data-motion='off'] .border-beam {
   display: none;
 }

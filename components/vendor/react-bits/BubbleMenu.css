@@ -1,0 +1,216 @@
+/* React Bits — Bubble Menu, MIT + Commons Clause. Chronicle: inline toggle, compact
+   pills with icons, a frosted full-screen backdrop and scrolling on small screens. */
+.bubble-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bubble-menu .bubble {
+  --bubble-size: 38px;
+  width: var(--bubble-size);
+  height: var(--bubble-size);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px var(--glass-border),
+    0 4px 14px rgb(0 0 0 / 8%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bubble-menu .logo-bubble {
+  width: auto;
+  padding: 0 14px;
+  border-radius: calc(var(--bubble-size) / 2);
+}
+
+.bubble-menu .menu-btn {
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform 0.3s var(--spring, ease);
+}
+
+.bubble-menu .menu-btn:active {
+  transform: scale(0.9);
+}
+
+.bubble-menu .menu-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.bubble-menu .menu-line {
+  width: 16px;
+  height: 1.75px;
+  border-radius: 2px;
+  display: block;
+  margin: 0 auto;
+  transition:
+    transform 0.3s ease,
+    width 0.3s ease;
+  transform-origin: center;
+}
+
+.bubble-menu .menu-line.short {
+  width: 11px;
+}
+
+.bubble-menu .menu-line + .menu-line {
+  margin-top: 5px;
+}
+
+.bubble-menu .menu-btn.open .menu-line:first-child {
+  transform: translateY(3.4px) rotate(45deg);
+}
+
+.bubble-menu .menu-btn.open .menu-line:last-child {
+  width: 16px;
+  transform: translateY(-3.4px) rotate(-45deg);
+}
+
+.bubble-menu-items {
+  position: fixed;
+  inset: 0;
+  z-index: 39; /* under the site header (40), so its toggle stays on top */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 88px 0 40px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.bubble-menu-items .pill-list {
+  list-style: none;
+  margin: auto;
+  padding: 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 14px;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.bubble-menu-items .pill-col {
+  display: flex;
+  justify-content: center;
+  flex: 0 0 calc(100% / 3);
+  padding: 0 7px;
+  box-sizing: border-box;
+}
+
+.bubble-menu-items .pill-link {
+  --item-rot: 0deg;
+  width: 100%;
+  min-height: 78px;
+  padding: 0 22px;
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-color);
+  text-decoration: none;
+  box-shadow:
+    0 0 0 1px var(--glass-border),
+    0 6px 20px rgb(0 0 0 / 8%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+  will-change: transform;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.bubble-menu-items .pill-link.active {
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 6px 20px rgb(0 0 0 / 8%);
+}
+
+.bubble-menu-items .pill-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.bubble-menu-items .pill-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  will-change: transform, opacity;
+}
+
+.bubble-menu-items .pill-label svg {
+  flex: none;
+  opacity: 0.7;
+}
+
+@media (min-width: 900px) {
+  .bubble-menu-items .pill-link {
+    transform: rotate(var(--item-rot));
+  }
+
+  .bubble-menu-items .pill-link:hover {
+    transform: rotate(var(--item-rot)) scale(1.05);
+    background: var(--hover-bg);
+    color: var(--hover-color);
+  }
+
+  .bubble-menu-items .pill-link:active {
+    transform: rotate(var(--item-rot)) scale(0.95);
+  }
+}
+
+@media (max-width: 899px) {
+  .bubble-menu-items {
+    align-items: flex-start;
+    padding-top: 84px;
+  }
+
+  .bubble-menu-items .pill-list {
+    row-gap: 10px;
+    padding: 0 14px;
+  }
+
+  .bubble-menu-items .pill-col {
+    flex: 0 0 50%;
+    padding: 0 5px;
+  }
+
+  .bubble-menu-items .pill-link {
+    min-height: 60px;
+    padding: 0 14px;
+    font-size: 1rem;
+  }
+
+  .bubble-menu-items .pill-label {
+    gap: 8px;
+  }
+
+  .bubble-menu-items .pill-link:active {
+    transform: scale(0.95);
+    background: var(--hover-bg);
+    color: var(--hover-color);
+  }
+}
+
+[data-bubble-menu='open'] {
+  overflow: hidden;
+}
+[data-bubble-menu='open'] .site-orbit {
+  opacity: 0;
+  pointer-events: none;
+}

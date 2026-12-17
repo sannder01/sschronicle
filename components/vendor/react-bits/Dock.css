@@ -507,10 +507,3 @@
   background: var(--dock-menu-separator);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dock,
-  .dock[data-hidden],
-  .dock-menu-highlight {
-    transition: none;
-  }
-}

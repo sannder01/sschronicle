@@ -169,9 +169,6 @@
   .diary-pen-size { margin-left: auto; }
   .diary-extras > section { padding: 16px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .diary-workspace * { transition: none !important; }
-}
 @media (prefers-reduced-transparency: reduce) {
   .diary-archive { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

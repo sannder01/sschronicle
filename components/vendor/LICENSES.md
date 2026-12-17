@@ -10,6 +10,7 @@ Free components used in Chronicle's interface. All of them are free to use; noth
 | `react-bits/BlurText.jsx` | React Bits — Blur Text | MIT + Commons Clause | added an `as` prop so it can render a heading |
 | `react-bits/CountUp.jsx` | React Bits — Count Up | MIT + Commons Clause | none |
 | `react-bits/BorderGlow.jsx`, `.css` | React Bits — Border Glow | MIT + Commons Clause | `glowColor` accepts any CSS colour (faded with `color-mix`), a `light` prop overrides the surface guess |
+| `react-bits/BubbleMenu.jsx`, `.css` | React Bits — Bubble Menu | MIT + Commons Clause | the toggle sits in the site header, pills are Next.js links with icons and an active state, the overlay is portalled under the header, closes on Escape, a pick or a tap outside, scrolls on phones; uses [GSAP](https://gsap.com) (Standard "no charge" license) |
 | `react-bits/BellToggle.jsx`, `.css` | React Bits — Bell Toggle | MIT + Commons Clause | the drawn bell with a clapper is the default, so the Hugeicons packages are not needed |
 | `fancy/TextRotate.jsx` | [Fancy Components](https://fancycomponents.dev) — Text Rotate | MIT | ported from TS + Tailwind to JSX + CSS, reduced-motion cross-fade |
 | `magicui/BorderBeam.jsx` | [Magic UI](https://magicui.design) — Border Beam | MIT | ported from Tailwind + motion to CSS |

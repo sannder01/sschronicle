@@ -4,7 +4,8 @@
    (see components/vendor/vendor.css). Reduced motion swaps the per-letter
    spring for a plain cross-fade. */
 import { useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useMotionOff } from '../../motion'
 
 function splitIntoCharacters(text) {
   if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
@@ -25,7 +26,7 @@ export default function TextRotate({
   onNext,
 }) {
   const [index, setIndex] = useState(0)
-  const reduced = useReducedMotion()
+  const reduced = useMotionOff()
 
   useEffect(() => {
     if (!auto || texts.length < 2) return undefined

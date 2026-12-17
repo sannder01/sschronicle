@@ -800,16 +800,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tt-block,
-  .tt-tab,
-  .tt-progress > div,
-  .tt-ghost {
-    transition: none;
-    animation: none;
-  }
-}
-
 .tt-col:has(.tt-ghost) {
   cursor: pointer;
 }

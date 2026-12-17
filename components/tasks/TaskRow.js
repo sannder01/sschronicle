@@ -11,9 +11,7 @@ export default function TaskRow({ task, onEdit }) {
     [celebrating, setCelebrating] = useState(false)
   async function complete() {
     const animate =
-      !task.completed &&
-      settings.animations &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      !task.completed && settings.animations && document.documentElement.dataset.motion !== 'off'
     setBusy(true)
     if (animate) setCelebrating(true)
     try {

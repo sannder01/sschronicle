@@ -1,16 +1,30 @@
 'use client'
 // Fluid-motion helpers, after Apple's "Designing Fluid Interfaces" (WWDC 2018).
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-/** True when the user (device or Chronicle setting) asked for less motion. */
+/**
+ * True only when motion is switched off in Chronicle's own settings. The device-wide
+ * "reduce motion" preference is ignored on purpose: the owner wants animations everywhere.
+ */
 export function motionReduced() {
   if (typeof window === 'undefined') return true
-  return (
-    document.documentElement.dataset.motion === 'off' ||
-    matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
+  return document.documentElement.dataset.motion === 'off'
+}
+
+/** motionReduced() as a hook: false on the server and first paint, then the real setting. */
+export function useMotionOff() {
+  const [off, setOff] = useState(false)
+  useEffect(() => {
+    const root = document.documentElement
+    const read = () => setOff(root.dataset.motion === 'off')
+    read()
+    const observer = new MutationObserver(read)
+    observer.observe(root, { attributes: true, attributeFilter: ['data-motion'] })
+    return () => observer.disconnect()
+  }, [])
+  return off
 }
 
 /**

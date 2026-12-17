@@ -232,25 +232,3 @@
   translate: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bell-toggle[data-pressed] {
-    transform: none;
-  }
-
-  .bell-toggle__face {
-    filter: none !important;
-    translate: none !important;
-    transition: opacity var(--bt-fade) ease;
-  }
-
-  .bell-toggle__badge,
-  .bell-toggle__badge[data-show] {
-    transition: opacity 140ms ease;
-    transform: none;
-  }
-
-  .bell-toggle__digit {
-    transition: opacity 200ms ease;
-    transform: none;
-  }
-}

@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
+import { animate, motion, useMotionValue, useTransform } from 'motion/react'
+import { useMotionOff } from '../../motion'
 import './BellToggle.css'
 
 const SPRING_UI = { type: 'spring', duration: 0.3, bounce: 0 }
@@ -65,7 +66,7 @@ export default function BellToggle({
 }) {
   const [inner, setInner] = useState(defaultPressed)
   const on = pressed ?? inner
-  const reduce = useReducedMotion()
+  const reduce = useMotionOff()
   const rootRef = useRef(null)
   const glyphRef = useRef(null)
   const clapperRef = useRef(null)

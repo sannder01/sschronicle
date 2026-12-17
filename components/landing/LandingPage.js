@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { signIn, useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useReducedMotion } from 'motion/react'
+import { useMotionOff } from '../motion'
 import Aurora from '../vendor/react-bits/Aurora'
 import BlurText from '../vendor/react-bits/BlurText'
 import Dock from '../vendor/react-bits/Dock'
@@ -87,7 +87,7 @@ export default function LandingPage() {
   const { status } = useSession(),
     router = useRouter(),
     params = useSearchParams(),
-    reduced = useReducedMotion(),
+    reduced = useMotionOff(),
     [language, setLanguage] = useState('ru'),
     [dark, setDark] = useState(false),
     [busy, setBusy] = useState(false),
