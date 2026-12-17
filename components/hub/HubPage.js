@@ -8,8 +8,7 @@ import Icon from '../Icon'
 import { SITES, SITE_BY_KEY } from '../sites'
 import BlurText from '../vendor/react-bits/BlurText'
 import CountUp from '../vendor/react-bits/CountUp'
-import SpotlightCard from '../vendor/react-bits/SpotlightCard'
-import '../vendor/react-bits/SpotlightCard.css'
+import BorderGlow from '../vendor/react-bits/BorderGlow'
 import './hub.css'
 
 const num = (value) => (Number.isFinite(value) ? value : null)
@@ -51,20 +50,25 @@ function Ring({ value, total }) {
 function Widget({ site, href, size = 'small', theme, t, children }) {
   return (
     <Link href={href} className={`hub-widget hub-widget--${size}`} data-site={site.key}>
-      <SpotlightCard
+      <BorderGlow
         className="hub-card"
-        theme={theme === 'dark' ? 'dark' : 'light'}
-        spotlightColor="var(--site-1)"
-        intensity={0.13}
-        spotlightSize={280}
-        borderGlow={0.55}
+        light={theme !== 'dark'}
+        backgroundColor="var(--surface)"
+        glowColor="var(--accent)"
+        colors={['var(--accent)', 'var(--site-1)', 'var(--accent)']}
+        borderRadius={26}
+        glowRadius={28}
+        glowIntensity={theme === 'dark' ? 1 : 0.8}
+        edgeSensitivity={26}
+        coneSpread={22}
+        fillOpacity={0.35}
       >
         <span className="hub-widget-head">
           <AppIcon site={site} size={22} />
           <span>{t(...site.name)}</span>
         </span>
         <span className="hub-widget-body">{children}</span>
-      </SpotlightCard>
+      </BorderGlow>
     </Link>
   )
 }

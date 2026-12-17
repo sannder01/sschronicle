@@ -6,35 +6,43 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
 const SHOTS = process.env.SCHEDULE_SHOTS
 
-test('phone: bottom nav has Notes, "All" is a sheet that swipes away, toasts by sonner', async ({
+test('phone: the round button opens the spaces by tap or by hold-and-slide, toasts by sonner', async ({
   page,
 }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/app/tasks')
   const bottom = page.getByRole('navigation', { name: 'Нижняя навигация' })
-  await expect(bottom.getByRole('link', { name: 'Заметки' })).toBeVisible()
+  const orbit = bottom.getByRole('button', { name: 'Разделы' })
+  await expect(orbit).toHaveAttribute('aria-expanded', 'false')
+  await expect(bottom.getByRole('link', { name: 'Заметки' })).toBeHidden()
 
-  // "All" opens as a vaul bottom sheet
-  await bottom.getByRole('button', { name: 'Все', exact: true }).click()
-  const sheet = page.getByRole('dialog', { name: 'Все разделы' })
-  await expect(sheet).toBeVisible()
-  await expect(page.locator('.sheet')).toBeVisible()
-  await page.waitForTimeout(600) // vaul ignores drags while the sheet is still opening
-  if (SHOTS) await page.screenshot({ path: SHOTS + '/sheet-390.png' })
-  // drag the handle down: it follows the finger and dismisses
-  const handle = await page.locator('.sheet-handle').boundingBox()
-  await page.mouse.move(handle.x + 20, handle.y + 2)
-  await page.mouse.down()
-  for (let i = 1; i <= 12; i++) await page.mouse.move(handle.x + 20, handle.y + 2 + i * 40)
-  await page.mouse.up()
-  await expect(sheet).toBeHidden()
-
-  // and it navigates
-  await bottom.getByRole('button', { name: 'Все', exact: true }).click()
-  await page.getByRole('dialog').getByRole('link', { name: 'Доска' }).click()
+  // a tap opens the circle, a tap on a space goes there
+  await orbit.click()
+  await expect(orbit).toHaveAttribute('aria-expanded', 'true')
+  await page.waitForTimeout(600)
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/orbit-390.png' })
+  await bottom.getByRole('link', { name: 'Доска' }).click()
   await expect(page).toHaveURL(/\/app\/board/)
-  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(orbit).toHaveAttribute('aria-expanded', 'false')
+
+  // Escape closes it without moving
+  await orbit.click()
+  await page.keyboard.press('Escape')
+  await expect(orbit).toHaveAttribute('aria-expanded', 'false')
+
+  // hold, slide to Notes and let go
+  const start = await orbit.boundingBox()
+  const notes = page.locator('.site-orbit-item[data-key="notes"]')
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
+  await page.mouse.down()
+  await expect(orbit).toHaveAttribute('aria-expanded', 'true')
+  await page.waitForTimeout(600)
+  const target = await notes.boundingBox()
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 })
+  await expect(notes).toHaveClass(/hot/)
+  await page.mouse.up()
+  await expect(page).toHaveURL(/\/app\/notes/)
 
   // a toast from sonner after saving the profile name
   await page.goto('/app/profile')

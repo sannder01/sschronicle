@@ -9,6 +9,8 @@ Free components used in Chronicle's interface. All of them are free to use; noth
 | `react-bits/Aurora.jsx`, `.css` | React Bits — Aurora | MIT + Commons Clause | none |
 | `react-bits/BlurText.jsx` | React Bits — Blur Text | MIT + Commons Clause | added an `as` prop so it can render a heading |
 | `react-bits/CountUp.jsx` | React Bits — Count Up | MIT + Commons Clause | none |
+| `react-bits/BorderGlow.jsx`, `.css` | React Bits — Border Glow | MIT + Commons Clause | `glowColor` accepts any CSS colour (faded with `color-mix`), a `light` prop overrides the surface guess |
+| `react-bits/BellToggle.jsx`, `.css` | React Bits — Bell Toggle | MIT + Commons Clause | the drawn bell with a clapper is the default, so the Hugeicons packages are not needed |
 | `fancy/TextRotate.jsx` | [Fancy Components](https://fancycomponents.dev) — Text Rotate | MIT | ported from TS + Tailwind to JSX + CSS, reduced-motion cross-fade |
 | `magicui/BorderBeam.jsx` | [Magic UI](https://magicui.design) — Border Beam | MIT | ported from Tailwind + motion to CSS |
 | `magicui/Marquee.jsx` | Magic UI — Marquee | MIT | ported from Tailwind to CSS |

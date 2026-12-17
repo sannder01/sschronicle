@@ -3,6 +3,7 @@
 // On iPhone, web push only works from the app added to the Home Screen (iOS 16.4+).
 import { useCallback, useEffect, useState } from 'react'
 import { Button, Input, Select } from './ui'
+import BellToggle from './vendor/react-bits/BellToggle'
 import { api } from '@/lib/client'
 
 function keyBytes(base64) {
@@ -307,18 +308,26 @@ export default function NotificationsPanel({ t }) {
         </p>
       ) : (
         <div className="settings-actions">
-          {here ? (
-            <>
-              <Button disabled={busy} onClick={() => send('digest')}>
-                {t('Прислать сводку сейчас', 'Send the summary now')}
-              </Button>
-              <Button disabled={busy} onClick={disable}>
-                {t('Выключить здесь', 'Turn off here')}
-              </Button>
-            </>
-          ) : (
-            <Button variant="primary" disabled={busy} onClick={enable}>
-              {t('Включить уведомления', 'Turn on notifications')}
+          <BellToggle
+            className="push-bell"
+            pressed={here}
+            disabled={busy}
+            onChange={(on) => (on ? enable() : disable())}
+            offLabel={t('Включить уведомления', 'Turn on notifications')}
+            onLabel={t('Уведомления включены', 'Notifications are on')}
+            label={
+              here
+                ? t('Выключить уведомления здесь', 'Turn notifications off here')
+                : t('Включить уведомления', 'Turn on notifications')
+            }
+            color="var(--text)"
+            background="color-mix(in srgb, var(--text) 7%, var(--surface))"
+            onColor="var(--on-accent)"
+            onBackground="var(--accent)"
+          />
+          {here && (
+            <Button disabled={busy} onClick={() => send('digest')}>
+              {t('Прислать сводку сейчас', 'Send the summary now')}
             </Button>
           )}
         </div>

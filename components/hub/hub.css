@@ -48,15 +48,16 @@
   transform: scale(0.985);
   transition-duration: 80ms;
 }
-.hub-card.spotlight-card {
+.hub-card.border-glow-card {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 18px 20px 18px;
-  border-radius: 26px;
-  background-color: var(--surface);
+  border-color: var(--glass-border);
   box-shadow: var(--shadow);
+}
+.hub-card .border-glow-inner {
+  flex: 1;
+  gap: 14px;
+  padding: 18px 20px;
+  overflow: visible;
 }
 .hub-widget-head {
   display: flex;
@@ -319,9 +320,8 @@
     gap: 12px;
     grid-auto-rows: minmax(150px, auto);
   }
-  .hub-card.spotlight-card {
+  .hub-card .border-glow-inner {
     padding: 15px 16px;
-    border-radius: 22px;
   }
   .hub-number {
     font-size: 38px;

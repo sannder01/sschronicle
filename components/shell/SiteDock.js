@@ -1,177 +1,216 @@
 'use client'
 import Link from 'next/link'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Dialog } from '../ui'
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../Icon'
-import { SITES, SITE_BY_KEY, MOBILE_KEYS } from '../sites'
+import { SITE_BY_KEY, MOBILE_KEYS } from '../sites'
 import { hubBadges, useHub } from './useHub'
 
-const DOCK_ORDER = [
-  'home',
-  null,
-  'tasks',
+// The favourites sit on the inner ring, the rest follow in the old dock order
+const OUTER_ORDER = [
+  'schedule',
   'habits',
   'challenges',
-  'schedule',
   'calendar',
-  null,
-  'notes',
   'diary',
-  'lab',
   'learning',
   'board',
-  null,
   'progress',
   'profile',
 ]
-const ALL = 'all'
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+// Each ring keeps about 56px between neighbours, so 46px circles never touch
+const RINGS = [
+  { radius: 88, count: 3 },
+  { radius: 148, count: 4 },
+  { radius: 208, count: 6 },
+]
+const FROM = (185 / 180) * Math.PI
+const SPAN = (80 / 180) * Math.PI
+const HIT = 34 // how close a finger has to be to an item while dragging
+const DRAG = 8 // movement that turns a press into a drag
 
-/**
- * Puts one accent dot under the active item and slides it there when the page changes.
- * The first placement skips the transition so the dot never flies in from the left edge.
- */
-function useSlidingDot(activeKey) {
-  const bar = useRef(null)
-  const [dot, setDot] = useState({ x: 0, visible: false, ready: false })
-
-  const place = useCallback(() => {
-    const host = bar.current
-    const target = host?.querySelector(`[data-key="${activeKey}"]`)
-    if (!host || !target || !target.offsetWidth) {
-      setDot((d) => ({ ...d, visible: false }))
-      return
+/** Spreads the items over a quarter circle that opens up and to the left of the button. */
+function layout(keys) {
+  const items = []
+  let next = 0
+  RINGS.forEach(({ radius, count }, ring) => {
+    for (let i = 0; i < count && next < keys.length; i++, next++) {
+      const angle = FROM + SPAN * (count > 1 ? i / (count - 1) : 0.5)
+      items.push({
+        key: keys[next],
+        ring,
+        x: Math.round(Math.cos(angle) * radius),
+        y: Math.round(Math.sin(angle) * radius),
+      })
     }
-    const x = target.offsetLeft + target.offsetWidth / 2
-    setDot((d) => ({ x, visible: true, ready: d.visible }))
-  }, [activeKey])
-
-  useIsoLayoutEffect(place, [place])
-  useEffect(() => {
-    const host = bar.current
-    if (!host || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(place)
-    observer.observe(host)
-    return () => observer.disconnect()
-  }, [place])
-
-  const style = { '--dot-x': `${dot.x}px` }
-  const className = `site-bar-dot${dot.visible ? ' is-visible' : ''}${dot.ready ? ' is-ready' : ''}`
-  return { bar, dot: <span className={className} style={style} aria-hidden="true" /> }
-}
-
-function Badge({ value }) {
-  return value ? <span className="site-bar-badge">{value}</span> : null
+  })
+  return items
 }
 
 /**
- * Moving between sites: one quiet bar of line icons. A mouse gets every space with a
- * label on hover; touch screens get four favourites and an "All" sheet.
+ * Moving between spaces: one round button in the bottom-right corner. Holding it opens a
+ * quarter circle of spaces; slide to one and let go to open it. A tap opens the same
+ * circle for tapping, and Escape or a tap outside closes it.
  */
-export default function SiteDock({ current, workspace, t }) {
-  const [launcher, setLauncher] = useState(false),
+export default function SiteDock({ current, t }) {
+  const router = useRouter(),
     { hub } = useHub(),
     badges = hubBadges(hub),
-    mobileActive = MOBILE_KEYS.includes(current) ? current : ALL,
-    desk = useSlidingDot(current),
-    phone = useSlidingDot(mobileActive)
+    [open, setOpen] = useState(false),
+    [hot, setHot] = useState(null),
+    button = useRef(null),
+    menu = useRef(null),
+    press = useRef(null)
+
+  const items = useMemo(
+    () => layout([...MOBILE_KEYS, ...OUTER_ORDER.filter((key) => !MOBILE_KEYS.includes(key))]),
+    [],
+  )
+  const anyBadge = items.some(({ key }) => badges[key])
+  const here = SITE_BY_KEY[current]
+
+  const close = useCallback((refocus = false) => {
+    setOpen(false)
+    setHot(null)
+    press.current = null
+    if (refocus) button.current?.focus()
+  }, [])
+
+  useEffect(() => close(), [current, close])
+
+  // closed links stay out of the tab order and away from screen readers
+  useEffect(() => {
+    const node = menu.current
+    if (!node) return
+    if (open) node.removeAttribute('inert')
+    else node.setAttribute('inert', '')
+  }, [open])
 
   useEffect(() => {
-    setLauncher(false)
-  }, [current])
+    if (!open) return
+    const onKey = (event) => event.key === 'Escape' && close(true)
+    const onDown = (event) => {
+      if (!button.current?.contains(event.target) && !menu.current?.contains(event.target)) close()
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
+  }, [open, close])
+
+  const nearest = (event, { cx, cy }) => {
+    let best = null,
+      bestDistance = HIT
+    for (const item of items) {
+      const distance = Math.hypot(event.clientX - (cx + item.x), event.clientY - (cy + item.y))
+      if (distance < bestDistance) {
+        best = item.key
+        bestDistance = distance
+      }
+    }
+    return best
+  }
+
+  const onPointerDown = (event) => {
+    if (event.button !== 0) return
+    const box = button.current.getBoundingClientRect()
+    press.current = {
+      cx: box.left + box.width / 2,
+      cy: box.top + box.height / 2,
+      x: event.clientX,
+      y: event.clientY,
+      wasOpen: open,
+      dragging: false,
+    }
+    button.current.setPointerCapture(event.pointerId)
+    setOpen(true)
+  }
+  const onPointerMove = (event) => {
+    const state = press.current
+    if (!state) return
+    if (!state.dragging && Math.hypot(event.clientX - state.x, event.clientY - state.y) > DRAG)
+      state.dragging = true
+    if (state.dragging) setHot(nearest(event, state))
+  }
+  const onPointerUp = (event) => {
+    const state = press.current
+    if (!state) return
+    press.current = null
+    if (state.dragging) {
+      const target = nearest(event, state)
+      if (target) {
+        if (target !== current) router.push(SITE_BY_KEY[target].href)
+        close()
+      } else close()
+    } else if (state.wasOpen) close()
+    setHot(null)
+  }
+  // a keyboard press arrives as a click with no pointer before it
+  const onClick = (event) => {
+    if (event.detail !== 0) return
+    if (open) close(true)
+    else {
+      setOpen(true)
+      requestAnimationFrame(() => menu.current?.querySelector('a')?.focus())
+    }
+  }
 
   return (
-    <>
-      <div className={`site-bar-host${workspace ? ' is-autohide' : ''}`}>
-        <nav ref={desk.bar} className="site-bar site-bar--desk" aria-label={t('Разделы', 'Spaces')}>
-          {DOCK_ORDER.map((key, index) => {
-            if (!key)
-              return <span key={`gap-${index}`} className="site-bar-gap" aria-hidden="true" />
-            const site = SITE_BY_KEY[key],
-              active = current === key,
-              label = t(...site.name)
-            return (
-              <Link
-                key={key}
-                data-key={key}
-                href={site.href}
-                className={`site-bar-item${active ? ' active' : ''}`}
-                aria-current={active ? 'page' : undefined}
-                aria-label={label}
-                data-label={label}
-              >
-                <Icon name={site.icon} size={20} />
-                <Badge value={badges[key]} />
-              </Link>
-            )
-          })}
-          {desk.dot}
-        </nav>
-      </div>
-
-      <nav
-        ref={phone.bar}
-        className="site-bar site-bar--phone mobile-nav"
-        aria-label={t('Нижняя навигация', 'Bottom navigation')}
-      >
-        {MOBILE_KEYS.map((key) => {
+    <nav
+      className={`site-orbit${open ? ' is-open' : ''}`}
+      aria-label={t('Нижняя навигация', 'Bottom navigation')}
+    >
+      <div className="site-orbit-veil" aria-hidden="true" />
+      <div className="site-orbit-disc" aria-hidden="true" />
+      <div ref={menu} className="site-orbit-menu" id="site-orbit-menu">
+        {items.map(({ key, x, y, ring }, index) => {
           const site = SITE_BY_KEY[key],
+            label = t(...site.name),
             active = current === key
           return (
             <Link
               key={key}
-              data-key={key}
               href={site.href}
-              className={`site-bar-item${active ? ' active' : ''}`}
+              data-key={key}
+              className={`site-orbit-item${active ? ' active' : ''}${hot === key ? ' hot' : ''}`}
               aria-current={active ? 'page' : undefined}
+              aria-label={label}
+              style={{ '--x': `${x}px`, '--y': `${y}px`, '--delay': `${ring * 45 + index * 12}ms` }}
+              onClick={() => close()}
             >
-              <span className="site-bar-icon">
-                <Icon name={site.icon} size={22} />
-                <Badge value={badges[key]} />
+              <Icon name={site.icon} size={20} />
+              {badges[key] && <span className="site-orbit-badge">{badges[key]}</span>}
+              <span className="site-orbit-label" aria-hidden="true">
+                {label}
               </span>
-              <span className="site-bar-label">{t(...site.name)}</span>
             </Link>
           )
         })}
-        <button
-          type="button"
-          data-key={ALL}
-          className={`site-bar-item${mobileActive === ALL ? ' active' : ''}`}
-          onClick={() => setLauncher(true)}
-          aria-expanded={launcher}
-        >
-          <span className="site-bar-icon">
-            <Icon name="apps" size={22} />
-          </span>
-          <span className="site-bar-label">{t('Все', 'All')}</span>
-        </button>
-        {phone.dot}
-      </nav>
-
-      <Dialog
-        open={launcher}
-        title={t('Все разделы', 'All spaces')}
-        onClose={() => setLauncher(false)}
-        className="launcher-dialog"
+      </div>
+      <button
+        ref={button}
+        type="button"
+        className="site-orbit-button"
+        aria-label={t('Разделы', 'Spaces')}
+        aria-expanded={open}
+        aria-controls="site-orbit-menu"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => close()}
+        onClick={onClick}
+        onContextMenu={(event) => event.preventDefault()}
       >
-        <nav className="launcher-grid" aria-label={t('Все разделы', 'All spaces')}>
-          {SITES.map((site) => (
-            <Link
-              key={site.key}
-              href={site.href}
-              className={`launcher-item ${current === site.key ? 'active' : ''}`}
-              aria-current={current === site.key ? 'page' : undefined}
-              onClick={() => setLauncher(false)}
-            >
-              <span className="launcher-icon">
-                <Icon name={site.icon} size={24} />
-                {badges[site.key] && <span className="site-badge">{badges[site.key]}</span>}
-              </span>
-              <span className="launcher-name">{t(...site.name)}</span>
-            </Link>
-          ))}
-        </nav>
-      </Dialog>
-    </>
+        <span className="site-orbit-glyph site-orbit-glyph--here">
+          <Icon name={here?.icon || 'apps'} size={22} />
+        </span>
+        <span className="site-orbit-glyph site-orbit-glyph--close">
+          <Icon name="close" size={22} />
+        </span>
+        {anyBadge && !open && <span className="site-orbit-dot" aria-hidden="true" />}
+      </button>
+    </nav>
   )
 }
