@@ -1,11 +1,8 @@
 'use client'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
-import Dock from '../vendor/react-bits/Dock'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Dialog } from '../ui'
 import Icon from '../Icon'
-import AppIcon from './AppIcon'
 import { SITES, SITE_BY_KEY, MOBILE_KEYS } from '../sites'
 import { hubBadges, useHub } from './useHub'
 
@@ -27,74 +24,94 @@ const DOCK_ORDER = [
   'progress',
   'profile',
 ]
-const POINTER_DESKTOP = '(min-width: 901px) and (hover: hover) and (pointer: fine)'
+const ALL = 'all'
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-function useMedia(query) {
-  const [matches, setMatches] = useState(false)
+/**
+ * Puts one accent dot under the active item and slides it there when the page changes.
+ * The first placement skips the transition so the dot never flies in from the left edge.
+ */
+function useSlidingDot(activeKey) {
+  const bar = useRef(null)
+  const [dot, setDot] = useState({ x: 0, visible: false, ready: false })
+
+  const place = useCallback(() => {
+    const host = bar.current
+    const target = host?.querySelector(`[data-key="${activeKey}"]`)
+    if (!host || !target || !target.offsetWidth) {
+      setDot((d) => ({ ...d, visible: false }))
+      return
+    }
+    const x = target.offsetLeft + target.offsetWidth / 2
+    setDot((d) => ({ x, visible: true, ready: d.visible }))
+  }, [activeKey])
+
+  useIsoLayoutEffect(place, [place])
   useEffect(() => {
-    const media = matchMedia(query),
-      update = () => setMatches(media.matches)
-    update()
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [query])
-  return matches
+    const host = bar.current
+    if (!host || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(place)
+    observer.observe(host)
+    return () => observer.disconnect()
+  }, [place])
+
+  const style = { '--dot-x': `${dot.x}px` }
+  const className = `site-bar-dot${dot.visible ? ' is-visible' : ''}${dot.ready ? ' is-ready' : ''}`
+  return { bar, dot: <span className={className} style={style} aria-hidden="true" /> }
+}
+
+function Badge({ value }) {
+  return value ? <span className="site-bar-badge">{value}</span> : null
 }
 
 /**
- * Moving between sites. A mouse gets the magnifying Dock (React Bits); touch screens get
- * a bar with four favourites and an "All" sheet laid out like a home screen.
+ * Moving between sites: one quiet bar of line icons. A mouse gets every space with a
+ * label on hover; touch screens get four favourites and an "All" sheet.
  */
-export default function SiteDock({ current, workspace, t, theme }) {
-  const router = useRouter(),
-    desktop = useMedia(POINTER_DESKTOP),
-    [launcher, setLauncher] = useState(false),
+export default function SiteDock({ current, workspace, t }) {
+  const [launcher, setLauncher] = useState(false),
     { hub } = useHub(),
-    badges = hubBadges(hub)
+    badges = hubBadges(hub),
+    mobileActive = MOBILE_KEYS.includes(current) ? current : ALL,
+    desk = useSlidingDot(current),
+    phone = useSlidingDot(mobileActive)
 
   useEffect(() => {
     setLauncher(false)
   }, [current])
 
-  const items = useMemo(
-    () =>
-      DOCK_ORDER.map((key) => {
-        if (!key) return { separator: true }
-        const site = SITE_BY_KEY[key]
-        return {
-          label: t(...site.name),
-          icon: <Icon name={site.icon} size={24} />,
-          className: `site-tile site-tile--${key}`,
-          active: current === key,
-          badge: badges[key],
-          href: site.href,
-          onClick: () => router.push(site.href),
-        }
-      }),
-    [current, t, router, badges.tasks, badges.habits], // eslint-disable-line react-hooks/exhaustive-deps
-  )
-
   return (
     <>
-      {desktop && (
-        <nav className="site-dock-host" aria-label={t('Разделы', 'Spaces')}>
-          <Dock
-            items={items}
-            theme={theme === 'dark' ? 'dark' : 'light'}
-            autoHide={workspace}
-            baseItemSize={46}
-            magnification={70}
-            distance={190}
-            panelHeight={60}
-            gap={8}
-            roundness={0.46}
-            accentColor="var(--accent)"
-            className="site-dock"
-          />
+      <div className={`site-bar-host${workspace ? ' is-autohide' : ''}`}>
+        <nav ref={desk.bar} className="site-bar site-bar--desk" aria-label={t('Разделы', 'Spaces')}>
+          {DOCK_ORDER.map((key, index) => {
+            if (!key)
+              return <span key={`gap-${index}`} className="site-bar-gap" aria-hidden="true" />
+            const site = SITE_BY_KEY[key],
+              active = current === key,
+              label = t(...site.name)
+            return (
+              <Link
+                key={key}
+                data-key={key}
+                href={site.href}
+                className={`site-bar-item${active ? ' active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+                aria-label={label}
+                data-label={label}
+              >
+                <Icon name={site.icon} size={20} />
+                <Badge value={badges[key]} />
+              </Link>
+            )
+          })}
+          {desk.dot}
         </nav>
-      )}
+      </div>
+
       <nav
-        className="site-mobilebar mobile-nav"
+        ref={phone.bar}
+        className="site-bar site-bar--phone mobile-nav"
         aria-label={t('Нижняя навигация', 'Bottom navigation')}
       >
         {MOBILE_KEYS.map((key) => {
@@ -103,36 +120,34 @@ export default function SiteDock({ current, workspace, t, theme }) {
           return (
             <Link
               key={key}
+              data-key={key}
               href={site.href}
-              className={`site-mobilebar-link ${active ? 'active' : ''}`}
+              className={`site-bar-item${active ? ' active' : ''}`}
               aria-current={active ? 'page' : undefined}
             >
-              <span className="site-mobilebar-icon">
-                <AppIcon site={site} size={28} />
-                {badges[key] && <span className="site-badge">{badges[key]}</span>}
+              <span className="site-bar-icon">
+                <Icon name={site.icon} size={22} />
+                <Badge value={badges[key]} />
               </span>
-              <span>{t(...site.name)}</span>
+              <span className="site-bar-label">{t(...site.name)}</span>
             </Link>
           )
         })}
         <button
           type="button"
-          className={`site-mobilebar-link ${MOBILE_KEYS.includes(current) ? '' : 'active'}`}
+          data-key={ALL}
+          className={`site-bar-item${mobileActive === ALL ? ' active' : ''}`}
           onClick={() => setLauncher(true)}
           aria-expanded={launcher}
         >
-          <span className="site-mobilebar-icon">
-            <span
-              className="app-icon app-icon--all"
-              style={{ '--icon-size': '28px' }}
-              aria-hidden="true"
-            >
-              <Icon name="apps" size={16} />
-            </span>
+          <span className="site-bar-icon">
+            <Icon name="apps" size={22} />
           </span>
-          <span>{t('Все', 'All')}</span>
+          <span className="site-bar-label">{t('Все', 'All')}</span>
         </button>
+        {phone.dot}
       </nav>
+
       <Dialog
         open={launcher}
         title={t('Все разделы', 'All spaces')}
@@ -149,7 +164,7 @@ export default function SiteDock({ current, workspace, t, theme }) {
               onClick={() => setLauncher(false)}
             >
               <span className="launcher-icon">
-                <AppIcon site={site} size={56} />
+                <Icon name={site.icon} size={24} />
                 {badges[site.key] && <span className="site-badge">{badges[site.key]}</span>}
               </span>
               <span className="launcher-name">{t(...site.name)}</span>

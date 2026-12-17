@@ -335,92 +335,206 @@
   text-wrap: pretty;
 }
 
-/* ---------- Desktop dock (React Bits Dock, themed) ---------- */
-.site-dock-host {
-  position: fixed;
-  inset: auto 0 0;
-  height: 0;
-  z-index: 50;
+/* ---------- Bottom bar: line icons and one sliding accent dot ---------- */
+.site-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--glass) 92%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 10px 34px rgb(0 0 0 / 10%);
 }
-.site-dock-host .dock {
-  bottom: 14px;
+.site-bar-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 180ms ease;
 }
-.site-dock .site-tile .dock-face {
+.site-bar-item svg {
+  transition: transform 320ms var(--spring);
+}
+.site-bar-item:hover,
+.site-bar-item.active {
   color: var(--text);
-  background: linear-gradient(
-    180deg,
-    var(--surface),
-    color-mix(in srgb, var(--text) 6%, var(--surface))
-  );
-  box-shadow:
-    inset 0 0 0 0.5px color-mix(in srgb, var(--text) 16%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 60%);
 }
-[data-theme='dark'] .site-dock .site-tile .dock-face {
-  background: linear-gradient(180deg, #3a3a3c, #242426);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 10%),
-    inset 0 0 0 0.5px rgb(255 255 255 / 8%);
+.site-bar-item:active svg {
+  transform: scale(0.86);
+  transition-duration: 80ms;
 }
-.site-dock .site-tile .dock-face svg {
-  width: 52%;
-  height: 52%;
-  stroke-width: 2.1;
+.site-bar-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
-.site-dock .dock-badge {
+.site-bar-dot {
+  position: absolute;
+  left: 0;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform: translateX(calc(var(--dot-x) - 2px));
+  pointer-events: none;
+}
+.site-bar-dot.is-visible {
+  opacity: 1;
+}
+.site-bar-dot.is-ready {
+  transition:
+    transform 460ms var(--spring),
+    opacity 200ms ease;
+}
+.site-bar-badge {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
   background: #ff3b30;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
-/* ---------- Phones and tablets: a bar with favourites + "All" ---------- */
-.site-mobilebar {
+/* computer: every space, the name shows on hover */
+.site-bar-host {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: none;
+  justify-content: center;
+  padding-bottom: 14px;
+  pointer-events: none;
+}
+.site-bar--desk {
+  gap: 2px;
+  padding: 5px;
+  border-radius: 20px;
+  pointer-events: auto;
+  transition: transform 420ms var(--spring);
+}
+.site-bar--desk .site-bar-item {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.site-bar--desk .site-bar-item:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.site-bar--desk .site-bar-item:hover svg {
+  transform: translateY(-2px);
+}
+.site-bar--desk .site-bar-item::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 140ms ease,
+    transform 200ms var(--spring);
+  pointer-events: none;
+}
+.site-bar--desk .site-bar-item:hover::after,
+.site-bar--desk .site-bar-item:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 120ms;
+}
+.site-bar-gap {
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  background: var(--glass-border);
+}
+/* in a workspace the bar waits below the edge until the pointer comes near */
+.site-bar-host.is-autohide {
+  height: 22px;
+  padding-bottom: 0;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+.site-bar-host.is-autohide .site-bar--desk {
+  margin-bottom: 14px;
+  transform: translateY(calc(100% + 18px));
+}
+.site-bar-host.is-autohide:hover .site-bar--desk,
+.site-bar-host.is-autohide:focus-within .site-bar--desk {
+  transform: none;
+}
+
+/* phones and tablets: four favourites and "All" */
+.site-bar--phone {
   position: fixed;
   left: 50%;
   bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 45;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 2px;
-  width: min(460px, calc(100% - 24px));
-  padding: 6px;
-  border-radius: 26px;
+  width: min(420px, calc(100% - 24px));
+  padding: 4px;
+  border-radius: 24px;
   transform: translateX(-50%);
-  background: color-mix(in srgb, var(--glass) 94%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 25%),
-    0 12px 40px rgb(0 0 0 / 14%);
 }
-.site-mobilebar-link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 56px;
-  padding: 5px 2px;
-  border-radius: 20px;
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
+.site-bar--phone .site-bar-item {
+  gap: 3px;
+  min-height: 54px;
+  padding: 6px 2px 12px;
+  font: inherit;
 }
-.site-mobilebar-link.active {
-  color: var(--text);
-  background: color-mix(in srgb, var(--text) 7%, transparent);
-}
-.site-mobilebar-icon {
+.site-bar-icon {
   position: relative;
   display: inline-flex;
 }
-.site-mobilebar-link .app-icon {
-  transition: transform 300ms var(--spring);
+.site-bar--phone .site-bar-badge {
+  top: -5px;
+  right: -9px;
 }
-.site-mobilebar-link:active .app-icon {
-  transform: scale(0.88);
-  transition-duration: 70ms;
+.site-bar-label {
+  font-size: 10.5px;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .site-bar-host {
+    display: flex;
+  }
+  .site-bar--phone {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-bar-dot.is-ready,
+  .site-bar--desk,
+  .site-bar-item svg {
+    transition: none;
+  }
 }
 .site-badge {
   position: absolute;
@@ -438,11 +552,6 @@
   font-weight: 700;
   line-height: 1;
   box-shadow: 0 0 0 2px var(--surface);
-}
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  .site-mobilebar {
-    display: none;
-  }
 }
 @media not ((min-width: 901px) and (hover: hover) and (pointer: fine)) {
   .main-content {
@@ -477,8 +586,18 @@
 }
 .launcher-icon {
   position: relative;
-  display: inline-flex;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  border: 1px solid var(--glass-border);
   transition: transform 300ms var(--spring);
+}
+.launcher-item.active .launcher-icon {
+  border-color: var(--accent);
 }
 .launcher-item:active .launcher-icon {
   transform: scale(0.9);
@@ -493,7 +612,7 @@
   font-weight: 550;
 }
 .launcher-item.active .launcher-name {
-  color: var(--site);
+  color: var(--accent);
 }
 
 /* ---------- Responsive ---------- */
@@ -543,20 +662,20 @@
 
 /* full-screen canvases sit above the site's chrome */
 .canvas-fullscreen .site-header,
-.canvas-fullscreen .site-dock-host,
-.canvas-fullscreen .site-mobilebar {
+.canvas-fullscreen .site-bar-host,
+.canvas-fullscreen .site-bar--phone {
   visibility: hidden;
 }
 @media (prefers-reduced-transparency: reduce) {
   .site-header,
-  .site-mobilebar {
+  .site-bar {
     background: var(--bg);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
 [data-transparency='reduced'] .site-header,
-[data-transparency='reduced'] .site-mobilebar {
+[data-transparency='reduced'] .site-bar {
   background: var(--bg);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -566,7 +685,7 @@
     background: var(--bg);
     border-bottom: 1px solid var(--text);
   }
-  .site-mobilebar {
+  .site-bar {
     border-color: var(--text);
   }
 }
