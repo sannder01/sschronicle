@@ -129,6 +129,7 @@
   transition:
     background 0.3s ease,
     color 0.3s ease;
+  transform: rotate(var(--item-rot));
   will-change: transform;
   box-sizing: border-box;
   white-space: nowrap;
@@ -178,6 +179,9 @@
   .bubble-menu-items {
     align-items: flex-start;
     padding-top: 84px;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
   .bubble-menu-items .pill-list {
@@ -201,7 +205,7 @@
   }
 
   .bubble-menu-items .pill-link:active {
-    transform: scale(0.95);
+    transform: rotate(var(--item-rot)) scale(0.95);
     background: var(--hover-bg);
     color: var(--hover-color);
   }

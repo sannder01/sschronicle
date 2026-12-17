@@ -8,6 +8,7 @@ import Icon from './Icon'
 import NotificationsPanel from './NotificationsPanel'
 import AiKeyPanel from './AiKeyPanel'
 import { ACCENTS } from './accents'
+import { SITES, MOBILE_KEYS } from './sites'
 import { api, clearPrivateCache } from '@/lib/client'
 
 export default function ProfilePage() {
@@ -331,9 +332,7 @@ export default function ProfilePage() {
             <label className="setting-row">
               <span>
                 {t('Анимации', 'Animations')}
-                <small>
-                  {t('Учитываются настройки устройства', 'Respects reduced motion on your device')}
-                </small>
+                <small>{t('Плавные переходы и эффекты', 'Smooth transitions and effects')}</small>
               </span>
               <input
                 type="checkbox"
@@ -354,6 +353,12 @@ export default function ProfilePage() {
                 onChange={(e) => update({ settings: { reduce_transparency: e.target.checked } })}
               />
             </label>
+            <QuickSpaces
+              t={t}
+              busy={busy}
+              value={settings.quick_spaces}
+              onChange={(quick_spaces) => update({ settings: { quick_spaces } })}
+            />
           </section>
         </div>
         <div className="settings-column">
@@ -880,5 +885,52 @@ function ChatGPTPanel({ t }) {
       )}
       {error && <p className="form-error">{error}</p>}
     </section>
+  )
+}
+
+const QUICK_MAX = 6
+/** Which spaces the corner button fans out; the rest wait under "All". */
+function QuickSpaces({ t, busy, value, onChange }) {
+  const chosen = Array.isArray(value) && value.length ? value : MOBILE_KEYS
+  const toggle = (key) => {
+    if (chosen.includes(key)) {
+      if (chosen.length > 1) onChange(chosen.filter((k) => k !== key))
+    } else if (chosen.length < QUICK_MAX) onChange([...chosen, key])
+  }
+  return (
+    <fieldset className="setting-row quick-spaces-row">
+      <legend className="sr-only">{t('Быстрое меню', 'Quick menu')}</legend>
+      <span aria-hidden="true">
+        {t('Быстрое меню', 'Quick menu')}
+        <small>
+          {t(
+            `Разделы круглой кнопки в углу, до ${QUICK_MAX}. Остальные во вкладке «Все»`,
+            `Spaces on the corner button, up to ${QUICK_MAX}. The rest live under "All"`,
+          )}
+        </small>
+      </span>
+      <div className="quick-spaces">
+        {SITES.map((site) => {
+          const on = chosen.includes(site.key),
+            full = !on && chosen.length >= QUICK_MAX,
+            last = on && chosen.length === 1
+          return (
+            <label key={site.key} className={`quick-space${on ? ' on' : ''}`}>
+              <input
+                type="checkbox"
+                checked={on}
+                disabled={busy || full || last}
+                onChange={() => toggle(site.key)}
+              />
+              <Icon name={site.icon} size={16} />
+              <span>{t(...site.name)}</span>
+            </label>
+          )
+        })}
+      </div>
+      <small className="quick-spaces-count" aria-live="polite">
+        {chosen.length} / {QUICK_MAX}
+      </small>
+    </fieldset>
   )
 }

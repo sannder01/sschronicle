@@ -1430,6 +1430,62 @@ small {
 .setting-row select {
   max-width: 180px;
 }
+/* quick menu: chips for the spaces on the corner button */
+.quick-spaces-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  min-width: 0;
+}
+.quick-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.quick-space {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+.quick-space:active {
+  transform: scale(0.96);
+}
+.quick-space input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.quick-space.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+.quick-space:has(input:disabled):not(.on) {
+  opacity: 0.45;
+  cursor: default;
+}
+.quick-space:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.quick-spaces-count {
+  align-self: flex-end;
+}
 .profile-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

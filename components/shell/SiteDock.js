@@ -4,11 +4,13 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../Icon'
 import { SITE_BY_KEY, MOBILE_KEYS } from '../sites'
+import { useApp } from '../AppContext'
 import { hubBadges, useHub } from './useHub'
 
 export const OPEN_ALL_SPACES = 'chronicle:open-all-spaces'
 const ALL = 'all'
 const RADIUS = 124
+const GAP = 54 // centre to centre of two neighbours on the arc, so they never overlap
 const FROM = 180 // degrees: straight left of the button…
 const TO = 270 // …round to straight up
 const HIT = 30 // how close a finger has to be to an item while sliding
@@ -30,18 +32,23 @@ export default function SiteDock({ current, t }) {
     menu = useRef(null),
     press = useRef(null)
 
+  const { settings } = useApp() || {}
+  const quick = settings?.quick_spaces
   const items = useMemo(() => {
-    const keys = [...MOBILE_KEYS, ALL]
+    const chosen = (Array.isArray(quick) ? quick : MOBILE_KEYS).filter((key) => SITE_BY_KEY[key])
+    const keys = [...(chosen.length ? chosen : MOBILE_KEYS), ALL]
+    const span = ((TO - FROM) * Math.PI) / 180 / Math.max(1, keys.length - 1)
+    const radius = Math.max(RADIUS, Math.ceil(GAP / (2 * Math.sin(span / 2))))
     return keys.map((key, i) => {
-      const deg = FROM + ((TO - FROM) * i) / (keys.length - 1)
+      const deg = FROM + ((TO - FROM) * i) / Math.max(1, keys.length - 1)
       const rad = (deg * Math.PI) / 180
       return {
         key,
-        x: Math.round(Math.cos(rad) * RADIUS),
-        y: Math.round(Math.sin(rad) * RADIUS),
+        x: Math.round(Math.cos(rad) * radius),
+        y: Math.round(Math.sin(rad) * radius),
       }
     })
-  }, [])
+  }, [quick])
   const here = SITE_BY_KEY[current]
   const anyBadge = Object.values(badges).some(Boolean)
 
@@ -143,6 +150,7 @@ export default function SiteDock({ current, t }) {
   return (
     <nav
       className={`site-fab${open ? ' is-open' : ''}`}
+      style={{ '--n': items.length - 1 }}
       aria-label={t('Нижняя навигация', 'Bottom navigation')}
     >
       <div ref={menu} className="site-fab-items" id="site-fab-items">

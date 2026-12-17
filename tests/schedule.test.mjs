@@ -87,3 +87,13 @@ test('profile accent defaults to black and white (graphite) and only accepts the
     assert.equal(validateSettings({ accent }).accent, accent)
   assert.throws(() => validateSettings({ accent: 'purple' }), { status: 400 })
 })
+
+test('quick spaces of the corner button: 1 to 6 known spaces, none twice', () => {
+  assert.deepEqual(defaultSettings.quick_spaces, ['home', 'tasks', 'notes', 'lab'])
+  assert.deepEqual(validateSettings({ quick_spaces: ['diary', 'home'] }).quick_spaces, [
+    'diary',
+    'home',
+  ])
+  for (const bad of [[], ['home', 'home'], ['nowhere'], 'home', Array(7).fill('home')])
+    assert.throws(() => validateSettings({ quick_spaces: bad }), { status: 400 })
+})
