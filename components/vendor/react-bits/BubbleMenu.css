@@ -210,7 +210,7 @@
 [data-bubble-menu='open'] {
   overflow: hidden;
 }
-[data-bubble-menu='open'] .site-dial {
+[data-bubble-menu='open'] .site-fab {
   opacity: 0;
   pointer-events: none;
 }

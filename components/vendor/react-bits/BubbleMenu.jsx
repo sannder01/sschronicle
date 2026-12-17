@@ -24,6 +24,7 @@ export default function BubbleMenu({
   animationEase = 'back.out(1.5)',
   animationDuration = 0.5,
   staggerDelay = 0.05,
+  openEvent,
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [showOverlay, setShowOverlay] = useState(false)
@@ -37,6 +38,14 @@ export default function BubbleMenu({
     if (next) setShowOverlay(true)
     setIsMenuOpen(next)
   }, [])
+
+  // Chronicle: other controls (the corner button's "All") can open the menu with an event
+  useEffect(() => {
+    if (!openEvent) return
+    const onOpen = () => setOpen(true)
+    window.addEventListener(openEvent, onOpen)
+    return () => window.removeEventListener(openEvent, onOpen)
+  }, [openEvent, setOpen])
 
   // the page under the menu stays still, and other floating controls step aside
   useEffect(() => {

@@ -7,6 +7,7 @@ import Avatar from './Avatar'
 import Icon from '../Icon'
 import BubbleMenu from '../vendor/react-bits/BubbleMenu'
 import { SITES } from '../sites'
+import { OPEN_ALL_SPACES } from './SiteDock'
 
 // a small alternating tilt keeps the pills playful without turning them into a mess
 const TILT = [-4, 3, -2, 4, -3, 2]
@@ -77,6 +78,7 @@ export default function SiteHeader({ site, user, t }) {
         )}
         <BubbleMenu
           className="site-bubbles"
+          openEvent={OPEN_ALL_SPACES}
           menuAriaLabel={t('Все разделы', 'All spaces')}
           listAriaLabel={t('Все разделы', 'All spaces')}
           menuBg="var(--surface)"

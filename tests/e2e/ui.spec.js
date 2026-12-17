@@ -23,7 +23,7 @@ test('task and folder UI, calendar editing, persistence and browser history', as
   await choose(page, page.getByRole('combobox', { name: 'Папка', exact: true }), folder)
   await page.getByRole('dialog').getByRole('button', { name: 'Сохранить', exact: true }).click()
   await expect(page.getByText(title, { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Разделы', exact: true }).click()
+  await page.getByRole('button', { name: 'Все разделы', exact: true }).click()
   await page.getByRole('link', { name: 'Календарь', exact: true }).click()
   await expect(page).toHaveURL(/\/app\/calendar/)
   await expect(page.getByText(title, { exact: true })).toBeVisible()
@@ -200,7 +200,7 @@ test('mobile Notes is sequential, navigation remains reachable and keyboard focu
   await page.getByLabel('Название заметки', { exact: true }).fill('Мобильная заметка')
   await expect(page.locator('.notes-editor')).toBeVisible()
   await expect(page.locator('.notes-list')).not.toBeVisible()
-  await page.getByRole('button', { name: 'Разделы', exact: true }).click()
+  await page.getByRole('button', { name: 'Все разделы', exact: true }).click()
   await page.getByRole('link', { name: 'Календарь', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Календарь', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
