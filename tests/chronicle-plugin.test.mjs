@@ -119,6 +119,21 @@ test('created plain text notes contain valid editor document', async () => {
   assert.equal(doc.type, 'doc')
   assert.equal(doc.content[1].content[0].text, 'two')
 })
+test('sync_claude_md sends content only when the version differs', async () => {
+  const note = { id: 7, version: 4, content: '# rules', updated_at: new Date() }
+  const { db, calls } = mock(() => [note])
+  const same = await execute(db, 'sync_claude_md', { known_version: 4 }, user.email)
+  assert.deepEqual(same, { exists: true, note_id: 7, version: 4, changed: false })
+  assert.deepEqual(calls.at(-1).params, [user.id, 'CLAUDE.md'])
+  const newer = await execute(db, 'sync_claude_md', { known_version: 2 }, user.email)
+  assert.equal(newer.content, '# rules')
+  assert.equal(newer.conflict, undefined)
+  const recreated = await execute(db, 'sync_claude_md', { known_version: 9 }, user.email)
+  assert.equal(recreated.conflict, true)
+  const empty = await execute(mock(() => []).db, 'sync_claude_md', { known_version: 0 }, user.email)
+  assert.equal(empty.exists, false)
+  assert.throws(() => validate('sync_claude_md', { known_version: -1 }))
+})
 test('access requires an explicit link, not just a matching user email', async () => {
   const { db, calls } = mock(() => [])
   await execute(db, 'list_tasks', {}, user.email)
