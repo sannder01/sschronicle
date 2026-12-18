@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseIcs, readDate, unescapeText } from '../lib/ics.mjs'
+import { isTaskEvent, parseIcs, readDate, unescapeText } from '../lib/ics.mjs'
 
 const MOODLE = [
   'BEGIN:VCALENDAR',
@@ -96,4 +96,13 @@ test('GitHub OIDC claims: only the notify workflow of this repo on main', async 
     false,
   )
   assert.equal(allowedClaims(null, 'me/app'), false)
+})
+
+test('isTaskEvent leaves out attendance and quiz openings', () => {
+  assert.equal(isTaskEvent({ title: 'Attendance (Group SE-2537)' }), false)
+  assert.equal(isTaskEvent({ title: 'Attendance' }), false)
+  assert.equal(isTaskEvent({ title: 'Quiz 1 opens' }), false)
+  assert.equal(isTaskEvent({ title: 'Quiz 1 closes' }), true)
+  assert.equal(isTaskEvent({ title: 'Assignment1_NoSQL Classification is due' }), true)
+  assert.equal(isTaskEvent({ title: 'Lab 1. Cable Crimping is due' }), true)
 })
