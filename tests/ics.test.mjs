@@ -106,3 +106,34 @@ test('isTaskEvent leaves out attendance and quiz openings', () => {
   assert.equal(isTaskEvent({ title: 'Assignment1_NoSQL Classification is due' }), true)
   assert.equal(isTaskEvent({ title: 'Lab 1. Cable Crimping is due' }), true)
 })
+
+test('parseIcs gives each event a link', () => {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'BEGIN:VEVENT',
+    'UID:112@lms.example.edu',
+    'SUMMARY:Lab 1 is due',
+    'DESCRIPTION:Lab 1 [1]\\n\\nLinks:\\n[1] https://lms.example.edu/mod/assign/view.php?id=7\\n',
+    'DTSTART:20261220T185900Z',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:391198@lms.example.edu',
+    'SUMMARY:Assignment 1 is due',
+    'DTSTART:20261220T070000Z',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:abc-def@google.com',
+    'SUMMARY:Party',
+    'URL:javascript:alert(1)',
+    'DTSTART:20261220T070000Z',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+  const [lab, assignment, party] = parseIcs(ics)
+  assert.equal(lab.url, 'https://lms.example.edu/mod/assign/view.php?id=7')
+  assert.equal(
+    assignment.url,
+    'https://lms.example.edu/calendar/view.php?view=day&time=1797750000#event_391198',
+  )
+  assert.equal(party.url, null)
+})

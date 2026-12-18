@@ -84,6 +84,19 @@ export default function TaskRow({ task, onEdit }) {
           )}
         </span>
       </button>
+      {task.url && (
+        <a
+          className="task-plan task-open-link"
+          href={task.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${t('Открыть в LMS', 'Open in LMS')}: ${task.title}`}
+          title={t('Открыть задание в LMS', 'Open the assignment in the LMS')}
+        >
+          <Icon name="external" size={12} />
+          <span>{t('Открыть в LMS', 'Open in LMS')}</span>
+        </a>
+      )}
       {!task.completed && (
         <button
           type="button"
