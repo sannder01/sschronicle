@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { useApp } from './AppContext'
 import { Button } from './ui'
@@ -8,6 +9,10 @@ import SiteDock from './shell/SiteDock'
 import { siteForPath, isWorkspacePath } from './sites'
 import AvatarComponent from './shell/Avatar'
 import '@/components/shell/shell.css'
+
+// each style's extras load only for the people who use that style
+const VividLayer = dynamic(() => import('./vivid/VividLayer'), { ssr: false })
+const TerminalBar = dynamic(() => import('./terminal/TerminalBar'), { ssr: false })
 
 export const Avatar = AvatarComponent
 
@@ -18,13 +23,14 @@ export const Avatar = AvatarComponent
  */
 export default function AppShell({ children }) {
   const pathname = usePathname(),
-    { user, t, settings, profileError, refreshProfile, theme } = useApp(),
+    { user, t, settings, profileError, refreshProfile, theme, style } = useApp(),
     site = siteForPath(pathname),
     workspace = isWorkspacePath(pathname)
   return (
     <div
       className="app-shell"
       data-accent={settings.accent || 'graphite'}
+      data-style={style}
       data-site={site.key}
       data-workspace={workspace ? 'true' : undefined}
     >
@@ -32,6 +38,7 @@ export default function AppShell({ children }) {
         {t('К содержимому', 'Skip to content')}
       </a>
       <div className="site-aura" aria-hidden="true" />
+      {style === 'vivid' && <VividLayer />}
       <SiteHeader site={site} user={user} t={t} />
       {profileError && (
         <div className="connection-warning" role="alert">
@@ -46,6 +53,7 @@ export default function AppShell({ children }) {
         {children}
       </main>
       <SiteDock current={site.key} workspace={workspace} t={t} theme={theme} />
+      {style === 'terminal' && <TerminalBar />}
     </div>
   )
 }

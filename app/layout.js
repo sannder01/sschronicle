@@ -1,4 +1,13 @@
 import './globals.css'
+import './styles/picker.css'
+import './styles/vivid.css'
+import './styles/plain-auto.css'
+import './styles/plain.css'
+import './styles/terminal-auto.css'
+import './styles/terminal.css'
+// the terminal style's font (OFL); browsers fetch the files only when that style uses them
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/700.css'
 import Providers from '@/components/Providers'
 export const metadata = {
   title: { default: 'Chronicle — Ваш личный ритм', template: '%s · Chronicle' },

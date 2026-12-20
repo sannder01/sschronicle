@@ -1,0 +1,252 @@
+/* ---------- Plain: flat and strict, after GitHub (Primer) and the university LMS ----------
+   No glass, no glow, no motion. Hairline borders, 6px corners, a compact system font.
+   Corners and shadows of every component are flattened in plain-auto.css (generated). */
+:root[data-style='plain'] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6f8fa;
+  --text: #1f2328;
+  --muted: #59636e;
+  --border: #d1d9e0;
+  --danger: #d1242f;
+  --shadow: none;
+  --shadow-hover: none;
+  --radius: 6px;
+  --glass: #ffffff;
+  --glass-border: #d1d9e0;
+  --overlay-shadow: 0 1px 3px rgb(31 35 40 / 12%), 0 8px 24px rgb(66 74 83 / 12%);
+  --focus-ring: 0 0 0 2px var(--accent);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+}
+:root[data-style='plain'][data-theme='dark'] {
+  --bg: #0d1117;
+  --surface: #0d1117;
+  --surface-2: #151b23;
+  --text: #f0f6fc;
+  --muted: #9198a1;
+  --border: #3d444d;
+  --danger: #f85149;
+  --glass: #151b23;
+  --glass-border: #3d444d;
+  --overlay-shadow: 0 0 0 1px #3d444d, 0 8px 24px rgb(1 4 9 / 85%);
+}
+/* links and primary actions use a GitHub blue when the accent is black and white */
+:root[data-style='plain'][data-accent='graphite'],
+:root[data-style='plain'] [data-accent='graphite'] {
+  --accent: #1f2328;
+  --link: #0969da;
+}
+:root[data-style='plain'][data-theme='dark'][data-accent='graphite'],
+:root[data-style='plain'][data-theme='dark'] [data-accent='graphite'] {
+  --accent: #f0f6fc;
+  --link: #4493f8;
+}
+:root[data-style='plain'] body {
+  font-size: 14px;
+  -webkit-font-smoothing: auto;
+}
+:root[data-style='plain'] ::selection {
+  background: color-mix(in srgb, #0969da 22%, transparent);
+}
+
+/* ---------- Type: smaller, plainer headings ---------- */
+:root[data-style='plain'] h1,
+:root[data-style='plain'] .app-shell .page-header h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+:root[data-style='plain'] h2 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+:root[data-style='plain'] h3 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+:root[data-style='plain'] .eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+:root[data-style='plain'] .app-shell .page-header {
+  align-items: center;
+  padding-top: 0;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+:root[data-style='plain'] .page-subtitle {
+  margin-top: 4px;
+}
+
+/* ---------- Surfaces: hairline boxes, no material ---------- */
+:root[data-style='plain'] .site-aura {
+  display: none;
+}
+:root[data-style='plain'] .panel,
+:root[data-style='plain'] .glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  transform: none !important;
+}
+:root[data-style='plain'] .panel:hover,
+:root[data-style='plain'] .glass:hover {
+  box-shadow: none;
+}
+:root[data-style='plain'] .dialog,
+:root[data-style='plain'] .sheet,
+:root[data-style='plain'] .select-list,
+:root[data-style='plain'] [data-sonner-toast].chronicle-toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--overlay-shadow) !important;
+}
+:root[data-style='plain'] .dialog::backdrop {
+  background: rgb(31 35 40 / 50%);
+  animation: none;
+}
+
+/* ---------- Header: a flat bar with a bottom rule ---------- */
+:root[data-style='plain'] .site-header {
+  --header-h: 60px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-style='plain'] .site-header::after {
+  display: none;
+}
+:root[data-style='plain'] .site-brand-text strong {
+  font-weight: 600;
+}
+:root[data-style='plain'] .app-icon,
+:root[data-style='plain'][data-theme='dark'] .app-icon {
+  background: var(--surface);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:root[data-style='plain'] .brand-mark {
+  border-radius: 6px;
+  box-shadow: none;
+}
+:root[data-style='plain'] .main-content {
+  padding-top: 24px;
+}
+
+/* ---------- Controls ---------- */
+:root[data-style='plain'] .button {
+  min-height: 32px;
+  padding: 5px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  filter: none;
+  box-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+}
+:root[data-style='plain'] .button-primary {
+  border-color: color-mix(in srgb, var(--accent) 80%, #000);
+}
+:root[data-style='plain'] .button-primary::after {
+  display: none;
+}
+:root[data-style='plain'] .button-secondary {
+  background: var(--surface-2);
+}
+:root[data-style='plain'] .button-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 6%, var(--surface-2));
+}
+:root[data-style='plain'] .button-ghost {
+  border-color: transparent;
+  color: var(--link, var(--accent));
+}
+:root[data-style='plain'] .button-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+:root[data-style='plain'] .button-danger {
+  background: var(--surface-2);
+}
+:root[data-style='plain'] .button-danger:hover:not(:disabled) {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+:root[data-style='plain'] .input {
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 rgb(208 215 222 / 20%);
+}
+:root[data-style='plain'] .input:focus,
+:root[data-style='plain'] .input:focus-visible {
+  border-color: var(--link, var(--accent));
+  outline: 1px solid var(--link, var(--accent));
+  outline-offset: -1px;
+  box-shadow: none;
+}
+:root[data-style='plain'] button:focus-visible,
+:root[data-style='plain'] a:focus-visible {
+  outline: 2px solid var(--link, var(--accent));
+  outline-offset: -2px;
+}
+:root[data-style='plain'] a[href]:not(.button):not([class*='site-']):hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+:root[data-style='plain'] .setting-row {
+  padding: 12px 0;
+}
+
+/* ---------- Style picker previews, drawn small ---------- */
+:root[data-style='plain'] .style-card {
+  border-radius: 6px;
+}
+
+/* ---------- The corner button: a plain square ---------- */
+:root[data-style='plain'] .site-fab-button {
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+:root[data-style='plain'] .site-fab-item {
+  border-radius: 6px;
+  box-shadow: var(--overlay-shadow);
+}
+:root[data-style='plain'] .site-fab-label {
+  border-radius: 6px;
+}
+
+/* ---------- Segmented controls and round header buttons become boxes ---------- */
+:root[data-style='plain'] .segmented {
+  border-radius: 6px;
+  padding: 0;
+  gap: 0;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:root[data-style='plain'] .segmented button {
+  border-radius: 6px;
+  min-height: 30px;
+}
+:root[data-style='plain'] .segmented button.selected,
+:root[data-style='plain'] .segmented.has-indicator::before {
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:root[data-style='plain'] .site-bubbles .toggle-bubble {
+  border-radius: 6px;
+  box-shadow: none;
+}

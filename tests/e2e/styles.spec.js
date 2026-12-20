@@ -1,0 +1,58 @@
+import { test, expect } from '@playwright/test'
+import { login, client, call, unique } from './helpers'
+
+// Blair's account, so switching styles never changes how other specs see the app
+test.beforeEach(async ({ context }) => login(context, 'b'))
+
+test('interface styles switch from Profile and the terminal command line drives the app', async ({
+  page,
+  playwright,
+}) => {
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  const api = await client(playwright, 'b')
+  await call(api, '/api/profile', 'PATCH', { settings: { style: 'neon' } }, 400)
+  await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft', animations: true } })
+
+  await page.goto('/app/profile')
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-style', 'soft')
+
+  // plain: flat and static
+  await page.locator('[data-style-card="plain"]').click()
+  await expect(root).toHaveAttribute('data-style', 'plain')
+  await expect(root).toHaveAttribute('data-motion', 'off')
+
+  // vivid: the living background mounts
+  await page.locator('[data-style-card="vivid"]').click()
+  await expect(root).toHaveAttribute('data-style', 'vivid')
+  await expect(page.locator('.vivid-sky canvas')).toHaveCount(1)
+
+  // terminal: the choice survives a reload, painted before React loads
+  await page.locator('[data-style-card="terminal"]').click()
+  await expect(root).toHaveAttribute('data-style', 'terminal')
+  await page.reload()
+  await expect(root).toHaveAttribute('data-style', 'terminal')
+  await expect(page.locator('.vivid-sky')).toHaveCount(0)
+
+  const input = page.locator('#tty-input')
+  await input.fill('cd tasks')
+  await input.press('Enter')
+  await expect(page).toHaveURL(/\/app\/tasks$/)
+  const title = unique('Терминальная задача')
+  await input.fill(`tasks add ${title}`)
+  await input.press('Enter')
+  await expect(page.locator('.tty-log')).toContainText(`+ ${title}`)
+  await expect(page.locator('.main-content')).toContainText(title)
+
+  await input.fill('nonsense')
+  await input.press('Enter')
+  await expect(page.locator('.tty-log')).toContainText('nonsense:')
+
+  // exit leaves the terminal for the default style
+  await input.fill('exit')
+  await input.press('Enter')
+  await expect(root).toHaveAttribute('data-style', 'soft')
+  await expect(page.locator('.tty-bar')).toHaveCount(0)
+  expect(errors).toEqual([])
+})

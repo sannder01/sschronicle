@@ -1,0 +1,313 @@
+/* ---------- Terminal: the whole app as a text console ----------
+   Monospace everywhere, square boxes (terminal-auto.css, generated), a phosphor palette,
+   a CRT glass over the page and a command line at the bottom (components/terminal). */
+:root[data-style='terminal'] {
+  --tty-font:
+    'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo,
+    monospace;
+  --bg: #f7f5ee;
+  --surface: #fbfaf5;
+  --surface-2: #efece2;
+  --text: #1c1f1a;
+  --muted: #6b6f63;
+  --border: #cfcab9;
+  --danger: #c4302b;
+  --shadow: none;
+  --shadow-hover: none;
+  --radius: 0;
+  --glass: #fbfaf5;
+  --glass-border: #cfcab9;
+  --tty-glow: transparent;
+  --focus-ring: 0 0 0 1px var(--accent);
+  font-family: var(--tty-font);
+  font-optical-sizing: none;
+}
+:root[data-style='terminal'][data-theme='dark'] {
+  --bg: #080c09;
+  --surface: #0c120e;
+  --surface-2: #111a14;
+  --text: #c6f3cf;
+  --muted: #6f9a7a;
+  --border: #1f3a28;
+  --danger: #ff5f56;
+  --glass: #0c120e;
+  --glass-border: #1f3a28;
+  --tty-glow: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+/* black and white becomes phosphor green: the one colour a terminal is allowed */
+:root[data-style='terminal'][data-accent='graphite'],
+:root[data-style='terminal'] [data-accent='graphite'] {
+  --accent: #1a7f37;
+  --on-accent: #f7f5ee;
+}
+:root[data-style='terminal'][data-theme='dark'][data-accent='graphite'],
+:root[data-style='terminal'][data-theme='dark'] [data-accent='graphite'] {
+  --accent: #39ff88;
+  --on-accent: #04140a;
+}
+:root[data-style='terminal'] body {
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: auto;
+  scrollbar-color: var(--muted) var(--bg);
+}
+:root[data-style='terminal'] *,
+:root[data-style='terminal'] *::before,
+:root[data-style='terminal'] *::after {
+  font-family: var(--tty-font) !important;
+  letter-spacing: 0 !important;
+}
+:root[data-style='terminal'] ::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:root[data-style='terminal'] input,
+:root[data-style='terminal'] textarea,
+:root[data-style='terminal'] [contenteditable] {
+  caret-color: var(--accent);
+  caret-shape: block;
+}
+
+/* ---------- Type: markdown-like headings that glow on dark ---------- */
+:root[data-style='terminal'] h1,
+:root[data-style='terminal'] .app-shell .page-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: 0 0 12px var(--tty-glow);
+}
+:root[data-style='terminal'] h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+:root[data-style='terminal'] h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+:root[data-style='terminal'] .page-header h1::before {
+  content: '# ';
+  color: var(--accent);
+}
+:root[data-style='terminal'] .page-header h1::after {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  margin-left: 0.25em;
+  vertical-align: -0.12em;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--tty-glow);
+  animation: tty-blink 1.06s steps(1) infinite;
+}
+:root[data-style='terminal'] .panel h2::before,
+:root[data-style='terminal'] .panel-heading h2::before {
+  content: '## ';
+  color: var(--accent);
+}
+:root[data-style='terminal'] .eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+:root[data-style='terminal'] .eyebrow::before {
+  content: '// ';
+}
+:root[data-style='terminal'] .app-shell .page-header {
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--border);
+}
+:root[data-style='terminal'] a[href]:not(.button):not([class*='site-']):not([class*='tty-']):hover {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Surfaces: plain boxes, a double rule around dialogs ---------- */
+:root[data-style='terminal'] .site-aura {
+  display: none;
+}
+:root[data-style='terminal'] .panel,
+:root[data-style='terminal'] .glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  transform: none !important;
+  transition: border-color 120ms steps(2);
+}
+:root[data-style='terminal'] .panel:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+:root[data-style='terminal'] .dialog,
+:root[data-style='terminal'] .sheet,
+:root[data-style='terminal'] .select-list {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 4px var(--surface),
+    0 0 30px var(--tty-glow) !important;
+}
+:root[data-style='terminal'] [data-sonner-toast].chronicle-toast {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  box-shadow: none;
+}
+:root[data-style='terminal'] [data-sonner-toast].chronicle-toast [data-title]::before {
+  content: '> ';
+  color: var(--accent);
+}
+:root[data-style='terminal'] .dialog::backdrop {
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+  backdrop-filter: none;
+}
+
+/* ---------- Header: a status line ---------- */
+:root[data-style='terminal'] .site-header {
+  --header-h: 52px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-style='terminal'] .site-header::after {
+  display: none;
+}
+:root[data-style='terminal'] .app-icon,
+:root[data-style='terminal'][data-theme='dark'] .app-icon {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:root[data-style='terminal'] .brand-mark {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+:root[data-style='terminal'] .site-brand-text strong::before {
+  content: '~/';
+  color: var(--accent);
+}
+:root[data-style='terminal'] .site-brand-text small::before {
+  content: '# ';
+}
+
+/* ---------- Controls: bracketed buttons that invert on hover ---------- */
+:root[data-style='terminal'] .button {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: lowercase;
+  filter: none !important;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition:
+    background-color 80ms steps(2),
+    color 80ms steps(2);
+}
+:root[data-style='terminal'] .button:not(.button-ghost)::before {
+  content: '[';
+  color: var(--muted);
+}
+:root[data-style='terminal'] .button:not(.button-ghost)::after,
+:root[data-style='terminal'] .button-primary::after {
+  content: ']';
+  position: static;
+  inset: auto;
+  z-index: auto;
+  background: none;
+  translate: none;
+  color: var(--muted);
+  transition: none;
+}
+:root[data-style='terminal'] .button-primary {
+  color: var(--accent);
+  border-color: var(--accent);
+  overflow: visible;
+}
+:root[data-style='terminal'] .button:hover:not(:disabled),
+:root[data-style='terminal'] .button:focus-visible {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+:root[data-style='terminal'] .button:hover:not(:disabled)::before,
+:root[data-style='terminal'] .button:hover:not(:disabled)::after {
+  color: var(--on-accent);
+}
+:root[data-style='terminal'] .button-danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+}
+:root[data-style='terminal'] .button-danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--bg);
+  border-color: var(--danger);
+}
+:root[data-style='terminal'] .button-ghost {
+  border-color: transparent;
+  color: var(--accent);
+}
+:root[data-style='terminal'] .input {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+:root[data-style='terminal'] .input:focus,
+:root[data-style='terminal'] .input:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 12px var(--tty-glow);
+}
+:root[data-style='terminal'] button:focus-visible,
+:root[data-style='terminal'] a:focus-visible {
+  outline: 1px dashed var(--accent);
+  outline-offset: 2px;
+}
+:root[data-style='terminal'] input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+:root[data-style='terminal'] .button:not(:disabled):active,
+:root[data-style='terminal'] button:not(:disabled):active,
+:root[data-style='terminal'] a[href]:active {
+  transform: none;
+}
+
+/* ---------- Page changes print in, line by line ---------- */
+:root[data-style='terminal'] .route-transition {
+  animation: tty-print 420ms steps(14, end) both;
+}
+@keyframes tty-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes tty-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- The corner button gives way to the command line ---------- */
+:root[data-style='terminal'] .site-fab {
+  display: none;
+}
+:root[data-style='terminal'] .main-content {
+  padding-top: 26px;
+  padding-bottom: 96px;
+}
+:root[data-style='terminal'] .app-shell[data-workspace] .main-content {
+  padding-bottom: 64px;
+}

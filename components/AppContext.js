@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api } from '@/lib/client'
 import { Toaster, toast } from 'sonner'
 import { ACCENT_KEYS } from './accents'
+import { styleOf } from './styles'
 const AppContext = createContext(null)
 const defaults = {
   theme: 'system',
@@ -11,6 +12,7 @@ const defaults = {
   animations: true,
   reduce_transparency: false,
   accent: 'graphite',
+  style: 'soft',
 }
 export function AppProvider({ initialUser, initialProfile = null, children }) {
   const [profile, setProfileState] = useState(initialProfile),
@@ -40,12 +42,15 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
     refreshProfile()
   }, [refreshProfile])
   const settings = useMemo(() => ({ ...defaults, ...profile?.settings }), [profile?.settings])
+  const style = styleOf(settings.style),
+    // the plain style is static by design, like GitHub; the others follow the motion setting
+    motion = settings.animations && style !== 'plain'
   useEffect(() => {
     const root = document.documentElement,
       media = matchMedia('(prefers-color-scheme: dark)')
     const apply = () => {
       const next = settings.theme === 'system' ? (media.matches ? 'dark' : 'light') : settings.theme
-      if (root.dataset.theme && root.dataset.theme !== next && settings.animations) {
+      if (root.dataset.theme && root.dataset.theme !== next && motion) {
         root.classList.add('accent-transition')
         setTimeout(() => root.classList.remove('accent-transition'), 450)
       }
@@ -55,10 +60,26 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
     apply()
     media.addEventListener('change', apply)
     root.lang = settings.language
-    root.dataset.motion = settings.animations ? 'on' : 'off'
+    root.dataset.motion = motion ? 'on' : 'off'
     root.dataset.transparency = settings.reduce_transparency ? 'reduced' : 'full'
     return () => media.removeEventListener('change', apply)
-  }, [settings])
+  }, [settings, motion])
+  // Interface style: vivid, soft, plain or terminal (styles live in app/styles/*.css)
+  useEffect(() => {
+    const root = document.documentElement
+    if (
+      root.dataset.style &&
+      root.dataset.style !== style &&
+      motion &&
+      document.startViewTransition
+    )
+      document.startViewTransition(() => {
+        root.dataset.style = style
+      })
+    else root.dataset.style = style
+  }, [style, motion])
+  // public pages (landing, sign-in) always use the default look
+  useEffect(() => () => delete document.documentElement.dataset.style, [])
   // Accent: cross-fade colours smoothly when the user picks a new one
   const accent = ACCENT_KEYS.includes(settings.accent) ? settings.accent : 'graphite'
   useEffect(() => {
@@ -89,6 +110,7 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
       language,
       t,
       theme: resolvedTheme,
+      style,
       refreshProfile,
       setProfile,
       profileError,
@@ -101,6 +123,7 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
       language,
       t,
       resolvedTheme,
+      style,
       refreshProfile,
       setProfile,
       profileError,

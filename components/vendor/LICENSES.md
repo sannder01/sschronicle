@@ -15,6 +15,11 @@ Free components used in Chronicle's interface. All of them are free to use; noth
 | `fancy/TextRotate.jsx` | [Fancy Components](https://fancycomponents.dev) — Text Rotate | MIT | ported from TS + Tailwind to JSX + CSS, reduced-motion cross-fade |
 | `magicui/BorderBeam.jsx` | [Magic UI](https://magicui.design) — Border Beam | MIT | ported from Tailwind + motion to CSS |
 | `magicui/Marquee.jsx` | Magic UI — Marquee | MIT | ported from Tailwind to CSS |
+| `react-bits/ClickSpark.jsx` | React Bits - Click Spark | MIT + Commons Clause | a `global` prop listens to the whole window (the vivid style's full-screen spark layer); the device reduce-motion check is removed |
+| `react-bits/Particles.jsx`, `.css` | React Bits - Particles | MIT + Commons Clause | the device reduce-motion check is removed |
+| `react-bits/SplashCursor.jsx`, `.css` | React Bits - Splash Cursor | MIT + Commons Clause | the internal `use` helper is renamed `bindProgram` (lint), the device reduce-motion check is removed |
+| `react-bits/Noise.jsx`, `.css` | React Bits - Noise | MIT + Commons Clause | the device reduce-motion check is removed |
+| `@fontsource/jetbrains-mono` (npm) | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) via [Fontsource](https://fontsource.org) | SIL Open Font License 1.1 | none; the terminal style's font |
 | `@google/model-viewer` (npm) | [model-viewer](https://modelviewer.dev) by Google, with [three.js](https://threejs.org) (MIT) | Apache-2.0 | none; shows the rank relics on the progress page. The relics themselves are made in Blender by `scripts/blender/rank_relics.py` |
 
 ## React Bits — MIT + Commons Clause

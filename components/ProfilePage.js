@@ -8,6 +8,7 @@ import Icon from './Icon'
 import NotificationsPanel from './NotificationsPanel'
 import AiKeyPanel from './AiKeyPanel'
 import { ACCENTS } from './accents'
+import { STYLES, styleOf } from './styles'
 import { SITES, MOBILE_KEYS } from './sites'
 import { api, clearPrivateCache } from '@/lib/client'
 
@@ -58,6 +59,18 @@ export default function ProfilePage() {
     } catch {
       setProfile(previous)
       setError(t('Не удалось сохранить цвет.', 'Could not save the colour.'))
+    }
+  }
+  // Optimistic too: the whole interface switches at once
+  async function pickStyle(style) {
+    if (!profile || style === styleOf(settings.style)) return
+    const previous = profile
+    setProfile({ ...profile, settings: { ...profile.settings, style } })
+    try {
+      setProfile(await api('/api/profile', { method: 'PATCH', body: { settings: { style } } }))
+    } catch {
+      setProfile(previous)
+      setError(t('Не удалось сохранить стиль.', 'Could not save the style.'))
     }
   }
   async function logout() {
@@ -261,6 +274,35 @@ export default function ProfilePage() {
           </section>
           <section className="panel glass settings-panel">
             <h2>{t('Внешний вид и язык', 'Appearance & language')}</h2>
+            <fieldset className="setting-row style-row">
+              <legend className="sr-only">{t('Стиль интерфейса', 'Interface style')}</legend>
+              <span aria-hidden="true">
+                {t('Стиль интерфейса', 'Interface style')}
+                <small>{t('Как выглядит весь Chronicle', 'How all of Chronicle looks')}</small>
+              </span>
+              <div className="style-cards">
+                {STYLES.map((item) => (
+                  <label key={item.key} className="style-card" data-style-card={item.key}>
+                    <input
+                      type="radio"
+                      name="style"
+                      value={item.key}
+                      checked={styleOf(settings.style) === item.key}
+                      onChange={() => pickStyle(item.key)}
+                    />
+                    <span className="style-preview" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="style-card-text">
+                      <strong>{t(...item.name)}</strong>
+                      <small>{t(...item.about)}</small>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <label className="setting-row">
               <span>
                 {t('Тема', 'Theme')}

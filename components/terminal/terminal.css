@@ -1,0 +1,201 @@
+/* The command line pinned to the bottom of the terminal style, and the CRT glass */
+.tty-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+  font-size: 13px;
+}
+.tty-bar.is-open {
+  border-top-color: var(--accent);
+  box-shadow: 0 -18px 40px -24px var(--tty-glow);
+}
+.tty-log {
+  max-height: min(46vh, 420px);
+  overflow-y: auto;
+  padding: 12px 18px 6px;
+  border-bottom: 1px dashed var(--border);
+  scrollbar-width: thin;
+  animation: tty-unroll 180ms steps(6, end) both;
+}
+@keyframes tty-unroll {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.tty-line {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 1.55em;
+  color: var(--text);
+  animation: tty-type 160ms steps(4, end) both;
+}
+@keyframes tty-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+a.tty-line:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.tty-muted {
+  color: var(--muted);
+}
+.tty-accent {
+  color: var(--accent);
+  text-shadow: 0 0 10px var(--tty-glow);
+}
+.tty-ok {
+  color: var(--accent);
+}
+.tty-error {
+  color: var(--danger);
+}
+.tty-cmd {
+  color: var(--text);
+  margin-top: 6px;
+}
+.tty-wait {
+  animation: tty-blink 0.8s steps(1) infinite;
+}
+.tty-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 6px 18px 0;
+  color: var(--muted);
+}
+.tty-prompt-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 10px 0 18px;
+  cursor: text;
+}
+.tty-ps1 {
+  flex-shrink: 0;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tty-user {
+  color: var(--accent);
+  font-weight: 700;
+}
+.tty-cwd {
+  color: var(--text);
+}
+.tty-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  caret-color: var(--accent);
+}
+.tty-input::placeholder {
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+.tty-input:focus-visible {
+  outline: 0;
+}
+.tty-toggle {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+}
+.tty-toggle:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+@media (max-width: 640px) {
+  .tty-ps1 .tty-user {
+    display: none;
+  }
+  .tty-prompt-line {
+    padding-left: 12px;
+  }
+}
+
+/* ---------- CRT glass: scanlines, a slow rolling band and a faint flicker (dark only) ---------- */
+.tty-crt {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  display: none;
+}
+[data-theme='dark'] .tty-crt {
+  display: block;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0%) 0,
+      rgb(0 0 0 / 0%) 2px,
+      rgb(0 0 0 / 22%) 3px
+    ),
+    radial-gradient(120% 90% at 50% 50%, transparent 60%, rgb(0 0 0 / 45%) 100%);
+  animation: tty-flicker 5.2s steps(1) infinite;
+}
+[data-theme='dark'] .tty-crt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--accent) 6%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 100% 220px;
+  background-repeat: no-repeat;
+  animation: tty-roll 7s linear infinite;
+}
+@keyframes tty-roll {
+  from {
+    background-position: 0 -220px;
+  }
+  to {
+    background-position: 0 calc(100vh + 220px);
+  }
+}
+@keyframes tty-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 0.86;
+  }
+  42% {
+    opacity: 1;
+  }
+  77% {
+    opacity: 0.92;
+  }
+  78% {
+    opacity: 1;
+  }
+}
