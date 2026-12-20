@@ -488,6 +488,7 @@ export default function GraphView({
     <div ref={fullscreen.ref} className={`graph ${fullscreen.full ? 'is-full' : ''}`}>
       <svg
         ref={svgRef}
+        data-cursor="drag"
         className={`graph-canvas ${hover != null ? 'has-hover' : ''}`}
         role="application"
         aria-roledescription={t('граф', 'graph')}

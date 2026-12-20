@@ -9,6 +9,7 @@ import { trackingErrorMessage } from '@/lib/tracking-client'
 import { CHALLENGE_COLORS } from '@/components/challenges/ChallengeForm'
 import Icon from '@/components/Icon'
 import DailyRing from './DailyRing'
+import { celebrate } from '@/components/rewards'
 
 function HabitForm({ initial, onClose, onSave, busy }) {
   const { t, language } = useApp()
@@ -279,8 +280,8 @@ export default function HabitsPage() {
       setBusy(false)
     }
   }
-  const mark = (habit, date, completed) =>
-    mutate(`/api/habits/${habit.id}/log`, 'PUT', { date, completed })
+  const mark = (habit, date, completed, after) =>
+    mutate(`/api/habits/${habit.id}/log`, 'PUT', { date, completed }, after)
   function reorder(index, direction) {
     const ids = habits.map((habit) => habit.id)
     ;[ids[index], ids[index + direction]] = [ids[index + direction], ids[index]]
@@ -386,7 +387,25 @@ export default function HabitsPage() {
                     disabled={busy || !habit.scheduled_today}
                     aria-label={`${habit.done_today ? t('Отменить', 'Clear') : t('Выполнить', 'Complete')}: ${habit.name}`}
                     aria-pressed={habit.done_today}
-                    onClick={() => mark(habit, habit.today, !habit.done_today)}
+                    onClick={(event) => {
+                      const button = event.currentTarget,
+                        finishing = !habit.done_today
+                      mark(
+                        habit,
+                        habit.today,
+                        finishing,
+                        finishing
+                          ? () =>
+                              celebrate(button, {
+                                kind: 'habit',
+                                site: 'habits',
+                                allDone: scheduled.every(
+                                  (other) => other.id === habit.id || other.done_today,
+                                ),
+                              })
+                          : undefined,
+                      )
+                    }}
                   >
                     {habit.done_today ? '✓' : ''}
                   </button>

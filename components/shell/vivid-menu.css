@@ -267,6 +267,115 @@
 .vm-nav {
   align-self: center;
 }
+/* what is live in the previewed space */
+.vm-live {
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.45;
+  animation: vm-fade 600ms 120ms backwards;
+}
+.vm-live b {
+  color: color-mix(in srgb, var(--site-1) 75%, var(--text));
+  font-family: var(--vv-display, inherit);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.vm-live--list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.vm-live--list li {
+  position: relative;
+  overflow: hidden;
+  padding-left: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.vm-live--list li::before {
+  content: '';
+  position: absolute;
+  top: 0.5em;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--site-1);
+  border-radius: 50%;
+}
+.vm-live--list li.is-late::before {
+  border-color: var(--danger);
+}
+.vm-live--ring {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.vm-ring {
+  rotate: -90deg;
+}
+.vm-ring circle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 12%, transparent);
+  stroke-width: 6;
+}
+.vm-ring circle + circle {
+  stroke: var(--site-1);
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--site-1) 60%, transparent));
+  animation: vm-ring 1100ms 200ms var(--vv-out, ease) backwards;
+}
+@keyframes vm-ring {
+  from {
+    stroke-dasharray: 0 999;
+  }
+}
+/* quick search, from the menu (the way in on a phone) */
+.vm-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(14px, 2.4vh, 26px);
+  padding: 9px 12px 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  animation: vm-fade 600ms 220ms backwards;
+  transition: background-color 200ms ease;
+}
+.vm-search:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.vm-search kbd {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+}
+/* what waits in a space, by its name */
+.vm-badge {
+  align-self: flex-start;
+  margin-top: calc(var(--big) * 0.08);
+  margin-left: -4px;
+  color: color-mix(in srgb, var(--site-1) 80%, var(--text));
+  font-family: var(--vv-display, inherit);
+  font-size: clamp(12px, calc(var(--big) * 0.3), 18px);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  animation: vm-fade 700ms backwards;
+  animation-delay: calc(420ms + var(--i, 0) * 38ms);
+}
 .vm-list {
   display: grid;
   margin: 0;
@@ -375,6 +484,9 @@
   }
   .vm-link {
     --big: clamp(28px, 9vw, 46px);
+  }
+  .vm-search kbd {
+    display: none;
   }
 }
 @media (hover: none) {

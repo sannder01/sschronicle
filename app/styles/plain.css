@@ -250,3 +250,21 @@
   border-radius: 6px;
   box-shadow: none;
 }
+
+/* Quick search (Ctrl+K) */
+/* a flat box, no glass */
+:root[data-style='plain'] .cmdk-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+}
+:root[data-style='plain'] .cmdk {
+  border-color: var(--border);
+  background: var(--surface, var(--bg));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+}
+:root[data-style='plain'] .cmdk-item[aria-selected='true'] {
+  background: color-mix(in srgb, var(--link, var(--accent)) 12%, transparent);
+}

@@ -6,6 +6,10 @@ test('hub summary keeps the response shape, local schedule times, and failed sec
   const result = formatHubSummary({
     today: '2026-12-10',
     tasks: { open: 2, due_today: 1, overdue: 3, done_today: 4 },
+    taskList: [
+      { id: 7, title: 'Late', priority: 'high', due_date: '2026-12-09' },
+      { id: 8, title: 'Planned', priority: 'low', due_date: null },
+    ],
     habits: null,
     challenges: { active: 1 },
     schedule: { total: 2, done: 1 },
@@ -29,5 +33,30 @@ test('hub summary keeps the response shape, local schedule times, and failed sec
   assert.equal(result.schedule.next.start_time, '09:05')
   assert.equal(result.schedule.next.end_time, '10:00')
   assert.equal(result.habits, null)
-  assert.deepEqual(result.tasks, { open: 2, due_today: 1, overdue: 3, done_today: 4 })
+  assert.deepEqual(result.tasks, {
+    open: 2,
+    due_today: 1,
+    overdue: 3,
+    done_today: 4,
+    next: [
+      { id: 7, title: 'Late', priority: 'high', due_date: '2026-12-09', overdue: true },
+      { id: 8, title: 'Planned', priority: 'low', due_date: null, overdue: false },
+    ],
+  })
+})
+
+test("hub summary lists today's habits with their marks, and an empty list when none came", () => {
+  const base = { today: '2026-12-10', habits: { total: 2, scheduled_today: 2, done_today: 1 } }
+  const result = formatHubSummary({
+    ...base,
+    habitList: [
+      { id: 1, name: 'Read', done: true, sort_order: 0 },
+      { id: 2, name: 'Run', done: false },
+    ],
+  })
+  assert.deepEqual(result.habits.list, [
+    { id: 1, name: 'Read', done: true },
+    { id: 2, name: 'Run', done: false },
+  ])
+  assert.deepEqual(formatHubSummary(base).habits.list, [])
 })

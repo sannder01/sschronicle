@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/components/AppContext'
 import { Button, EmptyState, LoadingState, ErrorState, Select } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -9,6 +9,7 @@ import TaskRow from './TaskRow'
 import FolderEditor from './FolderEditor'
 import { addDays, todayInZone } from '@/lib/dates'
 import { useIndicator } from '@/components/motion'
+import { OPEN_TASK } from '@/components/search'
 import { folderTree, descendantIds, folderOptions } from '@/lib/folder-shape.mjs'
 /** Due that day, or planned for it (a plan left undone carries over to the next days). */
 const dueOrPlannedOn = (x, day) =>
@@ -24,6 +25,26 @@ export default function TasksPage() {
     [editing, setEditing] = useState(null),
     [folderEdit, setFolderEdit] = useState(null),
     segmentedRef = useRef(null)
+  // a task picked in quick search: its editor opens once the list is in (?task=id or an event)
+  const wanted = useRef(null),
+    [asked, setAsked] = useState(0)
+  useEffect(() => {
+    wanted.current = Number(new URLSearchParams(window.location.search).get('task')) || null
+    const onOpen = (event) => {
+      wanted.current = Number(event.detail) || null
+      setAsked((value) => value + 1)
+    }
+    window.addEventListener(OPEN_TASK, onOpen)
+    return () => window.removeEventListener(OPEN_TASK, onOpen)
+  }, [])
+  useEffect(() => {
+    if (!wanted.current || loading) return
+    const task = tasks.find((x) => x.id === wanted.current)
+    wanted.current = null
+    if (task) setEditing(task)
+    if (window.location.search.includes('task='))
+      window.history.replaceState(null, '', window.location.pathname)
+  }, [tasks, loading, asked])
   const tree = useMemo(() => folderTree(folders), [folders])
   // Picking a folder also shows the tasks in its subfolders.
   const shownFolders = useMemo(

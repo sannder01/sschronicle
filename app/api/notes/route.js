@@ -3,9 +3,11 @@ import { query } from '@/lib/db'
 import { positiveId } from '@/lib/validation'
 import { validateDocument, legacyDocument, documentText } from '@/lib/notes/format.mjs'
 
-export const GET = api(async (_req, _context, { user }) => {
+export const GET = api(async (req, _context, { user }) => {
+  // ?fields=title: just the titles, for quick search (no note bodies)
+  const light = new URL(req.url).searchParams.get('fields') === 'title'
   const result = await query(
-    'SELECT * FROM notes WHERE user_id=$1 ORDER BY pinned DESC, updated_at DESC',
+    `SELECT ${light ? 'id,title,folder_id,pinned,updated_at' : '*'} FROM notes WHERE user_id=$1 ORDER BY pinned DESC, updated_at DESC`,
     [user.id],
   )
   return json(result.rows)

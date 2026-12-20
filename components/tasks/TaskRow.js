@@ -5,12 +5,15 @@ import Icon from '@/components/Icon'
 import { useTasks } from './TasksContext'
 import { addDays, todayInZone } from '@/lib/dates'
 import { STAT_INFO } from '@/lib/quests'
+import { celebrate, isTodayTask, taskXp } from '@/components/rewards'
 export default function TaskRow({ task, onEdit }) {
   const { t, language, notify, settings } = useApp(),
-    { saveTask, folders } = useTasks(),
+    { saveTask, folders, tasks } = useTasks(),
     [busy, setBusy] = useState(false),
     [celebrating, setCelebrating] = useState(false)
-  async function complete() {
+  async function complete(event) {
+    const button = event?.currentTarget,
+      finishing = !task.completed
     const animate =
       !task.completed && settings.animations && document.documentElement.dataset.motion !== 'off'
     setBusy(true)
@@ -18,6 +21,15 @@ export default function TaskRow({ task, onEdit }) {
     try {
       const revealAfter = animate ? new Promise((resolve) => setTimeout(resolve, 560)) : null
       await saveTask({ id: task.id, completed: !task.completed }, revealAfter)
+      if (finishing) {
+        const day = todayInZone(settings.timezone)
+        celebrate(button, {
+          xp: taskXp(task),
+          allDone:
+            isTodayTask(task, day) &&
+            !tasks.some((other) => other.id !== task.id && isTodayTask(other, day)),
+        })
+      }
     } catch {
       notify(t('Не удалось изменить задачу', 'Could not update task'), 'error')
     } finally {

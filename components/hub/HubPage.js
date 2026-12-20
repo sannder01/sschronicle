@@ -1,12 +1,14 @@
 'use client'
 import Link from 'next/link'
-import { useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useApp } from '../AppContext'
 import { useHub } from '../shell/useHub'
 import AppIcon from '../shell/AppIcon'
 import Icon from '../Icon'
 import { SITES, SITE_BY_KEY } from '../sites'
+import { api } from '@/lib/client'
+import { celebrate, taskXp } from '../rewards'
 // motion-driven pieces load only when shown: the plain style renders plain elements instead
 const BlurText = dynamic(() => import('../vendor/react-bits/BlurText'))
 const CountUp = dynamic(() => import('../vendor/react-bits/CountUp'))
@@ -51,27 +53,34 @@ function Ring({ value, total }) {
   )
 }
 
-function Widget({ site, href, size = 'small', theme, t, children }) {
+/**
+ * A space's card. The whole card opens the space through one stretched link (its ::after
+ * covers the card), so the card can also hold its own buttons, like ticking off a task.
+ */
+function Widget({ site, href, size = 'small', theme, t, children, actions }) {
   const { style } = useApp()
   const content = (
     <>
-      <span className="hub-widget-head">
-        <AppIcon site={site} size={22} />
-        <span>{t(...site.name)}</span>
-      </span>
+      <Link href={href} className="hub-widget-link" data-cursor="open">
+        <span className="hub-widget-head">
+          <AppIcon site={site} size={22} />
+          <span>{t(...site.name)}</span>
+        </span>
+      </Link>
       <span className="hub-widget-body">{children}</span>
+      {actions}
     </>
   )
   if (style === 'plain')
     return (
-      <Link href={href} className={`hub-widget hub-widget--${size}`} data-site={site.key}>
+      <div className={`hub-widget hub-widget--${size}`} data-site={site.key}>
         <div className="border-glow-card hub-card hub-card--plain">
           <div className="border-glow-inner">{content}</div>
         </div>
-      </Link>
+      </div>
     )
   return (
-    <Link href={href} className={`hub-widget hub-widget--${size}`} data-site={site.key}>
+    <div className={`hub-widget hub-widget--${size}`} data-site={site.key}>
       <BorderGlow
         className="hub-card"
         light={theme !== 'dark'}
@@ -87,13 +96,107 @@ function Widget({ site, href, size = 'small', theme, t, children }) {
       >
         {content}
       </BorderGlow>
-    </Link>
+    </div>
+  )
+}
+
+/** Today's few tasks with a box to tick each one off right from Home. */
+function TodayTasks({ list, t, onDone }) {
+  const { notify } = useApp(),
+    [ticked, setTicked] = useState(() => new Set())
+  if (!list?.length) return null
+  async function tick(task, button) {
+    setTicked((set) => new Set(set).add(task.id))
+    try {
+      await api(`/api/tasks/${task.id}`, { method: 'PATCH', body: { completed: true } })
+      celebrate(button, {
+        xp: taskXp(task),
+        allDone: list.every((other) => other.id === task.id || ticked.has(other.id)),
+      })
+      onDone()
+    } catch {
+      setTicked((set) => {
+        const next = new Set(set)
+        next.delete(task.id)
+        return next
+      })
+      notify(t('Не удалось изменить задачу', 'Could not update task'), 'error')
+    }
+  }
+  return (
+    <ul className="hub-todo" aria-label={t('Ближайшие дела', 'Up next')}>
+      {list.slice(0, 3).map((task) => {
+        const done = ticked.has(task.id)
+        return (
+          <li key={task.id} className={task.overdue ? 'is-overdue' : ''}>
+            <button
+              type="button"
+              className={`hub-check ${done ? 'checked' : ''}`}
+              disabled={done}
+              aria-label={`${t('Выполнить', 'Complete')}: ${task.title}`}
+              onClick={(event) => tick(task, event.currentTarget)}
+            >
+              {done && <Icon name="check" size={12} />}
+            </button>
+            <span className="hub-todo-title">{task.title}</span>
+            {task.overdue && <small>{t('просрочено', 'late')}</small>}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Today's habits as marks to tick on and off from Home. */
+function TodayHabits({ list, today, t, onDone }) {
+  const { notify } = useApp(),
+    [marks, setMarks] = useState({})
+  if (!list?.length) return null
+  const isDone = (habit) => marks[habit.id] ?? habit.done
+  async function toggle(habit, button) {
+    const completed = !isDone(habit)
+    setMarks((value) => ({ ...value, [habit.id]: completed }))
+    try {
+      await api(`/api/habits/${habit.id}/log`, { method: 'PUT', body: { date: today, completed } })
+      if (completed)
+        celebrate(button, {
+          kind: 'habit',
+          site: 'habits',
+          allDone: list.every((other) => other.id === habit.id || isDone(other)),
+        })
+      onDone()
+    } catch {
+      setMarks((value) => ({ ...value, [habit.id]: !completed }))
+      notify(t('Не удалось отметить привычку', 'Could not mark the habit'), 'error')
+    }
+  }
+  return (
+    <ul className="hub-habits" aria-label={t('Привычки на сегодня', "Today's habits")}>
+      {list.slice(0, 4).map((habit) => {
+        const done = isDone(habit)
+        return (
+          <li key={habit.id}>
+            <button
+              type="button"
+              className={`hub-habit ${done ? 'checked' : ''}`}
+              aria-pressed={done}
+              onClick={(event) => toggle(habit, event.currentTarget)}
+            >
+              <span className="hub-habit-box" aria-hidden="true">
+                {done && <Icon name="check" size={11} />}
+              </span>
+              <span className="hub-habit-name">{habit.name}</span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
 export default function HubPage() {
   const { user, t, language, settings, theme, style } = useApp(),
-    { hub, loaded } = useHub(),
+    { hub, loaded, refresh } = useHub(),
     locale = language === 'en' ? 'en-US' : 'ru-RU',
     zone = settings.timezone || 'UTC',
     ru = language !== 'en'
@@ -162,6 +265,39 @@ export default function HubPage() {
     return text.charAt(0).toUpperCase() + text.slice(1)
   })()
 
+  const phrase = (() => {
+    if (!hub) return null
+    const parts = [],
+      tasksToday = (dueToday ?? 0) + (overdue ?? 0),
+      habitsLeft = Math.max(0, (habits?.scheduled_today ?? 0) - (habits?.done_today ?? 0)),
+      classesLeft = Math.max(0, (schedule?.today_total ?? 0) - (schedule?.today_done ?? 0))
+    if (tasksToday)
+      parts.push({
+        key: 'tasks',
+        href: '/app/tasks',
+        text: ru
+          ? `${tasksToday} ${plural(tasksToday, ['задача', 'задачи', 'задач'])}`
+          : `${tasksToday} ${tasksToday === 1 ? 'task' : 'tasks'}`,
+      })
+    if (classesLeft)
+      parts.push({
+        key: 'schedule',
+        href: '/app/schedule',
+        text: ru
+          ? `${classesLeft} ${plural(classesLeft, ['пара', 'пары', 'пар'])}`
+          : `${classesLeft} ${classesLeft === 1 ? 'class' : 'classes'}`,
+      })
+    if (habitsLeft)
+      parts.push({
+        key: 'habits',
+        href: '/app/habits',
+        text: ru
+          ? `${habitsLeft} ${plural(habitsLeft, ['привычка', 'привычки', 'привычек'])}`
+          : `${habitsLeft} ${habitsLeft === 1 ? 'habit' : 'habits'}`,
+      })
+    return parts
+  })()
+
   const learningShare =
     learning && learning.topics > 0 ? Math.round((100 * learning.mastered) / learning.topics) : 0
   const S = SITE_BY_KEY
@@ -186,9 +322,40 @@ export default function HubPage() {
             blur={8}
           />
         )}
-        <p className="hub-summary" aria-live="polite">
-          {summary}
-        </p>
+        {style === 'vivid' && phrase ? (
+          <>
+            <p className="hub-phrase" aria-live="polite">
+              {phrase.length ? (
+                <>
+                  {t('Сегодня', 'Today:')}{' '}
+                  {phrase.map((part, index) => (
+                    <Fragment key={part.key}>
+                      {index > 0 && (index === phrase.length - 1 ? ` ${t('и', 'and')} ` : ', ')}
+                      <Link href={part.href} data-site={part.key} className="hub-phrase-part">
+                        {part.text}
+                      </Link>
+                    </Fragment>
+                  ))}
+                </>
+              ) : (
+                t('Сегодня ничего не горит', 'Nothing is burning today')
+              )}
+            </p>
+            {schedule?.next && (
+              <p className="hub-summary">
+                {t('Дальше', 'Next:')}{' '}
+                <Link href="/app/schedule" data-site="schedule" className="hub-phrase-part">
+                  «{schedule.next.title}»
+                </Link>{' '}
+                {t('в', 'at')} {schedule.next.start_time}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="hub-summary" aria-live="polite">
+            {summary}
+          </p>
+        )}
       </section>
 
       <section
@@ -196,7 +363,14 @@ export default function HubPage() {
         aria-label={t('Виджеты разделов', 'Space widgets')}
         aria-busy={!loaded}
       >
-        <Widget site={S.tasks} href="/app/tasks" size="wide" theme={theme} t={t}>
+        <Widget
+          site={S.tasks}
+          href="/app/tasks"
+          size="wide"
+          theme={theme}
+          t={t}
+          actions={<TodayTasks list={tasks?.next} t={t} onDone={refresh} />}
+        >
           <span className="hub-metric">
             <span className="hub-number">
               <Count value={dueToday} />
@@ -216,7 +390,13 @@ export default function HubPage() {
           </span>
         </Widget>
 
-        <Widget site={S.habits} href="/app/habits" theme={theme} t={t}>
+        <Widget
+          site={S.habits}
+          href="/app/habits"
+          theme={theme}
+          t={t}
+          actions={<TodayHabits list={habits?.list} today={hub?.today} t={t} onDone={refresh} />}
+        >
           <span className="hub-ring-row">
             <Ring value={habits?.done_today ?? 0} total={habits?.scheduled_today ?? 0} />
             <span className="hub-stack">

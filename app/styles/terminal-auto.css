@@ -409,6 +409,13 @@
 :root[data-style='terminal'] .hub-widget {
   border-radius: 0;
 }
+:root[data-style='terminal'] .hub-check,
+:root[data-style='terminal'] .hub-habit-box {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .hub-habit {
+  border-radius: 0;
+}
 :root[data-style='terminal'] .hub-chips > span {
   border-radius: 0;
 }
@@ -958,6 +965,25 @@
   border-radius: 0;
   box-shadow: none;
 }
+:root[data-style='terminal'] .cmdk-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-style='terminal'] .cmdk {
+  border-radius: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+:root[data-style='terminal'] .cmdk kbd {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .cmdk-item {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .cmdk-glyph {
+  border-radius: 0;
+}
 :root[data-style='terminal'] .plain-menu-toggle {
   border-radius: 0;
 }
@@ -1017,6 +1043,33 @@
   border-radius: 0;
 }
 :root[data-style='terminal'] .site-badge {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .vm-toggle {
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 1px var(--glass-border),
+    inset 0 1px 0 var(--vv-edge, transparent);
+}
+:root[data-style='terminal'] .vm-toggle span {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .vm-toggle[aria-expanded='true'] {
+  box-shadow: none;
+}
+:root[data-style='terminal'] .vm-preview::before {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .vm-card .app-icon {
+  box-shadow: none;
+}
+:root[data-style='terminal'] .vm-live--list li::before {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .vm-search {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .vm-search kbd {
   border-radius: 0;
 }
 :root[data-style='terminal'] .tty-bar.is-open {

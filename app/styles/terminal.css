@@ -3,8 +3,7 @@
    a CRT glass over the page and a command line at the bottom (components/terminal). */
 :root[data-style='terminal'] {
   --tty-font:
-    'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo,
-    monospace;
+    'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
   --bg: #f7f5ee;
   --surface: #fbfaf5;
   --surface-2: #efece2;
@@ -310,4 +309,16 @@
 }
 :root[data-style='terminal'] .app-shell[data-workspace] .main-content {
   padding-bottom: 64px;
+}
+
+/* Quick search (Ctrl+K) */
+/* monospace, square, no glass */
+:root[data-style='terminal'] .cmdk {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-family: var(--tty-font, 'JetBrains Mono', monospace);
+}
+:root[data-style='terminal'] .cmdk-field input {
+  font-family: inherit;
 }

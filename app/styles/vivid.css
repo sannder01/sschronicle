@@ -734,3 +734,408 @@
     animation-duration: 640ms;
   }
 }
+
+/* ---------- Big numbers: one bold display face, equal-width digits so counts never jump ---------- */
+:root[data-style='vivid']
+  :is(
+    .hub-number,
+    .hub-date-day,
+    .stat-number,
+    .challenge-card-progress strong,
+    .challenge-ring strong,
+    .tracking-stat strong,
+    .habit-summary-count strong,
+    .habit-streak strong,
+    .daily-ring-count strong,
+    .lm-map-percent b,
+    .hero-xp strong,
+    .hero-stats dd,
+    .stat-level,
+    .vm-count b
+  ) {
+  font-family: var(--vv-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+:root[data-style='vivid'] .hub-date-day {
+  letter-spacing: -0.05em;
+}
+
+/* ---------- Over a card the ring turns into a disc that says what a click does ---------- */
+.vv-cursor-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  background: var(--label-bg, #5a5a60);
+  box-shadow: 0 12px 34px -12px var(--label-bg, #000);
+  color: #fff;
+  font-family: var(--vv-display);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  will-change: translate;
+  opacity: 0;
+  scale: 0.2;
+  transition:
+    opacity 200ms ease,
+    scale 420ms var(--vv-out),
+    background-color 300ms ease;
+}
+.vv-cursor-label[data-ink='dark'] {
+  color: #0b0b10;
+}
+.vv-cursor-label[data-show] {
+  opacity: 1;
+  scale: 1;
+}
+.vv-cursor-label[data-show][data-down] {
+  scale: 0.86;
+}
+.vv-cursor[data-label] {
+  opacity: 0;
+  scale: 0.4;
+}
+
+/* ---------- The page title folds into the header ---------- */
+:root[data-style='vivid'] .site-brand-text {
+  position: relative;
+}
+:root[data-style='vivid'] .site-brand-text small,
+:root[data-style='vivid'] .site-brand-text::after {
+  transition:
+    opacity 260ms ease,
+    translate 420ms var(--vv-out);
+}
+:root[data-style='vivid'] .site-brand-text::after {
+  content: var(--vv-title, '');
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(40vw, 380px);
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  translate: 0 7px;
+  pointer-events: none;
+}
+:root[data-style='vivid'][data-vv-titled]:not([data-vv-title-same]) .site-brand-text small {
+  opacity: 0;
+  translate: 0 -7px;
+}
+:root[data-style='vivid'][data-vv-titled]:not([data-vv-title-same]) .site-brand-text::after {
+  opacity: 1;
+  translate: 0 0;
+}
+/* while the header is tucked away a small chip keeps the title in sight */
+.vv-title-chip {
+  position: fixed;
+  top: 10px;
+  left: max(16px, calc((100vw - 1240px) / 2 + 32px));
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(60vw, 420px);
+  padding: 7px 14px 7px 11px;
+  border: 1px solid var(--vv-edge, var(--glass-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: 0 10px 30px -14px rgb(0 0 0 / 45%);
+  font-size: 13px;
+  font-weight: 650;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 -150%;
+  transition:
+    opacity 240ms ease,
+    translate 520ms var(--vv-out);
+}
+.vv-title-chip::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--site-1);
+  box-shadow: 0 0 10px var(--site-1);
+}
+.vv-title-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-style='vivid'][data-vv-tuck][data-vv-titled] .vv-title-chip {
+  opacity: 1;
+  translate: 0 0;
+}
+@supports (animation-timeline: view()) {
+  /* the big title fades and shrinks as it slides under the header */
+  :root[data-style='vivid'] .app-shell .page-header h1 {
+    transform-origin: 0 100%;
+    animation:
+      vv-title 1100ms var(--vv-out) both,
+      vv-sheen 9s 1.4s ease-in-out infinite,
+      vv-title-away linear both;
+    animation-timeline: auto, auto, view(block 60px 0px);
+    animation-range:
+      normal,
+      normal,
+      exit 0% exit 100%;
+  }
+  :root[data-style='vivid'] .app-shell .lab-article-title {
+    transform-origin: 0 100%;
+    animation: vv-title-away linear both;
+    animation-timeline: view(block 60px 0px);
+    animation-range: exit 0% exit 100%;
+  }
+}
+@keyframes vv-title-away {
+  to {
+    opacity: 0;
+    scale: 0.9;
+    translate: 0 -10px;
+  }
+}
+
+/* ---------- A card grows into the page it opens (same space) ---------- */
+::view-transition-group(vv-card) {
+  overflow: clip;
+  border-radius: 22px;
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+::view-transition-old(vv-card),
+::view-transition-new(vv-card) {
+  animation-duration: 420ms;
+}
+:root[data-vv-morphing]::view-transition-old(root) {
+  animation: vv-morph-out 280ms ease both;
+}
+:root[data-vv-morphing]::view-transition-new(root) {
+  animation: none;
+}
+@keyframes vv-morph-out {
+  to {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+/* ---------- Rewards: "+XP" out of the checkbox, and "Done" when the day is clear ---------- */
+.vv-reward {
+  position: fixed;
+  z-index: 2147482000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.vv-reward-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--site-1);
+  box-shadow: 0 10px 26px -8px var(--site-1);
+  color: #fff;
+  font-family: var(--vv-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  animation: vv-xp-fly 1400ms var(--vv-out) both;
+}
+@keyframes vv-xp-fly {
+  0% {
+    opacity: 0;
+    translate: -50% -40%;
+    scale: 0.5;
+  }
+  14% {
+    opacity: 1;
+    translate: -50% -120%;
+    scale: 1.12;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: -50% -330%;
+    scale: 0.96;
+  }
+}
+.vv-reward-burst i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--site-1);
+  box-shadow: 0 0 8px var(--site-1);
+  animation: vv-spark 680ms cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+@keyframes vv-spark {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-4px) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-38px) scale(0.3);
+  }
+}
+.vv-finale {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    circle at 50% 48%,
+    color-mix(in srgb, var(--site-1) 34%, transparent),
+    color-mix(in srgb, var(--bg) 78%, transparent) 62%
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  cursor: pointer;
+  animation: vv-finale 2400ms ease both;
+}
+.vv-finale p {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+  text-align: center;
+}
+.vv-finale em {
+  background: linear-gradient(
+    120deg,
+    var(--text),
+    color-mix(in srgb, var(--site-1) 75%, var(--text)) 70%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--vv-serif);
+  font-size: clamp(72px, 13vw, 168px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  animation: vv-finale-word 1100ms var(--vv-out) both;
+}
+.vv-finale small {
+  color: var(--muted);
+  font-family: var(--vv-display);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: vv-rise 900ms 260ms var(--vv-out) both;
+}
+@keyframes vv-finale {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vv-finale-word {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+    scale: 0.88;
+    filter: blur(14px);
+  }
+}
+
+/* ---------- The night goes deeper: the paint settles into the page colour sooner ---------- */
+:root[data-style='vivid'][data-vv-mood='night'] .vivid-veil {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 12%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 44%, transparent) 34%,
+    color-mix(in srgb, var(--bg) 80%, transparent) 100%
+  );
+}
+
+/* ---------- Quick search (Ctrl+K) ---------- */
+/* big display type, the row lights up in its space's colour */
+:root[data-style='vivid'] .cmdk {
+  border-color: var(--vv-edge, var(--glass-border));
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--bg) 66%, transparent);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
+  animation: cmdk-vivid 520ms var(--vv-out, ease) both;
+}
+:root[data-style='vivid'] .cmdk-field input {
+  font-family: var(--vv-display);
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+:root[data-style='vivid'] .cmdk-item {
+  position: relative;
+  transition: background-color 200ms ease;
+}
+:root[data-style='vivid'] .cmdk-item::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--site-1);
+  box-shadow: 0 0 12px var(--site-1);
+  opacity: 0;
+  scale: 1 0.3;
+  transition:
+    opacity 200ms ease,
+    scale 320ms var(--vv-out, ease);
+}
+:root[data-style='vivid'] .cmdk-item[aria-selected='true']::before {
+  opacity: 1;
+  scale: 1;
+}
+:root[data-style='vivid'] .cmdk-item[aria-selected='true'] .cmdk-title {
+  color: color-mix(in srgb, var(--site-1) 70%, var(--text));
+}
+:root[data-style='vivid'] .cmdk-title {
+  font-family: var(--vv-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@keyframes cmdk-vivid {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+    scale: 0.94;
+    filter: blur(10px);
+  }
+}

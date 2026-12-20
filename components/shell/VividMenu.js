@@ -4,12 +4,129 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import AppIcon from './AppIcon'
+import Icon from '../Icon'
 import { SITES } from '../sites'
 import { motionReduced } from '../motion'
+import { openSearch } from '../search'
+import { useHub } from './useHub'
 import './vivid-menu.css'
 
 // how long the sheet takes to lift away (matches vm-lift in vivid-menu.css)
 const CLOSE_MS = 600
+
+/** The small number by a space's name: what is waiting there today */
+function counts(hub) {
+  if (!hub) return {}
+  const left = (done, total) => Math.max(0, (total ?? 0) - (done ?? 0))
+  return {
+    tasks: (hub.tasks?.due_today ?? 0) + (hub.tasks?.overdue ?? 0),
+    habits: left(hub.habits?.done_today, hub.habits?.scheduled_today),
+    schedule: left(hub.schedule?.today_done, hub.schedule?.today_total),
+    challenges: hub.challenges?.active ?? 0,
+    notes: hub.notes?.count ?? 0,
+    lab: hub.experiments?.drafts ?? 0,
+  }
+}
+
+/** A ring for today's habits */
+function MiniRing({ value, total }) {
+  const r = 26,
+    length = 2 * Math.PI * r,
+    share = total > 0 ? Math.min(1, value / total) : 0
+  return (
+    <svg className="vm-ring" viewBox="0 0 64 64" width="64" height="64">
+      <circle cx="32" cy="32" r={r} />
+      <circle cx="32" cy="32" r={r} strokeDasharray={`${length * share} ${length}`} />
+    </svg>
+  )
+}
+
+/** What is live in the space under the pointer: the next tasks, the next class, today's habits */
+function Live({ space, hub, t }) {
+  if (!hub) return null
+  switch (space) {
+    case 'tasks': {
+      const next = hub.tasks?.next || []
+      if (!next.length)
+        return <p className="vm-live">{t('На сегодня дел нет', 'Nothing due today')}</p>
+      return (
+        <ul className="vm-live vm-live--list">
+          {next.slice(0, 3).map((task) => (
+            <li key={task.id} className={task.overdue ? 'is-late' : undefined}>
+              {task.title}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    case 'schedule': {
+      const next = hub.schedule?.next
+      return (
+        <p className="vm-live">
+          {next ? (
+            <>
+              {t('Дальше', 'Next')} «{next.title}» <b>{next.start_time}</b>
+            </>
+          ) : (
+            t('Сегодня пар больше нет', 'No more classes today')
+          )}
+        </p>
+      )
+    }
+    case 'habits': {
+      const done = hub.habits?.done_today ?? 0,
+        total = hub.habits?.scheduled_today ?? 0
+      return (
+        <div className="vm-live vm-live--ring">
+          <MiniRing value={done} total={total} />
+          <span>
+            <b>
+              {done} {t('из', 'of')} {total}
+            </b>{' '}
+            {t('сегодня', 'today')}
+          </span>
+        </div>
+      )
+    }
+    case 'notes':
+      return hub.notes?.last?.title ? (
+        <p className="vm-live">
+          {t('Последняя', 'Latest')} «{hub.notes.last.title}»
+        </p>
+      ) : null
+    case 'lab':
+      return hub.experiments?.last?.title ? (
+        <p className="vm-live">
+          {t('Последний', 'Latest')} «{hub.experiments.last.title}»
+        </p>
+      ) : null
+    case 'diary':
+      return (
+        <p className="vm-live">
+          {hub.diary?.today_written
+            ? t('Сегодня уже написано', 'Written today')
+            : t('Сегодня ещё пусто', 'Nothing yet today')}
+        </p>
+      )
+    case 'learning':
+      return hub.learning?.topics ? (
+        <p className="vm-live">
+          <b>
+            {hub.learning.mastered} {t('из', 'of')} {hub.learning.topics}
+          </b>{' '}
+          {t('тем освоено', 'topics mastered')}
+        </p>
+      ) : null
+    case 'challenges':
+      return hub.challenges?.active ? (
+        <p className="vm-live">
+          <b>{hub.challenges.active}</b> {t('в процессе', 'in progress')}
+        </p>
+      ) : null
+    default:
+      return null
+  }
+}
 
 /**
  * Every space, the vivid way: a full-screen sheet drops in with a curved edge, the names
@@ -24,6 +141,8 @@ export default function VividMenu({ current, openEvent, t }) {
     toggle = useRef(null),
     timer = useRef(0),
     pathname = usePathname(),
+    { hub } = useHub(),
+    badges = counts(hub),
     open = phase === 'open',
     site = SITES.find((item) => item.key === hot) || SITES[0],
     index = SITES.indexOf(site)
@@ -110,9 +229,22 @@ export default function VividMenu({ current, openEvent, t }) {
                   <p className="vm-name">{t(...site.name)}</p>
                   <p className="vm-tagline">{t(...site.tagline)}</p>
                   <p className="vm-about">{t(...site.about)}</p>
+                  <Live space={site.key} hub={hub} t={t} />
                 </div>
               </div>
               <nav className="vm-nav" aria-label={label}>
+                <button
+                  type="button"
+                  className="vm-search"
+                  onClick={() => {
+                    hide()
+                    openSearch()
+                  }}
+                >
+                  <Icon name="search" size={16} />
+                  {t('Поиск', 'Search')}
+                  <kbd>Ctrl K</kbd>
+                </button>
                 <ul className="vm-list" aria-label={label}>
                   {SITES.map((item, i) => {
                     const name = t(...item.name)
@@ -137,6 +269,11 @@ export default function VividMenu({ current, openEvent, t }) {
                               </span>
                             ))}
                           </span>
+                          {badges[item.key] > 0 && (
+                            <sup className="vm-badge" aria-hidden="true">
+                              {badges[item.key] > 99 ? '99+' : badges[item.key]}
+                            </sup>
+                          )}
                           <span className="sr-only">{name}</span>
                         </Link>
                       </li>

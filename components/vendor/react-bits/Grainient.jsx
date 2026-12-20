@@ -277,6 +277,7 @@ const Grainient = ({
   intro = true,
   lightMode = false,
   dpr,
+  boost,
   className = '',
   style,
   ...rest
@@ -294,6 +295,8 @@ const Grainient = ({
     angle,
     bands: clamp(bands, 1, 8),
     speed: Math.max(0, speed),
+    // Chronicle: a ref the page can kick (fast scrolling); it speeds the flow and grain, then fades
+    boost,
     flow: clamp(flow, 0, 3),
     scale: clamp(scale, 0.25, 3),
     softness: clamp(softness, 0, 1),
@@ -533,10 +536,12 @@ const Grainient = ({
       const s = settingsRef.current
       const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60
       last = now
-      if (!reduce) time += dt * s.speed * 0.16
+      const kick = s.boost?.current || 0
+      if (kick) s.boost.current = kick < 0.01 ? 0 : kick * Math.exp(-dt * 2.4)
+      if (!reduce) time += dt * s.speed * 0.16 * (1 + kick)
       if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS)
       grainClock += dt
-      if (s.grainAnimated && !reduce && grainClock > 1 / 24) {
+      if (s.grainAnimated && !reduce && grainClock > 1 / (24 * (1 + kick * 0.7))) {
         grainClock = 0
         frameSeed = (frameSeed + 1) % 97
       }
