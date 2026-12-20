@@ -341,3 +341,21 @@
     grid-column: auto;
   }
 }
+
+/* The plain style draws widgets as simple boxes, without the BorderGlow component */
+.hub-card--plain {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.hub-widget:hover .hub-card--plain {
+  border-color: color-mix(in srgb, var(--link, var(--accent)) 50%, var(--border));
+}
+.hub-card--plain .border-glow-inner {
+  display: flex;
+  flex-direction: column;
+}

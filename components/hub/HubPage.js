@@ -1,14 +1,16 @@
 'use client'
 import Link from 'next/link'
 import { useMemo } from 'react'
+import dynamic from 'next/dynamic'
 import { useApp } from '../AppContext'
 import { useHub } from '../shell/useHub'
 import AppIcon from '../shell/AppIcon'
 import Icon from '../Icon'
 import { SITES, SITE_BY_KEY } from '../sites'
-import BlurText from '../vendor/react-bits/BlurText'
-import CountUp from '../vendor/react-bits/CountUp'
-import BorderGlow from '../vendor/react-bits/BorderGlow'
+// motion-driven pieces load only when shown: the plain style renders plain elements instead
+const BlurText = dynamic(() => import('../vendor/react-bits/BlurText'))
+const CountUp = dynamic(() => import('../vendor/react-bits/CountUp'))
+const BorderGlow = dynamic(() => import('../vendor/react-bits/BorderGlow'))
 import './hub.css'
 
 const num = (value) => (Number.isFinite(value) ? value : null)
@@ -24,7 +26,9 @@ export function plural(n, [one, few, many]) {
 }
 
 function Count({ value }) {
+  const { style } = useApp()
   if (value === null) return <span className="hub-placeholder">—</span>
+  if (style === 'plain') return <span>{String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}</span>
   return <CountUp to={value} duration={0.9} separator=" " />
 }
 
@@ -48,6 +52,24 @@ function Ring({ value, total }) {
 }
 
 function Widget({ site, href, size = 'small', theme, t, children }) {
+  const { style } = useApp()
+  const content = (
+    <>
+      <span className="hub-widget-head">
+        <AppIcon site={site} size={22} />
+        <span>{t(...site.name)}</span>
+      </span>
+      <span className="hub-widget-body">{children}</span>
+    </>
+  )
+  if (style === 'plain')
+    return (
+      <Link href={href} className={`hub-widget hub-widget--${size}`} data-site={site.key}>
+        <div className="border-glow-card hub-card hub-card--plain">
+          <div className="border-glow-inner">{content}</div>
+        </div>
+      </Link>
+    )
   return (
     <Link href={href} className={`hub-widget hub-widget--${size}`} data-site={site.key}>
       <BorderGlow
@@ -63,18 +85,14 @@ function Widget({ site, href, size = 'small', theme, t, children }) {
         coneSpread={22}
         fillOpacity={0.35}
       >
-        <span className="hub-widget-head">
-          <AppIcon site={site} size={22} />
-          <span>{t(...site.name)}</span>
-        </span>
-        <span className="hub-widget-body">{children}</span>
+        {content}
       </BorderGlow>
     </Link>
   )
 }
 
 export default function HubPage() {
-  const { user, t, language, settings, theme } = useApp(),
+  const { user, t, language, settings, theme, style } = useApp(),
     { hub, loaded } = useHub(),
     locale = language === 'en' ? 'en-US' : 'ru-RU',
     zone = settings.timezone || 'UTC',
@@ -152,18 +170,22 @@ export default function HubPage() {
     <div className="hub">
       <section className="hub-hero">
         <p className="eyebrow">{dateLine}</p>
-        <BlurText
-          as="h1"
-          key={`${greeting}-${firstName}`}
-          text={firstName ? `${greeting}, ${firstName}` : greeting}
-          className="hub-title"
-          animateBy="words"
-          direction="top"
-          delay={90}
-          stepDuration={0.34}
-          distance={18}
-          blur={8}
-        />
+        {style === 'plain' ? (
+          <h1 className="hub-title">{firstName ? `${greeting}, ${firstName}` : greeting}</h1>
+        ) : (
+          <BlurText
+            as="h1"
+            key={`${greeting}-${firstName}`}
+            text={firstName ? `${greeting}, ${firstName}` : greeting}
+            className="hub-title"
+            animateBy="words"
+            direction="top"
+            delay={90}
+            stepDuration={0.34}
+            distance={18}
+            blur={8}
+          />
+        )}
         <p className="hub-summary" aria-live="polite">
           {summary}
         </p>

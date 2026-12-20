@@ -1,0 +1,49 @@
+/* The plain style's list of every space (components/shell/PlainMenu.js) */
+.plain-menu {
+  position: relative;
+}
+.plain-menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+.plain-menu-toggle:hover,
+.plain-menu-toggle[aria-expanded='true'] {
+  background: var(--surface-2);
+}
+.plain-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: var(--overlay-shadow, 0 8px 24px rgb(0 0 0 / 15%));
+}
+.plain-menu-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  font-size: 14px;
+  color: var(--text);
+}
+.plain-menu-list a:hover {
+  background: var(--link, var(--accent));
+  color: #fff;
+  text-decoration: none !important;
+}
+.plain-menu-list a[aria-current='page'] {
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--link, var(--accent));
+}

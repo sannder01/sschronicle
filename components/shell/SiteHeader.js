@@ -2,12 +2,17 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import AppIcon from './AppIcon'
 import Avatar from './Avatar'
 import Icon from '../Icon'
-import BubbleMenu from '../vendor/react-bits/BubbleMenu'
+import PlainMenu from './PlainMenu'
+import { useApp } from '../AppContext'
 import { SITES } from '../sites'
 import { OPEN_ALL_SPACES } from './SiteDock'
+
+// GSAP comes only with the bubble menu; the plain style uses PlainMenu and never loads it
+const BubbleMenu = dynamic(() => import('../vendor/react-bits/BubbleMenu'))
 
 // a small alternating tilt keeps the pills playful without turning them into a mess
 const TILT = [-4, 3, -2, 4, -3, 2]
@@ -28,7 +33,8 @@ const SITE_LINKS = {
 export default function SiteHeader({ site, user, t }) {
   const pathname = usePathname(),
     [scrolled, setScrolled] = useState(false),
-    links = SITE_LINKS[site.key] || []
+    links = SITE_LINKS[site.key] || [],
+    { style } = useApp()
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 4)
     update()
@@ -76,23 +82,27 @@ export default function SiteHeader({ site, user, t }) {
             })}
           </nav>
         )}
-        <BubbleMenu
-          className="site-bubbles"
-          openEvent={OPEN_ALL_SPACES}
-          menuAriaLabel={t('Все разделы', 'All spaces')}
-          listAriaLabel={t('Все разделы', 'All spaces')}
-          menuBg="var(--surface)"
-          menuContentColor="var(--text)"
-          hoverBg="var(--accent)"
-          hoverColor="var(--on-accent)"
-          items={SITES.map((item, index) => ({
-            href: item.href,
-            label: t(...item.name),
-            icon: <Icon name={item.icon} size={22} />,
-            active: item.key === site.key,
-            rotation: TILT[index % TILT.length],
-          }))}
-        />
+        {style === 'plain' ? (
+          <PlainMenu current={site.key} openEvent={OPEN_ALL_SPACES} t={t} />
+        ) : (
+          <BubbleMenu
+            className="site-bubbles"
+            openEvent={OPEN_ALL_SPACES}
+            menuAriaLabel={t('Все разделы', 'All spaces')}
+            listAriaLabel={t('Все разделы', 'All spaces')}
+            menuBg="var(--surface)"
+            menuContentColor="var(--text)"
+            hoverBg="var(--accent)"
+            hoverColor="var(--on-accent)"
+            items={SITES.map((item, index) => ({
+              href: item.href,
+              label: t(...item.name),
+              icon: <Icon name={item.icon} size={22} />,
+              active: item.key === site.key,
+              rotation: TILT[index % TILT.length],
+            }))}
+          />
+        )}
         <Link
           className="site-account"
           href="/app/profile"

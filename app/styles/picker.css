@@ -198,3 +198,9 @@
     opacity: 0;
   }
 }
+
+/* a PC-only style on a phone: shown, but not pickable */
+.style-card[data-pc-only] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

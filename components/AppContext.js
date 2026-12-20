@@ -1,9 +1,18 @@
 'use client'
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { api } from '@/lib/client'
 import { Toaster, toast } from 'sonner'
 import { ACCENT_KEYS } from './accents'
-import { styleOf } from './styles'
+import { shownStyle, TOUCH_QUERY } from './styles'
 const AppContext = createContext(null)
 const defaults = {
   theme: 'system',
@@ -14,6 +23,19 @@ const defaults = {
   accent: 'graphite',
   style: 'soft',
 }
+// true on phones and tablets; false while rendering on the server and during hydration
+function useTouchScreen() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = matchMedia(TOUCH_QUERY)
+      media.addEventListener('change', onChange)
+      return () => media.removeEventListener('change', onChange)
+    },
+    () => matchMedia(TOUCH_QUERY).matches,
+    () => false,
+  )
+}
+
 export function AppProvider({ initialUser, initialProfile = null, children }) {
   const [profile, setProfileState] = useState(initialProfile),
     [profileError, setProfileError] = useState(null),
@@ -42,7 +64,8 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
     refreshProfile()
   }, [refreshProfile])
   const settings = useMemo(() => ({ ...defaults, ...profile?.settings }), [profile?.settings])
-  const style = styleOf(settings.style),
+  const touch = useTouchScreen(),
+    style = shownStyle(settings.style, touch),
     // the plain style is static by design, like GitHub; the others follow the motion setting
     motion = settings.animations && style !== 'plain'
   useEffect(() => {
@@ -65,18 +88,21 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
     return () => media.removeEventListener('change', apply)
   }, [settings, motion])
   // Interface style: vivid, soft, plain or terminal (styles live in app/styles/*.css)
+  // the transition paints later, so it reads the latest style: a phone flips terminal to soft
+  // right after hydration, and a stale transition must not flip it back
+  const wantedStyle = useRef(style)
+  wantedStyle.current = style
   useEffect(() => {
-    const root = document.documentElement
+    const root = document.documentElement,
+      apply = () => (root.dataset.style = wantedStyle.current)
     if (
       root.dataset.style &&
       root.dataset.style !== style &&
       motion &&
       document.startViewTransition
     )
-      document.startViewTransition(() => {
-        root.dataset.style = style
-      })
-    else root.dataset.style = style
+      document.startViewTransition(apply)
+    else apply()
   }, [style, motion])
   // public pages (landing, sign-in) always use the default look
   useEffect(() => () => delete document.documentElement.dataset.style, [])
@@ -111,6 +137,7 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
       t,
       theme: resolvedTheme,
       style,
+      touch,
       refreshProfile,
       setProfile,
       profileError,
@@ -124,6 +151,7 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
       t,
       resolvedTheme,
       style,
+      touch,
       refreshProfile,
       setProfile,
       profileError,

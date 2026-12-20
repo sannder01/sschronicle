@@ -197,7 +197,7 @@ function CustomQuestForm({ onAdd, t }) {
 }
 
 export default function ProgressPage() {
-  const { profile, profileError, refreshProfile, t, language } = useApp()
+  const { profile, profileError, refreshProfile, t, language, style } = useApp()
   const motionOff = useMotionOff()
   const [board, setBoard] = useState(null),
     [error, setError] = useState(null),
@@ -345,6 +345,7 @@ export default function ProgressPage() {
         <RankRelic
           rank={shown}
           motionOff={motionOff}
+          still={style === 'plain'}
           label={`${t('Реликвия ранга', 'Rank relic')} ${shown.letter}: ${t(shown.relicRu, shown.relicEn)}`}
         />
         <div className="hero-info">

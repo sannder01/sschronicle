@@ -8,13 +8,23 @@ import Icon from './Icon'
 import NotificationsPanel from './NotificationsPanel'
 import AiKeyPanel from './AiKeyPanel'
 import { ACCENTS } from './accents'
-import { STYLES, styleOf } from './styles'
+import { STYLES, PC_ONLY, styleOf } from './styles'
 import { SITES, MOBILE_KEYS } from './sites'
 import { api, clearPrivateCache } from '@/lib/client'
 
 export default function ProfilePage() {
-  const { user, profile, settings, t, language, refreshProfile, setProfile, profileError, notify } =
-    useApp()
+  const {
+    user,
+    profile,
+    settings,
+    t,
+    language,
+    refreshProfile,
+    setProfile,
+    profileError,
+    notify,
+    touch,
+  } = useApp()
   const [name, setName] = useState(user.name || ''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -281,26 +291,37 @@ export default function ProfilePage() {
                 <small>{t('Как выглядит весь Chronicle', 'How all of Chronicle looks')}</small>
               </span>
               <div className="style-cards">
-                {STYLES.map((item) => (
-                  <label key={item.key} className="style-card" data-style-card={item.key}>
-                    <input
-                      type="radio"
-                      name="style"
-                      value={item.key}
-                      checked={styleOf(settings.style) === item.key}
-                      onChange={() => pickStyle(item.key)}
-                    />
-                    <span className="style-preview" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span className="style-card-text">
-                      <strong>{t(...item.name)}</strong>
-                      <small>{t(...item.about)}</small>
-                    </span>
-                  </label>
-                ))}
+                {STYLES.map((item) => {
+                  const pcOnly = touch && PC_ONLY.includes(item.key)
+                  return (
+                    <label
+                      key={item.key}
+                      className="style-card"
+                      data-style-card={item.key}
+                      data-pc-only={pcOnly || undefined}
+                    >
+                      <input
+                        type="radio"
+                        name="style"
+                        value={item.key}
+                        disabled={pcOnly}
+                        checked={styleOf(settings.style) === item.key}
+                        onChange={() => pickStyle(item.key)}
+                      />
+                      <span className="style-preview" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <span className="style-card-text">
+                        <strong>{t(...item.name)}</strong>
+                        <small>
+                          {pcOnly ? t('Только на компьютере', 'Computer only') : t(...item.about)}
+                        </small>
+                      </span>
+                    </label>
+                  )
+                })}
               </div>
             </fieldset>
             <label className="setting-row">

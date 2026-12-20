@@ -1,22 +1,26 @@
 'use client'
 import { useEffect, useState } from 'react'
 
-/** The rank's Blender model, turnable with a finger or mouse. Falls back to its still render. */
-export default function RankRelic({ rank, motionOff, label }) {
+/**
+ * The rank's Blender model, turnable with a finger or mouse. Falls back to its still render;
+ * `still` (the plain style) keeps the render and never downloads model-viewer and three.js.
+ */
+export default function RankRelic({ rank, motionOff, label, still = false }) {
   const [ready, setReady] = useState(false)
   useEffect(() => {
+    if (still) return
     let alive = true
     import('@google/model-viewer').then(() => alive && setReady(true)).catch(() => {})
     return () => {
       alive = false
     }
-  }, [])
+  }, [still])
   const poster = `/ranks/${rank.slug}.webp`
   const motion = motionOff ? {} : { 'auto-rotate': '', autoplay: '' }
   return (
     <div className="relic-stage" style={{ '--glow': rank.glow }}>
       <div className="relic-glow" aria-hidden="true" />
-      {ready ? (
+      {ready && !still ? (
         <model-viewer
           key={rank.slug}
           src={`/ranks/${rank.slug}.glb`}

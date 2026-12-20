@@ -5,7 +5,7 @@ import { AppProvider } from '@/components/AppContext'
 import AppShell from '@/components/AppShell'
 import { TasksProvider } from '@/components/tasks/TasksContext'
 import { profileFor } from '@/lib/profile'
-import { styleOf } from '@/components/styles'
+import { styleOf, PC_ONLY, TOUCH_QUERY } from '@/components/styles'
 export const dynamic = 'force-dynamic'
 export default async function PrivateLayout({ children }) {
   const session = await getServerSession(authOptions)
@@ -17,7 +17,7 @@ export default async function PrivateLayout({ children }) {
     <AppProvider initialUser={session.user} initialProfile={initialProfile}>
       <script
         dangerouslySetInnerHTML={{
-          __html: `document.documentElement.dataset.style=${JSON.stringify(style)}`,
+          __html: `var s=${JSON.stringify(style)};if(${JSON.stringify(PC_ONLY)}.includes(s)&&matchMedia(${JSON.stringify(TOUCH_QUERY)}).matches)s='soft';document.documentElement.dataset.style=s`,
         }}
       />
       <TasksProvider>

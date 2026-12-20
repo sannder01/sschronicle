@@ -424,6 +424,9 @@
 :root[data-style='terminal'] .hub-index-item {
   border-radius: 0;
 }
+:root[data-style='terminal'] .hub-card--plain {
+  border-radius: 0;
+}
 :root[data-style='terminal'] .lab-search .input {
   border-radius: 0;
 }
@@ -955,6 +958,12 @@
   border-radius: 0;
   box-shadow: none;
 }
+:root[data-style='terminal'] .plain-menu-toggle {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .plain-menu-list {
+  border-radius: 0;
+}
 :root[data-style='terminal'] .app-icon {
   border-radius: 0;
   box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--text) 16%, transparent);
@@ -1009,6 +1018,9 @@
 }
 :root[data-style='terminal'] .site-badge {
   border-radius: 0;
+}
+:root[data-style='terminal'] .tty-bar.is-open {
+  box-shadow: none;
 }
 :root[data-style='terminal'] .bell-toggle__button {
   border-radius: 0;

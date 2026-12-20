@@ -56,3 +56,31 @@ test('interface styles switch from Profile and the terminal command line drives 
   await expect(page.locator('.tty-bar')).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+
+  test('the terminal is PC only: a phone shows soft and the card is disabled', async ({
+    page,
+    playwright,
+  }) => {
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    const api = await client(playwright, 'b')
+    await call(api, '/api/profile', 'PATCH', { settings: { style: 'terminal', animations: true } })
+
+    await page.goto('/app/profile')
+    await expect(page.locator('html')).toHaveAttribute('data-style', 'soft')
+    await expect(page.locator('.tty-bar')).toHaveCount(0)
+    const card = page.locator('[data-style-card="terminal"]')
+    await expect(card.locator('input')).toBeDisabled()
+    await expect(card).toContainText('Только на компьютере')
+    // nothing pans the page sideways
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0)
+
+    await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft' } })
+    expect(errors).toEqual([])
+  })
+})

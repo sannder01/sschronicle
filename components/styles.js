@@ -23,3 +23,12 @@ export const STYLES = [
 ]
 export const STYLE_KEYS = STYLES.map((style) => style.key)
 export const styleOf = (value) => (STYLE_KEYS.includes(value) ? value : 'soft')
+
+// Phones and tablets: no hover, a finger for a pointer. The terminal needs a keyboard, so there it is PC only
+export const TOUCH_QUERY = '(hover: none) and (pointer: coarse)'
+export const PC_ONLY = ['terminal']
+/** The style a device actually shows: a PC-only style falls back to soft on a touch screen. */
+export const shownStyle = (value, touch) => {
+  const style = styleOf(value)
+  return touch && PC_ONLY.includes(style) ? 'soft' : style
+}

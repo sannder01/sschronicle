@@ -142,6 +142,8 @@
   position: relative;
   min-height: 100dvh;
   isolation: isolate;
+  /* glows and card edges may reach past the screen: never let the page pan sideways on a phone */
+  overflow-x: clip;
   transition:
     --site-1 700ms ease,
     --site-2 700ms ease,

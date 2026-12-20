@@ -277,20 +277,24 @@
   position: relative;
   border-radius: 50%;
 }
+/* one even ring in the space's colours replaces the avatar's own grey rings */
+:root[data-style='vivid'] .site-account .avatar,
+:root[data-style='vivid'] .site-account[aria-current='page'] .avatar {
+  box-shadow: none;
+}
 :root[data-style='vivid'] .site-account::before {
   content: '';
   position: absolute;
-  inset: -3px;
+  inset: -4px;
   border-radius: 50%;
   background: conic-gradient(
     from var(--vv-angle),
     var(--site-1, var(--accent)),
-    var(--accent),
     var(--site-2, var(--accent)),
     var(--site-1, var(--accent))
   );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
   animation: vv-rotate 4s linear infinite;
   pointer-events: none;
 }
