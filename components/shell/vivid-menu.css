@@ -305,9 +305,6 @@
   border: 1.5px solid var(--site-1);
   border-radius: 50%;
 }
-.vm-live--list li.is-late::before {
-  border-color: var(--danger);
-}
 .vm-live--ring {
   display: flex;
   align-items: center;

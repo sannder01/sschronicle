@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useApp } from '../AppContext'
 import { useHub } from '../shell/useHub'
@@ -61,7 +61,7 @@ function Widget({ site, href, size = 'small', theme, t, children, actions }) {
   const { style } = useApp()
   const content = (
     <>
-      <Link href={href} className="hub-widget-link" data-cursor="open">
+      <Link href={href} className="hub-widget-link">
         <span className="hub-widget-head">
           <AppIcon site={site} size={22} />
           <span>{t(...site.name)}</span>
@@ -100,19 +100,23 @@ function Widget({ site, href, size = 'small', theme, t, children, actions }) {
   )
 }
 
-/** Today's few tasks with a box to tick each one off right from Home. */
-function TodayTasks({ list, t, onDone }) {
+/** The newest open tasks with a box to tick each one off right from Home. */
+function TodayTasks({ list, todayOpen, t, onDone }) {
   const { notify } = useApp(),
-    [ticked, setTicked] = useState(() => new Set())
+    [ticked, setTicked] = useState(() => new Set()),
+    // tasks left for today: the server's count, less the ones ticked here since it came
+    left = useRef(todayOpen)
+  useEffect(() => {
+    left.current = todayOpen
+  }, [todayOpen])
   if (!list?.length) return null
   async function tick(task, button) {
     setTicked((set) => new Set(set).add(task.id))
     try {
       await api(`/api/tasks/${task.id}`, { method: 'PATCH', body: { completed: true } })
-      celebrate(button, {
-        xp: taskXp(task),
-        allDone: list.every((other) => other.id === task.id || ticked.has(other.id)),
-      })
+      if (task.today && typeof left.current === 'number')
+        left.current = Math.max(0, left.current - 1)
+      celebrate(button, { xp: taskXp(task), allDone: task.today && left.current === 0 })
       onDone()
     } catch {
       setTicked((set) => {
@@ -124,11 +128,11 @@ function TodayTasks({ list, t, onDone }) {
     }
   }
   return (
-    <ul className="hub-todo" aria-label={t('Ближайшие дела', 'Up next')}>
+    <ul className="hub-todo" aria-label={t('Недавние задачи', 'Recent tasks')}>
       {list.slice(0, 3).map((task) => {
         const done = ticked.has(task.id)
         return (
-          <li key={task.id} className={task.overdue ? 'is-overdue' : ''}>
+          <li key={task.id}>
             <button
               type="button"
               className={`hub-check ${done ? 'checked' : ''}`}
@@ -139,7 +143,6 @@ function TodayTasks({ list, t, onDone }) {
               {done && <Icon name="check" size={12} />}
             </button>
             <span className="hub-todo-title">{task.title}</span>
-            {task.overdue && <small>{t('просрочено', 'late')}</small>}
           </li>
         )
       })}
@@ -369,7 +372,9 @@ export default function HubPage() {
           size="wide"
           theme={theme}
           t={t}
-          actions={<TodayTasks list={tasks?.next} t={t} onDone={refresh} />}
+          actions={
+            <TodayTasks list={tasks?.recent} todayOpen={tasks?.today_open} t={t} onDone={refresh} />
+          }
         >
           <span className="hub-metric">
             <span className="hub-number">

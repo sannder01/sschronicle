@@ -120,9 +120,10 @@ function usePointerEffects(enabled) {
     }
     const update = () => {
       frame = 0
-      const event = last
-      if (!event) return
-      const target = event.target instanceof Element ? event.target : null
+      if (!last) return
+      const { x: px, y: py } = last,
+        found = last.target ?? document.elementFromPoint(px, py),
+        target = found instanceof Element ? found : null
       const card = target?.closest(SPOT) || null
       if (card !== spot) {
         resetSpot()
@@ -135,8 +136,8 @@ function usePointerEffects(enabled) {
       }
       if (card) {
         const box = card.getBoundingClientRect(),
-          x = event.clientX - box.left,
-          y = event.clientY - box.top
+          x = px - box.left,
+          y = py - box.top
         card.style.setProperty('--vv-x', `${x}px`)
         card.style.setProperty('--vv-y', `${y}px`)
         if (card.matches(TILT) && box.width < 640 && box.height < 520) {
@@ -150,8 +151,8 @@ function usePointerEffects(enabled) {
         magnet = pull
         const box = pull.getBoundingClientRect()
         if (box.width < 360) {
-          const dx = event.clientX - (box.left + box.width / 2),
-            dy = event.clientY - (box.top + box.height / 2)
+          const dx = px - (box.left + box.width / 2),
+            dy = py - (box.top + box.height / 2)
           pull.style.setProperty('--vv-mx', `${Math.max(-7, Math.min(7, dx * 0.25)).toFixed(1)}px`)
           pull.style.setProperty('--vv-my', `${Math.max(-5, Math.min(5, dy * 0.3)).toFixed(1)}px`)
         }
@@ -159,41 +160,45 @@ function usePointerEffects(enabled) {
     }
     const onMove = (event) => {
       if (event.pointerType && event.pointerType !== 'mouse') return
-      last = event
+      last = { x: event.clientX, y: event.clientY, target: event.target }
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    // a scroll slides the page under a still mouse and sends no pointermove:
+    // without a fresh look the card that tilted stays tilted, away from the pointer
+    const onScroll = () => {
+      if (!last) return
+      last = { x: last.x, y: last.y, target: null }
       if (!frame) frame = requestAnimationFrame(update)
     }
     const onLeave = () => {
+      last = null
       resetSpot()
       resetMagnet()
     }
     window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('scroll', onScroll, { capture: true })
       document.documentElement.removeEventListener('pointerleave', onLeave)
       onLeave()
     }
   }, [enabled])
 }
 
-/** What the cursor says over this element: a card opens, the board pulls; null for none */
+/** What the cursor says over this element: only what can be dragged says so; null for none */
 function labelTarget(target) {
   if (!target || target.closest(UNLABELLED)) return null
   const own = target.closest('[data-cursor]')
   if (own) return own.dataset.cursor === 'none' ? null : own
-  const link = target.closest('a[href]')
-  if (link) {
-    const box = link.getBoundingClientRect()
-    // a whole card is a link; a link inside text stays a plain ring
-    return box.width >= 150 && box.height >= 90 ? link : null
-  }
   return target.closest('[draggable="true"]')
 }
 
 /**
  * A ring that eases after the mouse, grows over controls and hides over text fields.
- * Over a card it turns into a disc in the space's colour that says what a click does.
+ * Over what can be dragged it turns into a disc in the space's colour that says so.
  */
 function useCursorRing(ref, labelRef, words, enabled, pathname) {
   useEffect(() => {
@@ -218,16 +223,25 @@ function useCursorRing(ref, labelRef, words, enabled, pathname) {
       if (element === labelled) return
       labelled = element
       if (element) {
-        const kind = element.dataset.cursor || (element.matches('a[href]') ? 'open' : 'drag'),
+        const kind = element.dataset.cursor || 'drag',
           color = getComputedStyle(element).getPropertyValue('--site-1').trim(),
           [r, g, b] = toRgb(color, [90, 90, 96])
-        label.firstChild.textContent = words.current[kind] || words.current.open
+        label.firstChild.textContent = words.current[kind] || words.current.drag
         label.style.setProperty('--label-bg', color || '#5a5a60')
         // dark words on a light colour, light words on a deep one
         label.dataset.ink = 0.2126 * r + 0.7152 * g + 0.0722 * b > 165 ? 'dark' : 'light'
       }
       label.toggleAttribute('data-show', !!element)
       ring.toggleAttribute('data-label', !!element)
+    }
+    // what is under the mouse sets the ring's look
+    const aim = (found) => {
+      const target = found instanceof Element ? found : null,
+        typing = !!target?.closest(TYPING),
+        hover = !typing && !!target?.closest(HOVERABLE)
+      ring.toggleAttribute('data-typing', typing)
+      ring.toggleAttribute('data-hover', hover)
+      setLabel(typing ? null : labelTarget(target))
     }
     const onMove = (event) => {
       if (event.pointerType !== 'mouse') return
@@ -239,12 +253,7 @@ function useCursorRing(ref, labelRef, words, enabled, pathname) {
         shown = true
         ring.dataset.on = ''
       }
-      const target = event.target instanceof Element ? event.target : null
-      const typing = !!target?.closest(TYPING),
-        hover = !typing && !!target?.closest(HOVERABLE)
-      ring.toggleAttribute('data-typing', typing)
-      ring.toggleAttribute('data-hover', hover)
-      setLabel(typing ? null : labelTarget(target))
+      aim(event.target)
       if (!frame) frame = requestAnimationFrame(tick)
     }
     const onDown = () => {
@@ -260,19 +269,19 @@ function useCursorRing(ref, labelRef, words, enabled, pathname) {
       delete ring.dataset.on
       setLabel(null)
     }
-    // the page changed under a still mouse: the card that was labelled may be gone
-    const onScroll = () => labelled && !labelled.isConnected && setLabel(null)
+    // the page moved under a still mouse: look again at what is under it now
+    const onScroll = () => shown && aim(document.elementFromPoint(x, y))
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onDown, { passive: true })
     window.addEventListener('pointerup', onUp, { passive: true })
-    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointerup', onUp)
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onScroll, { capture: true })
       document.documentElement.removeEventListener('pointerleave', onLeave)
       setLabel(null)
     }
@@ -609,7 +618,7 @@ export default function VividLayer() {
     dark = theme === 'dark',
     mouse = !off && !touch,
     space = siteForPath(pathname)
-  words.current = { open: t('Открыть', 'Open'), drag: t('Тянуть', 'Drag') }
+  words.current = { drag: t('Тянуть', 'Drag') }
   // the time of day where the user lives, checked every ten minutes
   useEffect(() => {
     const read = () => setMood(moodAt(localHour(settings.timezone)))

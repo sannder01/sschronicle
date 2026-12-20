@@ -5,10 +5,10 @@ import { formatHubSummary } from '../lib/hub.js'
 test('hub summary keeps the response shape, local schedule times, and failed sections null', () => {
   const result = formatHubSummary({
     today: '2026-12-10',
-    tasks: { open: 2, due_today: 1, overdue: 3, done_today: 4 },
+    tasks: { open: 2, due_today: 1, overdue: 3, today_open: 4, done_today: 4 },
     taskList: [
-      { id: 7, title: 'Late', priority: 'high', due_date: '2026-12-09' },
-      { id: 8, title: 'Planned', priority: 'low', due_date: null },
+      { id: 7, title: 'Due today', priority: 'high', due_date: '2026-12-10', today: true },
+      { id: 8, title: 'Someday', priority: 'low', due_date: null, today: null },
     ],
     habits: null,
     challenges: { active: 1 },
@@ -38,9 +38,10 @@ test('hub summary keeps the response shape, local schedule times, and failed sec
     due_today: 1,
     overdue: 3,
     done_today: 4,
-    next: [
-      { id: 7, title: 'Late', priority: 'high', due_date: '2026-12-09', overdue: true },
-      { id: 8, title: 'Planned', priority: 'low', due_date: null, overdue: false },
+    today_open: 4,
+    recent: [
+      { id: 7, title: 'Due today', priority: 'high', due_date: '2026-12-10', today: true },
+      { id: 8, title: 'Someday', priority: 'low', due_date: null, today: false },
     ],
   })
 })

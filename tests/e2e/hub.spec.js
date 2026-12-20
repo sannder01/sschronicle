@@ -8,20 +8,18 @@ test('home: tick off a task and a habit right on their cards', async ({ page, pl
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   const api = await client(playwright, 'b'),
+    late = unique('Старый долг'),
     title = unique('Купить хлеб'),
     name = unique('Зарядка')
-  // long overdue and urgent, so it is first in the card's short list
-  const task = await call(
-    api,
-    '/api/tasks',
-    'POST',
-    { title, priority: 'high', due_date: '2000-01-01' },
-    201,
-  )
+  // the card lists the newest tasks and leaves the late ones to the Tasks space
+  const old = await call(api, '/api/tasks', 'POST', { title: late, due_date: '2000-01-01' }, 201)
+  const task = await call(api, '/api/tasks', 'POST', { title, priority: 'high' }, 201)
   const habit = await call(api, '/api/habits', 'POST', { name, frequency: 'daily' }, 201)
 
   await page.goto('/app')
-  const tasks = page.getByRole('list', { name: 'Ближайшие дела' })
+  const tasks = page.getByRole('list', { name: 'Недавние задачи' })
+  await expect(tasks.getByRole('listitem').first()).toContainText(title)
+  await expect(tasks).not.toContainText(late)
   await tasks.getByRole('button', { name: `Выполнить: ${title}` }).click()
   await expect
     .poll(async () => (await call(api, '/api/tasks')).find((x) => x.id === task.id)?.completed)
@@ -39,6 +37,7 @@ test('home: tick off a task and a habit right on their cards', async ({ page, pl
   await page.locator('.hub-widget[data-site="habits"] .hub-widget-link').click()
   await expect(page).toHaveURL(/\/app\/habits$/)
   await call(api, `/api/habits/${habit.id}`, 'DELETE')
+  await call(api, `/api/tasks/${old.id}`, 'DELETE')
   expect(errors).toEqual([])
 })
 
@@ -76,4 +75,30 @@ test('quick search: Ctrl+K jumps to a space, and "+ text" makes a task', async (
   await page.keyboard.press('Escape')
   await expect(box).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+test('in vivid a tilted card lets go once a scroll slides it from under a still mouse', async ({
+  page,
+  playwright,
+}) => {
+  const api = await client(playwright, 'b')
+  await call(api, '/api/profile', 'PATCH', { settings: { style: 'vivid', animations: true } })
+  try {
+    await page.goto('/app')
+    const card = page.locator('.hub-widget[data-site="habits"] .hub-card')
+    await expect(page.locator('.hub-phrase')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    // fonts and data still move the grid on a first visit: aim again until the card answers
+    await expect(async () => {
+      const box = await card.boundingBox()
+      await page.mouse.move(box.x + box.width / 2, box.y + 40)
+      await page.mouse.move(box.x + box.width / 2 + 12, box.y + 52, { steps: 3 })
+      await expect(card).toHaveClass(/vv-hot/, { timeout: 600 })
+    }).toPass()
+    await page.mouse.wheel(0, 420)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200)
+    await expect(card).not.toHaveClass(/vv-hot/)
+  } finally {
+    await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft' } })
+  }
 })

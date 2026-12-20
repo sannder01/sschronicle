@@ -41,20 +41,17 @@ function MiniRing({ value, total }) {
   )
 }
 
-/** What is live in the space under the pointer: the next tasks, the next class, today's habits */
+/** What is live in the space under the pointer: the newest tasks, the next class, today's habits */
 function Live({ space, hub, t }) {
   if (!hub) return null
   switch (space) {
     case 'tasks': {
-      const next = hub.tasks?.next || []
-      if (!next.length)
-        return <p className="vm-live">{t('На сегодня дел нет', 'Nothing due today')}</p>
+      const recent = hub.tasks?.recent || []
+      if (!recent.length) return <p className="vm-live">{t('Новых задач нет', 'No new tasks')}</p>
       return (
         <ul className="vm-live vm-live--list">
-          {next.slice(0, 3).map((task) => (
-            <li key={task.id} className={task.overdue ? 'is-late' : undefined}>
-              {task.title}
-            </li>
+          {recent.slice(0, 3).map((task) => (
+            <li key={task.id}>{task.title}</li>
           ))}
         </ul>
       )

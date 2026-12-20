@@ -123,11 +123,6 @@
   white-space: nowrap;
   transition: color 240ms;
 }
-.hub-todo small {
-  color: var(--danger);
-  font-size: 12px;
-  font-weight: 600;
-}
 .hub-todo li:has(.checked) .hub-todo-title {
   color: var(--muted);
   text-decoration: line-through;
