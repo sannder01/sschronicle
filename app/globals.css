@@ -2496,7 +2496,8 @@ input[type='checkbox']:active {
   color: #ffb35c;
 }
 .task-meta > .task-plan-badge,
-.task-meta > .task-lms-badge {
+.task-meta > .task-lms-badge,
+.task-meta > .task-quest-badge {
   padding: 1px 6px;
   border-radius: 5px;
   font-weight: 600;
@@ -2512,6 +2513,14 @@ input[type='checkbox']:active {
 .task-lms-badge {
   background: var(--accent-soft);
   color: var(--accent);
+}
+.task-quest-badge {
+  background: var(--text);
+  color: var(--bg);
+}
+.task-stat > span {
+  font-size: 10px;
+  opacity: 0.7;
 }
 @media (max-width: 640px) {
   .task-plan span {

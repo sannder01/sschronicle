@@ -3,9 +3,8 @@ import assert from 'node:assert/strict'
 import {
   QUESTS,
   STATS,
-  XP_BY_DIFFICULTY,
+  XP_BY_PRIORITY,
   activityStreak,
-  customQuestInput,
   dailyQuests,
   renderQuest,
   rerollQuest,
@@ -47,7 +46,10 @@ test('daily quests are stable for a user and day, and use three different stats'
     a.map((q) => q.slot),
     [0, 1, 2],
   )
-  for (const quest of a) assert.equal(quest.xp, XP_BY_DIFFICULTY[quest.difficulty])
+  for (const quest of a) {
+    assert.equal(quest.xp, XP_BY_PRIORITY[quest.priority])
+    assert.ok(['low', 'medium', 'high'].includes(quest.priority))
+  }
   const other = dailyQuests({ userId: 'u1', day: '2026-12-21' })
   assert.notDeepEqual(
     a.map((q) => q.template),
@@ -115,19 +117,12 @@ test('streak counts back from today, or from yesterday when today is empty', () 
   assert.deepEqual(activityStreak(['2026-12-10'], '2026-12-20'), { streak: 0, best: 1 })
 })
 
-test('own quests are validated', () => {
-  assert.deepEqual(customQuestInput({ title: '  Прочитать главу  ', stat: 'intellect' }), {
-    title: 'Прочитать главу',
-    stat: 'intellect',
-    difficulty: 'medium',
-    note: '',
-    xp: 30,
-  })
-  assert.equal(customQuestInput({ title: '', stat: 'intellect' }).error, 'title')
-  assert.equal(customQuestInput({ title: 'x', stat: 'luck' }).error, 'stat')
-  assert.equal(
-    customQuestInput({ title: 'x', stat: 'body', difficulty: 'epic' }).error,
-    'difficulty',
-  )
-  assert.equal(customQuestInput({ title: 'x'.repeat(201), stat: 'body' }).error, 'title')
+test('a stored daily quest task renders in the reader language', () => {
+  const task = {
+    title: 'Изучи тему по биологии: Фотосинтез',
+    quest_template: 'biology',
+    quest_params: { topic: 3 },
+  }
+  assert.equal(renderQuest(task, 'en').title, 'Study a biology topic: Photosynthesis')
+  assert.equal(renderQuest({ title: 'Обычная задача' }, 'en').title, 'Обычная задача')
 })

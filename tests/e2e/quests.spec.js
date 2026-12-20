@@ -1,63 +1,83 @@
 import { test, expect } from '@playwright/test'
 import { client, call, login, unique } from './helpers'
 
-test('daily quests, own quests, rerolls and XP', async ({ playwright }) => {
+test('daily quests are tasks, any task trains its stat, rerolls and XP', async ({ playwright }) => {
   const alex = await client(playwright, 'a'),
     blair = await client(playwright, 'b')
   const before = (await call(alex, '/api/profile')).stats.xp
   const board = await call(alex, '/api/quests')
   expect(board.daily).toHaveLength(3)
   expect(new Set(board.daily.map((q) => q.stat)).size).toBe(3)
-  expect(board.daily.map((q) => q.slot)).toEqual([0, 1, 2])
-  // the same day gives the same quests
+  expect(board.daily.map((q) => q.quest_slot)).toEqual([0, 1, 2])
+  expect(board.daily.every((q) => q.due_date === board.today && !q.completed)).toBe(true)
+  // the same day gives the same quests, and they are ordinary tasks
   const again = await call(alex, '/api/quests')
   expect(again.daily.map((q) => q.id)).toEqual(board.daily.map((q) => q.id))
+  const tasks = await call(alex, '/api/tasks')
+  const ids = board.daily.map((q) => q.id)
+  expect(tasks.filter((task) => ids.includes(task.id))).toHaveLength(3)
+  expect(
+    tasks.filter((task) => task.quest_slot != null && task.quest_day === board.today),
+  ).toHaveLength(3)
 
   const [first, second, third] = board.daily
   const swapped = await call(alex, `/api/quests/${second.id}/reroll`, 'POST')
   expect(swapped.id).toBe(second.id)
-  expect(swapped.template).not.toBe(second.template)
+  expect(swapped.quest_template).not.toBe(second.quest_template)
   await call(alex, `/api/quests/${third.id}/reroll`, 'POST', undefined, 409)
-  await call(blair, `/api/quests/${first.id}`, 'PATCH', { done: true }, 404)
-  await call(alex, `/api/quests/${first.id}`, 'DELETE', undefined, 409)
+  await call(blair, `/api/quests/${first.id}/reroll`, 'POST', undefined, 404)
+  await call(blair, `/api/tasks/${first.id}`, 'PATCH', { completed: true }, 404)
 
-  for (const quest of [first, swapped, third]) {
-    const done = await call(alex, `/api/quests/${quest.id}`, 'PATCH', { done: true })
-    expect(done.done).toBe(true)
-  }
+  const xp = { low: 10, medium: 25, high: 50 }
+  for (const quest of [first, swapped, third])
+    await call(alex, `/api/tasks/${quest.id}`, 'PATCH', { completed: true })
   // a second click does not add XP twice
-  await call(alex, `/api/quests/${first.id}`, 'PATCH', { done: true })
-  const xpFromDaily = first.xp + swapped.xp + third.xp + 25
+  await call(alex, `/api/tasks/${first.id}`, 'PATCH', { completed: true })
+  await call(alex, `/api/quests/${first.id}/reroll`, 'POST', undefined, 409)
+  const xpFromDaily = xp[first.priority] + xp[swapped.priority] + xp[third.priority] + 25
   expect((await call(alex, '/api/profile')).stats.xp).toBe(before + xpFromDaily)
 
+  // an own task picks its stat in Tasks and counts the same way
   const title = unique('Прочитать 30 страниц')
-  await call(alex, '/api/quests', 'POST', { title, stat: 'luck' }, 400)
+  await call(alex, '/api/tasks', 'POST', { title, stat: 'luck' }, 400)
   const own = await call(
     alex,
-    '/api/quests',
+    '/api/tasks',
     'POST',
-    { title, stat: 'outlook', difficulty: 'hard' },
+    { title, stat: 'outlook', priority: 'high' },
     201,
   )
-  expect(own.xp).toBe(50)
-  await call(alex, `/api/quests/${own.id}`, 'PATCH', { done: true })
+  expect(own.stat).toBe('outlook')
+  const plain = await call(alex, '/api/tasks', 'POST', { title: unique('Без характеристики') }, 201)
+  expect(plain.stat).toBe(null)
+  await call(alex, `/api/tasks/${own.id}`, 'PATCH', { completed: true })
+  await call(alex, `/api/tasks/${plain.id}`, 'PATCH', { completed: true })
   const after = await call(alex, '/api/quests')
   expect(after.totals.combos).toBeGreaterThanOrEqual(1)
   expect(after.stats.outlook.xp).toBeGreaterThanOrEqual(50)
+  expect(after.stats.discipline.xp).toBeGreaterThanOrEqual(25 + 25)
   const today = after.activity.find((d) => d.day === after.today)
-  expect(today.kinds.quests).toBeGreaterThanOrEqual(xpFromDaily - 25 + 50)
+  expect(today.kinds.quests).toBeGreaterThanOrEqual(xpFromDaily - 25)
+  expect(today.kinds.tasks).toBeGreaterThanOrEqual(50 + 25)
   expect(today.kinds.combo).toBe(25)
   expect(after.history.some((q) => q.id === own.id)).toBe(true)
+  expect(after.tasks.some((q) => q.id === own.id)).toBe(true)
   expect(after.streak).toBeGreaterThanOrEqual(1)
+  expect((await call(blair, '/api/quests')).tasks.some((q) => q.id === own.id)).toBe(false)
 
-  await call(blair, `/api/quests/${own.id}`, 'DELETE', undefined, 404)
-  await call(alex, `/api/quests/${own.id}`, 'DELETE')
-  expect((await call(blair, '/api/quests')).custom.some((q) => q.id === own.id)).toBe(false)
+  // changing the stat later moves the XP
+  await call(alex, `/api/tasks/${plain.id}`, 'PATCH', { stat: 'body' })
+  expect((await call(alex, '/api/quests')).stats.body.xp).toBeGreaterThanOrEqual(25)
+  await call(alex, `/api/tasks/${own.id}`, 'DELETE')
+  await call(alex, `/api/tasks/${plain.id}`, 'DELETE')
+  // deleting a daily quest does not deal a new one the same day
+  await call(alex, `/api/tasks/${third.id}`, 'DELETE')
+  expect((await call(alex, '/api/quests')).daily).toHaveLength(2)
   await alex.dispose()
   await blair.dispose()
 })
 
-test('the progress page shows quests, stats, days and relics', async ({ page, context }) => {
+test('the progress page shows quests, tasks, stats, days and relics', async ({ page, context }) => {
   await login(context, 'b')
   await page.goto('/app/progress')
   await expect(page.getByRole('heading', { name: 'Прокачка' })).toBeVisible()
@@ -68,11 +88,21 @@ test('the progress page shows quests, stats, days and relics', async ({ page, co
   await expect(checks.first()).toHaveAttribute('aria-pressed', 'true')
 
   const title = unique('Сыграть в шахматы')
-  await page.getByLabel('Название задания').fill(title)
+  await page.getByLabel('Название задачи').fill(title)
   await page.getByRole('radio', { name: /Интеллект/ }).click()
   await page.getByRole('button', { name: 'Добавить' }).click()
-  await expect(page.locator('.quest-list.compact').getByText(title)).toBeVisible()
+  const card = page.locator('.quest-list.compact .quest-card', { hasText: title })
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('combobox')).toContainText('Интеллект')
 
+  // the same task and the daily quests are in Tasks
+  await page.goto('/app/tasks')
+  const row = page.locator('.task-row', { hasText: title })
+  await expect(row).toBeVisible()
+  await expect(row.locator('.task-stat')).toContainText('Интеллект')
+  await expect(page.locator('.task-quest-badge').first()).toBeVisible()
+
+  await page.goto('/app/progress')
   await expect(page.getByRole('grid', { name: 'Активность по дням' })).toBeVisible()
   await expect(page.locator('.stat-radar')).toBeVisible()
   await expect(page.locator('.relic-card')).toHaveCount(8)

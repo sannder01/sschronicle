@@ -4,24 +4,24 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { api } from '@/lib/client'
 import { addDays, displayDate } from '@/lib/dates'
-import { DAILY_COMBO_XP, STATS, STAT_INFO, XP_BY_DIFFICULTY, renderQuest } from '@/lib/quests'
+import { DAILY_COMBO_XP, STATS, STAT_INFO, XP_BY_PRIORITY, renderQuest } from '@/lib/quests'
 import { useApp } from '../AppContext'
 import { useMotionOff } from '../motion'
 import Icon from '../Icon'
-import { LoadingState, ErrorState } from '../ui'
+import { LoadingState, ErrorState, Select } from '../ui'
 import RankRelic from './RankRelic'
 import StatRadar from './StatRadar'
 import ActivityHeatmap from './ActivityHeatmap'
 import { RANKS, rankFor } from './ranks'
 import './progress.css'
 
-const DIFFICULTY = {
-  easy: ['Легко', 'Easy'],
+const PRIORITY = {
+  low: ['Легко', 'Easy'],
   medium: ['Средне', 'Medium'],
-  hard: ['Сложно', 'Hard'],
+  high: ['Сложно', 'Hard'],
 }
 const KINDS = {
-  quests: ['Задания', 'Quests'],
+  quests: ['Задания дня', 'Daily quests'],
   tasks: ['Задачи', 'Tasks'],
   habits: ['Привычки', 'Habits'],
   challenges: ['Челленджи', 'Challenges'],
@@ -65,17 +65,17 @@ function StatChip({ stat, t }) {
   )
 }
 
-function QuestCard({ quest, language, t, busy, weak, canReroll, onToggle, onReroll, onDelete }) {
-  const { title, why } = renderQuest(quest, language)
+/** One task on the progress page: a daily quest or any task from Tasks. */
+function QuestCard({ quest, language, t, busy, weak, canReroll, onToggle, onReroll, onStat }) {
+  const why = renderQuest(quest, language).why
+  const done = quest.completed
   return (
-    <article className={`quest-card${quest.done ? ' done' : ''}`}>
+    <article className={`quest-card${done ? ' done' : ''}`}>
       <button
         type="button"
         className="quest-check"
-        aria-pressed={quest.done}
-        aria-label={
-          quest.done ? t('Отменить выполнение', 'Mark as not done') : t('Выполнено', 'Mark as done')
-        }
+        aria-pressed={done}
+        aria-label={`${done ? t('Отменить выполнение', 'Mark as not done') : t('Выполнено', 'Mark as done')}: ${quest.title}`}
         disabled={busy}
         onClick={() => onToggle(quest)}
       >
@@ -83,15 +83,34 @@ function QuestCard({ quest, language, t, busy, weak, canReroll, onToggle, onRero
       </button>
       <div className="quest-body">
         <div className="quest-meta">
-          <StatChip stat={quest.stat} t={t} />
+          {onStat ? (
+            <Select
+              className="stat-select"
+              value={quest.stat || ''}
+              disabled={busy}
+              onChange={(stat) => onStat(quest, stat)}
+              aria-label={`${t('Что качает', 'What it trains')}: ${quest.title}`}
+              options={[
+                { value: '', label: t('Дисциплина · по умолчанию', 'Discipline · default') },
+                ...STATS.map((stat) => ({
+                  value: stat,
+                  label: `${STAT_INFO[stat].icon} ${t(STAT_INFO[stat].ru, STAT_INFO[stat].en)}`,
+                })),
+              ]}
+            />
+          ) : (
+            <StatChip stat={quest.stat || 'discipline'} t={t} />
+          )}
           {weak && <span className="quest-tag">{t('Слабое место', 'Weak spot')}</span>}
-          <span className="quest-xp">+{quest.xp} XP</span>
+          <span className="quest-xp">
+            +{XP_BY_PRIORITY[quest.priority] ?? XP_BY_PRIORITY.medium} XP
+          </span>
         </div>
-        <h3>{title}</h3>
+        <h3>{quest.title}</h3>
         {why && <p className="muted">{why}</p>}
       </div>
       <div className="quest-actions">
-        {onReroll && !quest.done && (
+        {onReroll && !done && (
           <button
             type="button"
             className="icon-button"
@@ -107,17 +126,6 @@ function QuestCard({ quest, language, t, busy, weak, canReroll, onToggle, onRero
             <RerollIcon />
           </button>
         )}
-        {onDelete && (
-          <button
-            type="button"
-            className="icon-button"
-            disabled={busy}
-            onClick={() => onDelete(quest)}
-            aria-label={t('Удалить задание', 'Delete quest')}
-          >
-            <Icon name="trash" />
-          </button>
-        )}
       </div>
     </article>
   )
@@ -126,13 +134,13 @@ function QuestCard({ quest, language, t, busy, weak, canReroll, onToggle, onRero
 function CustomQuestForm({ onAdd, t }) {
   const [title, setTitle] = useState(''),
     [stat, setStat] = useState('intellect'),
-    [difficulty, setDifficulty] = useState('medium'),
+    [priority, setPriority] = useState('medium'),
     [saving, setSaving] = useState(false)
   async function submit(event) {
     event.preventDefault()
     if (!title.trim()) return
     setSaving(true)
-    const ok = await onAdd({ title: title.trim(), stat, difficulty })
+    const ok = await onAdd({ title: title.trim(), stat, priority })
     setSaving(false)
     if (ok) setTitle('')
   }
@@ -144,10 +152,10 @@ function CustomQuestForm({ onAdd, t }) {
         maxLength={200}
         onChange={(e) => setTitle(e.target.value)}
         placeholder={t(
-          'Своё задание, например «Прочитать 30 страниц»',
-          'Your own quest, e.g. “Read 30 pages”',
+          'Новая задача, например «Прочитать 30 страниц»',
+          'New task, e.g. “Read 30 pages”',
         )}
-        aria-label={t('Название задания', 'Quest title')}
+        aria-label={t('Название задачи', 'Task title')}
       />
       <div className="stat-picker" role="radiogroup" aria-label={t('Что качает', 'What it trains')}>
         {STATS.map((s) => (
@@ -166,16 +174,16 @@ function CustomQuestForm({ onAdd, t }) {
       </div>
       <div className="custom-quest-row">
         <div className="segmented" role="radiogroup" aria-label={t('Сложность', 'Difficulty')}>
-          {Object.entries(DIFFICULTY).map(([key, [ru, en]]) => (
+          {Object.entries(PRIORITY).map(([key, [ru, en]]) => (
             <button
               key={key}
               type="button"
               role="radio"
-              aria-checked={difficulty === key}
-              className={difficulty === key ? 'selected' : ''}
-              onClick={() => setDifficulty(key)}
+              aria-checked={priority === key}
+              className={priority === key ? 'selected' : ''}
+              onClick={() => setPriority(key)}
             >
-              {t(ru, en)} · {XP_BY_DIFFICULTY[key]}
+              {t(ru, en)} · {XP_BY_PRIORITY[key]}
             </button>
           ))}
         </div>
@@ -254,15 +262,20 @@ export default function ProgressPage() {
     [load, refreshProfile, t],
   )
 
-  const toggle = (quest) =>
-    run(quest.id, async () => {
-      const done = !quest.done
-      await api(`/api/quests/${quest.id}`, { method: 'PATCH', body: { done } })
-      if (!done) return
-      toast(`+${quest.xp} XP`, {
-        description: t(STAT_INFO[quest.stat].ru, STAT_INFO[quest.stat].en),
+  const toggle = (task) =>
+    run(task.id, async () => {
+      const completed = !task.completed
+      await api(`/api/tasks/${task.id}`, { method: 'PATCH', body: { completed } })
+      if (!completed) return
+      const stat = STAT_INFO[task.stat || 'discipline']
+      toast(`+${XP_BY_PRIORITY[task.priority] ?? XP_BY_PRIORITY.medium} XP`, {
+        description: t(stat.ru, stat.en),
       })
-      if (quest.source === 'daily' && board.daily.every((q) => q.id === quest.id || q.done)) {
+      if (
+        task.quest_slot != null &&
+        board.daily.length >= 3 &&
+        board.daily.every((q) => q.id === task.id || q.completed)
+      ) {
         toast.success(t('Комбо дня!', 'Daily combo!'), {
           description: t(
             `Все задания дня выполнены: +${DAILY_COMBO_XP} к Дисциплине`,
@@ -273,9 +286,11 @@ export default function ProgressPage() {
     })
   const reroll = (quest) =>
     run(quest.id, () => api(`/api/quests/${quest.id}/reroll`, { method: 'POST' }))
-  const remove = (quest) =>
-    run(quest.id, () => api(`/api/quests/${quest.id}`, { method: 'DELETE' }))
-  const add = (input) => run('new', () => api('/api/quests', { method: 'POST', body: input }))
+  const setStat = (task, stat) =>
+    run(task.id, () =>
+      api(`/api/tasks/${task.id}`, { method: 'PATCH', body: { stat: stat || null } }),
+    )
+  const add = (input) => run('new', () => api('/api/tasks', { method: 'POST', body: input }))
 
   const today = board?.today
   const day = selected || today
@@ -305,7 +320,7 @@ export default function ProgressPage() {
 
   const shown = preview === null ? rank : RANKS[preview]
   const todayXp = board?.activity.find((d) => d.day === today)?.xp || 0
-  const dailyDone = board ? board.daily.filter((q) => q.done).length : 0
+  const dailyDone = board ? board.daily.filter((q) => q.completed).length : 0
   const maxBar = Math.max(30, ...fortnight.map((d) => d.xp))
 
   return (
@@ -390,8 +405,8 @@ export default function ProgressPage() {
                     <dd>+{todayXp} XP</dd>
                   </div>
                   <div>
-                    <dt>{t('Заданий', 'Quests')}</dt>
-                    <dd>{board.totals.quests}</dd>
+                    <dt>{t('Сделано задач', 'Tasks done')}</dt>
+                    <dd>{num(board.totals.tasks)}</dd>
                   </div>
                   <div>
                     <dt>{t('Лучшая серия', 'Best streak')}</dt>
@@ -417,8 +432,8 @@ export default function ProgressPage() {
                 <h2>{t('Задания дня', 'Daily quests')}</h2>
                 <p className="muted">
                   {t(
-                    'Новые каждый день. Первое всегда на твою самую слабую характеристику.',
-                    'New every day. The first one always trains your weakest stat.',
+                    'Новые каждый день, и они же лежат в «Задачах». Первое всегда на самую слабую характеристику.',
+                    'New every day, and they are in Tasks too. The first one always trains your weakest stat.',
                   )}
                 </p>
               </div>
@@ -430,7 +445,7 @@ export default function ProgressPage() {
                 )}
               >
                 {board.daily.map((q) => (
-                  <i key={q.id} className={q.done ? 'on' : ''} />
+                  <i key={q.id} className={q.completed ? 'on' : ''} />
                 ))}
                 <span>
                   {dailyDone === board.daily.length
@@ -446,7 +461,7 @@ export default function ProgressPage() {
                   quest={quest}
                   language={language}
                   t={t}
-                  weak={quest.slot === 0}
+                  weak={quest.quest_slot === 0}
                   busy={busy === quest.id}
                   canReroll={board.rerolls_left > 0}
                   onToggle={toggle}
@@ -459,31 +474,39 @@ export default function ProgressPage() {
           <section className="progress-section">
             <div className="section-head">
               <div>
-                <h2>{t('Свои задания', 'Your quests')}</h2>
+                <h2>{t('Задачи', 'Tasks')}</h2>
                 <p className="muted">
                   {t(
-                    'Запиши, что хочешь сделать, и выбери, что это качает.',
-                    'Write what you want to do and pick what it trains.',
+                    'Те же задачи, что в разделе «Задачи». Выбери, что качает каждая, без выбора идёт в Дисциплину.',
+                    'The same tasks as in Tasks. Pick what each one trains; without a pick it goes to Discipline.',
                   )}
                 </p>
               </div>
+              <Link href="/app/tasks" className="button button-ghost">
+                {t('Все задачи', 'All tasks')}
+                {board.open_tasks > 0 && <span className="muted"> · {num(board.open_tasks)}</span>}
+              </Link>
             </div>
             <div className="panel custom-quests">
               <CustomQuestForm onAdd={add} t={t} />
-              {board.custom.length > 0 && (
+              {board.tasks.length > 0 ? (
                 <div className="quest-list compact">
-                  {board.custom.map((quest) => (
+                  {board.tasks.map((task) => (
                     <QuestCard
-                      key={quest.id}
-                      quest={quest}
+                      key={task.id}
+                      quest={task}
                       language={language}
                       t={t}
-                      busy={busy === quest.id}
+                      busy={busy === task.id}
                       onToggle={toggle}
-                      onDelete={remove}
+                      onStat={setStat}
                     />
                   ))}
                 </div>
+              ) : (
+                <p className="muted">
+                  {t('Открытых задач нет. Добавь первую выше.', 'No open tasks. Add one above.')}
+                </p>
               )}
             </div>
           </section>
@@ -602,8 +625,11 @@ export default function ProgressPage() {
                     <ul className="day-quests">
                       {dayQuests.map((q) => (
                         <li key={q.id}>
-                          <span className={`dot stat-${q.stat}`} aria-hidden="true" />
-                          {renderQuest(q, language).title}
+                          <span
+                            className={`dot stat-${q.stat || 'discipline'}`}
+                            aria-hidden="true"
+                          />
+                          {q.title}
                         </li>
                       ))}
                     </ul>
@@ -683,14 +709,14 @@ export default function ProgressPage() {
         <h3>{t('Как это считается', 'How it adds up')}</h3>
         <p>
           {t(
-            `Задание: лёгкое ${XP_BY_DIFFICULTY.easy}, среднее ${XP_BY_DIFFICULTY.medium}, сложное ${XP_BY_DIFFICULTY.hard} XP, и всё идёт в выбранную характеристику. Все три задания дня за день: ещё +${DAILY_COMBO_XP} к Дисциплине. Одно задание дня можно заменить раз в день, а засчитать только в его день.`,
-            `A quest gives ${XP_BY_DIFFICULTY.easy} / ${XP_BY_DIFFICULTY.medium} / ${XP_BY_DIFFICULTY.hard} XP by difficulty, all of it to its stat. All three daily quests in one day add +${DAILY_COMBO_XP} Discipline. You can swap one daily quest a day, and a daily quest only counts on its own day.`,
+            `Любая задача: лёгкая ${XP_BY_PRIORITY.low}, средняя ${XP_BY_PRIORITY.medium}, сложная ${XP_BY_PRIORITY.high} XP, и всё идёт в её характеристику (без выбора в Дисциплину). Задания дня тоже задачи, просто их подбирает Chronicle. Все три за день: ещё +${DAILY_COMBO_XP} к Дисциплине. Одно задание дня можно заменить раз в день, а невыполненные исчезают на следующий день.`,
+            `Any task gives ${XP_BY_PRIORITY.low} / ${XP_BY_PRIORITY.medium} / ${XP_BY_PRIORITY.high} XP by difficulty, all of it to its stat (Discipline when none is picked). Daily quests are tasks too, Chronicle just picks them. All three in one day add +${DAILY_COMBO_XP} Discipline. You can swap one daily quest a day, and unfinished ones disappear the next day.`,
           )}
         </p>
         <p>
           {t(
-            'Задачи (10 / 25 / 50 XP), привычки (15), успешные дни челленджей (20) качают Дисциплину. Освоенная тема в карте обучения (30) качает Интеллект. Всё это вместе даёт общий XP и ранг. Отмена отметки уменьшает XP.',
-            'Tasks (10 / 25 / 50 XP), habits (15) and successful challenge days (20) train Discipline. A mastered learning topic (30) trains Intellect. Together they make your total XP and rank. Undoing a check reduces XP.',
+            'Привычки (15) и успешные дни челленджей (20) качают Дисциплину. Освоенная тема в карте обучения (30) качает Интеллект. Всё это вместе даёт общий XP и ранг. Отмена отметки уменьшает XP.',
+            'Habits (15) and successful challenge days (20) train Discipline. A mastered learning topic (30) trains Intellect. Together they make your total XP and rank. Undoing a check reduces XP.',
           )}
         </p>
       </section>

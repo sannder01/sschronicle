@@ -5,6 +5,7 @@ import { Button, Dialog, Input, Select } from '@/components/ui'
 import { folderTree, folderOptions } from '@/lib/folder-shape.mjs'
 import { useTasks } from './TasksContext'
 import { addDays, todayInZone } from '@/lib/dates'
+import { STATS, STAT_INFO } from '@/lib/quests'
 export default function TaskEditor({ task, onClose }) {
   const { t, notify, settings } = useApp(),
     { folders, saveTask, deleteTask } = useTasks()
@@ -16,6 +17,7 @@ export default function TaskEditor({ task, onClose }) {
       priority: task.priority || 'medium',
       folder_id: task.folder_id || '',
       plan_date: task.plan_date?.slice(0, 10) || null,
+      stat: task.stat || '',
     }),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -35,6 +37,7 @@ export default function TaskEditor({ task, onClose }) {
         priority: draft.priority,
         folder_id: draft.folder_id ? Number(draft.folder_id) : null,
         plan_date: draft.plan_date || null,
+        stat: draft.stat || null,
       })
       notify(t('Задача сохранена', 'Task saved'))
       onClose()
@@ -106,6 +109,20 @@ export default function TaskEditor({ task, onClose }) {
               { value: 'low', label: t('Низкий', 'Low') },
               { value: 'medium', label: t('Обычный', 'Medium') },
               { value: 'high', label: t('Высокий', 'High') },
+            ]}
+          />
+        </label>
+        <label className="field">
+          {t('Что качает', 'What it trains')}
+          <Select
+            value={draft.stat}
+            onChange={(stat) => change('stat', stat)}
+            options={[
+              { value: '', label: t('Дисциплина · по умолчанию', 'Discipline · default') },
+              ...STATS.map((stat) => ({
+                value: stat,
+                label: `${STAT_INFO[stat].icon} ${t(STAT_INFO[stat].ru, STAT_INFO[stat].en)}`,
+              })),
             ]}
           />
         </label>

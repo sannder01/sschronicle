@@ -4,6 +4,7 @@ import { useApp } from '@/components/AppContext'
 import Icon from '@/components/Icon'
 import { useTasks } from './TasksContext'
 import { addDays, todayInZone } from '@/lib/dates'
+import { STAT_INFO } from '@/lib/quests'
 export default function TaskRow({ task, onEdit }) {
   const { t, language, notify, settings } = useApp(),
     { saveTask, folders } = useTasks(),
@@ -76,6 +77,15 @@ export default function TaskRow({ task, onEdit }) {
             <span className="task-plan-badge">{t('План на сегодня', 'Plan for today')}</span>
           )}
           {task.source === 'lms' && <span className="task-lms-badge">LMS</span>}
+          {task.quest_slot != null && (
+            <span className="task-quest-badge">{t('Задание дня', 'Daily quest')}</span>
+          )}
+          {task.stat && STAT_INFO[task.stat] && (
+            <span className="task-stat">
+              <span aria-hidden="true">{STAT_INFO[task.stat].icon}</span>
+              {t(STAT_INFO[task.stat].ru, STAT_INFO[task.stat].en)}
+            </span>
+          )}
           {folder && (
             <span>
               <i className="folder-dot" style={{ background: folder.color }} />
