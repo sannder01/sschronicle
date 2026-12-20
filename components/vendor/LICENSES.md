@@ -15,6 +15,7 @@ Free components used in Chronicle's interface. All of them are free to use; noth
 | `fancy/TextRotate.jsx` | [Fancy Components](https://fancycomponents.dev) — Text Rotate | MIT | ported from TS + Tailwind to JSX + CSS, reduced-motion cross-fade |
 | `magicui/BorderBeam.jsx` | [Magic UI](https://magicui.design) — Border Beam | MIT | ported from Tailwind + motion to CSS |
 | `magicui/Marquee.jsx` | Magic UI — Marquee | MIT | ported from Tailwind to CSS |
+| `@google/model-viewer` (npm) | [model-viewer](https://modelviewer.dev) by Google, with [three.js](https://threejs.org) (MIT) | Apache-2.0 | none; shows the rank relics on the progress page. The relics themselves are made in Blender by `scripts/blender/rank_relics.py` |
 
 ## React Bits — MIT + Commons Clause
 

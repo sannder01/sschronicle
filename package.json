@@ -17,6 +17,7 @@
     "test:db": "node scripts/test-database.mjs"
   },
   "dependencies": {
+    "@google/model-viewer": "^4.4.0",
     "@tiptap/core": "3.31.4",
     "@tiptap/extension-highlight": "3.31.4",
     "@tiptap/extension-image": "3.31.4",
@@ -40,6 +41,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "sonner": "2.0.8",
+    "three": "^0.183.2",
     "vaul": "1.1.2",
     "web-push": "3.6.7"
   },

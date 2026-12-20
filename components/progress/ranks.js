@@ -1,0 +1,98 @@
+/** Ranks by total XP. `slug` names the relic model in /public/ranks, `glow` its light. */
+export const RANKS = [
+  {
+    letter: 'E',
+    min: 0,
+    max: 100,
+    ru: 'Первый шаг',
+    en: 'Novice Hunter',
+    slug: 'e',
+    glow: '#a1a1aa',
+    relicRu: 'Камень пути',
+    relicEn: 'Stone of the path',
+  },
+  {
+    letter: 'D',
+    min: 100,
+    max: 300,
+    ru: 'Сила воли',
+    en: 'Iron Will',
+    slug: 'd',
+    glow: '#d08a4e',
+    relicRu: 'Железный кристалл',
+    relicEn: 'Iron crystal',
+  },
+  {
+    letter: 'C',
+    min: 300,
+    max: 600,
+    ru: 'Стальная решимость',
+    en: 'Steel Mind',
+    slug: 'c',
+    glow: '#8fd3ff',
+    relicRu: 'Стальная друза',
+    relicEn: 'Steel cluster',
+  },
+  {
+    letter: 'B',
+    min: 600,
+    max: 1000,
+    ru: 'Теневой странник',
+    en: 'Shadow Walker',
+    slug: 'b',
+    glow: '#8b5cf6',
+    relicRu: 'Обсидиан теней',
+    relicEn: 'Shadow obsidian',
+  },
+  {
+    letter: 'A',
+    min: 1000,
+    max: 1500,
+    ru: 'Командир',
+    en: 'Raid Commander',
+    slug: 'a',
+    glow: '#f2c14e',
+    relicRu: 'Жемчужный гироскоп',
+    relicEn: 'Pearl gyroscope',
+  },
+  {
+    letter: 'S',
+    min: 1500,
+    max: 2200,
+    ru: 'Монарх',
+    en: 'Monarch',
+    slug: 's',
+    glow: '#c084fc',
+    relicRu: 'Коронованный кристалл',
+    relicEn: 'Crowned crystal',
+  },
+  {
+    letter: 'SS',
+    min: 2200,
+    max: 3000,
+    ru: 'Повелитель теней',
+    en: 'Shadow Sovereign',
+    slug: 'ss',
+    glow: '#7c3aed',
+    relicRu: 'Сердце бездны',
+    relicEn: 'Heart of the void',
+  },
+  {
+    letter: 'SSS',
+    min: 3000,
+    max: Infinity,
+    ru: 'Абсолют',
+    en: 'Absolute',
+    slug: 'sss',
+    glow: '#f5d98a',
+    relicRu: 'Ядро абсолюта',
+    relicEn: 'Absolute core',
+  },
+]
+
+export function rankFor(xp) {
+  const index = RANKS.findLastIndex((rank) => xp >= rank.min)
+  const rank = RANKS[index]
+  const progress = rank.max === Infinity ? 1 : Math.min(1, (xp - rank.min) / (rank.max - rank.min))
+  return { index, rank, progress }
+}
