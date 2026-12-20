@@ -26,14 +26,14 @@ test('interface styles switch from Profile and the terminal command line drives 
   // vivid: the living background mounts
   await page.locator('[data-style-card="vivid"]').click()
   await expect(root).toHaveAttribute('data-style', 'vivid')
-  await expect(page.locator('.vivid-sky canvas')).toHaveCount(1)
+  await expect(page.locator('.vivid-paint canvas')).toHaveCount(1)
 
   // terminal: the choice survives a reload, painted before React loads
   await page.locator('[data-style-card="terminal"]').click()
   await expect(root).toHaveAttribute('data-style', 'terminal')
   await page.reload()
   await expect(root).toHaveAttribute('data-style', 'terminal')
-  await expect(page.locator('.vivid-sky')).toHaveCount(0)
+  await expect(page.locator('.vivid-paint')).toHaveCount(0)
 
   const input = page.locator('#tty-input')
   await input.fill('cd tasks')

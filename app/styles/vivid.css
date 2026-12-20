@@ -1,121 +1,174 @@
-/* ---------- Vivid: everything moves ----------
-   A living aurora behind frosted glass, light that follows the pointer, cards that tilt,
-   magnetic buttons, blocks that rise in, shimmering titles. The layers and pointer logic
-   are in components/vivid/VividLayer.js. Only Chronicle's own animation setting turns it
-   off; the device "reduce motion" flag is ignored on purpose. */
+/* ---------- Vivid: a living canvas ----------
+   One grainy paint in the space's colours lives behind everything (the grain stays in the
+   background, under the blocks), blocks are smoked glass with a rim light that follows the
+   pointer, titles rise out of a mask, a curtain carries you between spaces, a ring follows
+   the mouse. The layers and pointer logic are in components/vivid/VividLayer.js. Only
+   Chronicle's own animation setting turns it off; the device "reduce motion" flag is
+   ignored on purpose. Touch screens get a lighter version (bottom of this file).
+   Space colours are read as var(--site-1) right where they are used: a variable set on
+   :root would resolve there, before .app-shell gives them their value. */
 :root[data-style='vivid'] {
   --radius: 22px;
   --vv-glow: color-mix(in srgb, var(--accent) 45%, transparent);
-  --vv-site-glow: color-mix(in srgb, var(--site-1, var(--accent)) 40%, transparent);
-  --glass: rgb(255 255 255 / 58%);
-  --shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 12px 32px -6px rgb(16 24 40 / 10%);
-  --shadow-hover: 0 2px 6px rgb(16 24 40 / 6%), 0 22px 50px -10px rgb(16 24 40 / 18%);
+  --vv-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --vv-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --glass: rgb(255 255 255 / 66%);
+  --glass-border: rgb(16 24 40 / 9%);
+  --vv-edge: rgb(255 255 255 / 85%);
+  --vv-blur: 30px;
+  --shadow:
+    0 1px 2px rgb(16 24 40 / 5%), 0 8px 20px -6px rgb(16 24 40 / 8%),
+    0 24px 48px -16px rgb(16 24 40 / 12%);
+  --shadow-hover:
+    0 2px 4px rgb(16 24 40 / 6%), 0 14px 30px -8px rgb(16 24 40 / 12%),
+    0 36px 70px -20px rgb(16 24 40 / 20%);
 }
 :root[data-style='vivid'][data-theme='dark'] {
-  --bg: #0b0b10;
-  --glass: rgb(28 28 34 / 52%);
-  --glass-border: rgb(255 255 255 / 10%);
-  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 40px -8px rgb(0 0 0 / 50%);
-  --shadow-hover: 0 2px 6px rgb(0 0 0 / 30%), 0 26px 60px -10px rgb(0 0 0 / 60%);
+  --bg: #08080c;
+  --glass: rgb(17 17 23 / 74%);
+  --glass-border: rgb(255 255 255 / 8%);
+  --vv-edge: rgb(255 255 255 / 12%);
+  --shadow:
+    0 1px 2px rgb(0 0 0 / 40%), 0 10px 24px -8px rgb(0 0 0 / 45%),
+    0 30px 60px -20px rgb(0 0 0 / 60%);
+  --shadow-hover:
+    0 2px 4px rgb(0 0 0 / 40%), 0 18px 36px -10px rgb(0 0 0 / 55%),
+    0 44px 90px -24px rgb(0 0 0 / 70%);
 }
 /* in graphite the glow takes the space's own colour */
 :root[data-style='vivid'][data-accent='graphite'] .app-shell,
 :root[data-style='vivid'] [data-accent='graphite'] {
-  --vv-glow: var(--vv-site-glow);
+  --vv-glow: color-mix(in srgb, var(--site-1, var(--accent)) 40%, transparent);
 }
 :root[data-style='vivid'] ::selection {
   background: color-mix(in srgb, var(--site-1, var(--accent)) 40%, transparent);
 }
 :root[data-style='vivid'] {
-  scrollbar-color: color-mix(in srgb, var(--site-1, var(--accent)) 55%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--site-1, var(--accent)) 50%, transparent) transparent;
 }
 
-/* ---------- Living background layers ---------- */
+/* ---------- The living canvas ---------- */
 .vivid-layer {
   display: contents;
 }
-.vivid-sky,
-.vivid-stars {
+:root[data-style='vivid'] .site-aura {
+  display: none;
+}
+.vivid-paint,
+.vivid-veil {
   position: fixed;
   inset: 0;
-  z-index: -1;
   pointer-events: none;
 }
-.vivid-sky {
-  animation: vv-fade 1.6s ease both;
+.vivid-paint {
+  z-index: -2;
+  animation: vv-fade 1.4s ease both;
 }
-.vivid-stars {
-  animation: vv-fade 2.4s 0.4s ease both;
+/* the paint is vivid at the top and settles into the page colour lower down,
+   so long pages stay easy to read */
+.vivid-veil {
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 38%,
+    color-mix(in srgb, var(--bg) 72%, transparent) 100%
+  );
 }
 @keyframes vv-fade {
   from {
     opacity: 0;
   }
 }
-:root[data-style='vivid'] .site-aura {
-  height: 760px;
-  opacity: 1;
-  animation: vv-aura 14s ease-in-out infinite alternate;
-}
-@keyframes vv-aura {
-  50% {
-    transform: translateX(-3%) scale(1.06);
-    filter: hue-rotate(18deg) saturate(1.2);
-  }
-  to {
-    transform: translateX(3%) scale(1.02);
-    filter: hue-rotate(-12deg);
-  }
-}
 
-/* ---------- Frosted glass everywhere ---------- */
+/* ---------- Smoked glass: dense enough that the grain behind turns smooth ---------- */
 :root[data-style='vivid'] .panel,
 :root[data-style='vivid'] .glass {
   background-color: var(--glass);
-  border-color: var(--glass-border, var(--border));
-  -webkit-backdrop-filter: blur(22px) saturate(1.7);
-  backdrop-filter: blur(22px) saturate(1.7);
+  border-color: var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--vv-edge),
+    var(--shadow);
+  -webkit-backdrop-filter: blur(var(--vv-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--vv-blur)) saturate(1.5);
 }
 :root[data-style='vivid'] .site-header {
-  background: color-mix(in srgb, var(--bg) 45%, transparent);
-  -webkit-backdrop-filter: blur(26px) saturate(2);
-  backdrop-filter: blur(26px) saturate(2);
-  /* a beam of the space's colours runs along the bottom edge */
-  background-image: linear-gradient(
-    90deg,
-    transparent,
-    var(--site-1, var(--accent)),
-    var(--accent),
-    var(--site-2, var(--accent)),
-    transparent
-  );
-  background-size: 50% 1px;
-  background-repeat: no-repeat;
-  background-position: -60% 100%;
-  animation: vv-beam 7s linear infinite;
+  background: color-mix(in srgb, var(--bg) 42%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  backdrop-filter: blur(26px) saturate(1.8);
+  transition:
+    translate 520ms var(--vv-out),
+    background-color 300ms ease;
 }
-@keyframes vv-beam {
-  to {
-    background-position: 220% 100%;
-  }
+/* reading down the page tucks the header away; scrolling up brings it back */
+:root[data-style='vivid'][data-vv-tuck] .site-header {
+  translate: 0 calc(-100% - 2px);
 }
 
-/* ---------- Light that follows the pointer, and a 3D tilt on cards ---------- */
+/* ---------- Rim light that follows the pointer, a light inside, and a small 3D tilt ---------- */
 :root[data-style='vivid'] .vv-hot {
   background-image: radial-gradient(
-    420px circle at var(--vv-x, 50%) var(--vv-y, 50%),
-    color-mix(in srgb, var(--site-1, var(--accent)) 16%, transparent),
-    transparent 60%
-  );
-  border-color: color-mix(
-    in srgb,
-    var(--site-1, var(--accent)) 40%,
-    var(--glass-border, var(--border))
+    460px circle at var(--vv-x, 50%) var(--vv-y, 50%),
+    color-mix(in srgb, var(--site-1, var(--accent)) 12%, transparent),
+    transparent 62%
   );
   box-shadow:
+    inset 0 1px 0 var(--vv-edge),
     var(--shadow-hover),
-    0 0 0 1px color-mix(in srgb, var(--site-1, var(--accent)) 18%, transparent),
-    0 18px 60px -22px var(--vv-glow);
+    0 22px 60px -26px var(--vv-glow);
+}
+/* only the 1px rim lights up (a masked ring), so the glass inside stays clean;
+   hub cards draw their own edge light (BorderGlow) */
+:root[data-style='vivid'] .vv-hot:not(.border-glow-card)::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--vv-x, 50%) var(--vv-y, 50%),
+    color-mix(in srgb, var(--site-1, var(--accent)) 80%, #fff),
+    color-mix(in srgb, var(--site-2, var(--accent)) 55%, transparent) 45%,
+    transparent 78%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: vv-fade 260ms ease both;
+}
+:root[data-style='vivid'] .vv-pos {
+  position: relative;
+}
+/* cards are smoked glass too */
+:root[data-style='vivid']
+  :is(
+    .stat-card,
+    .habit-card,
+    .challenge-card,
+    .lab-card,
+    .overview-card,
+    .quest-card,
+    .note-card,
+    .lm-card,
+    .site-tile
+  ),
+:root[data-style='vivid'] .hub-card.border-glow-card {
+  background-color: var(--glass);
+  border-color: var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--vv-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--vv-blur)) saturate(1.5);
+}
+:root[data-style='vivid'] .hub-card.border-glow-card {
+  background: var(--glass);
+  box-shadow:
+    inset 0 1px 0 var(--vv-edge),
+    var(--shadow);
 }
 :root[data-style='vivid']
   :is(
@@ -133,7 +186,7 @@
     .stat-card
   ) {
   transition:
-    transform 520ms var(--spring),
+    transform 700ms var(--vv-out),
     box-shadow 320ms ease,
     border-color 320ms ease,
     background-color 320ms ease;
@@ -153,88 +206,186 @@
     .style-card,
     .stat-card
   ).vv-hot {
-  transform: perspective(900px) rotateX(var(--vv-rx, 0deg)) rotateY(var(--vv-ry, 0deg))
-    translateY(-3px) scale(1.012);
+  transform: perspective(1000px) rotateX(var(--vv-rx, 0deg)) rotateY(var(--vv-ry, 0deg))
+    translateY(-4px);
   transition:
-    transform 140ms ease-out,
-    box-shadow 320ms ease,
-    border-color 320ms ease;
+    transform 160ms ease-out,
+    box-shadow 320ms ease;
 }
 
 /* ---------- Magnetic controls (translate is separate from transform: presses still scale) ---------- */
 :root[data-style='vivid'] :is(.button, .icon-button, .site-fab-button, .site-account, .site-home) {
   translate: var(--vv-mx, 0) var(--vv-my, 0);
   transition:
-    translate 420ms var(--spring-bounce),
+    translate 480ms var(--spring-bounce),
     background 180ms ease,
     box-shadow 260ms ease,
     filter 180ms ease,
+    scale 200ms ease,
     transform 260ms var(--ease-spring);
 }
 
-/* ---------- Blocks rise in as they scroll into view ---------- */
+/* ---------- The cursor ring (mouse only) ---------- */
+.vv-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 240ms ease,
+    scale 420ms var(--vv-out),
+    background-color 240ms ease,
+    border-width 240ms ease;
+}
+.vv-cursor[data-on] {
+  opacity: 1;
+}
+.vv-cursor[data-hover] {
+  scale: 1.75;
+  border-width: 1px;
+  background-color: rgb(255 255 255 / 12%);
+}
+.vv-cursor[data-down] {
+  scale: 0.72;
+}
+.vv-cursor[data-typing] {
+  opacity: 0;
+  scale: 0.4;
+}
+
+/* ---------- Between spaces: a curtain in the new space's colours lifts away ---------- */
+.vivid-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 20% 0%, var(--site-1, var(--accent)), transparent 60%),
+    radial-gradient(120% 90% at 90% 100%, var(--site-2, var(--accent)), transparent 65%), var(--bg);
+  clip-path: inset(100% 0 0 0);
+}
+.vivid-curtain span {
+  font-size: clamp(44px, 9vw, 120px);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  color: #fff;
+  text-shadow: 0 8px 40px rgb(0 0 0 / 25%);
+}
+.vivid-curtain.is-lifting {
+  animation: vv-curtain 820ms var(--vv-ease) both;
+}
+.vivid-curtain.is-lifting span {
+  animation: vv-curtain-word 820ms var(--vv-ease) both;
+}
+@keyframes vv-curtain {
+  0%,
+  26% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes vv-curtain-word {
+  0% {
+    opacity: 0;
+    translate: 0 30%;
+    filter: blur(8px);
+  }
+  22% {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -120%;
+  }
+}
+
+/* ---------- Blocks rise in as they scroll into view; pages blur in ---------- */
 :root[data-style='vivid'] .vv-wait {
   opacity: 0;
 }
 :root[data-style='vivid'] .vv-in {
-  animation: vv-rise 900ms var(--spring) both;
-  animation-delay: calc(var(--vv-i, 0) * 60ms);
+  animation: vv-rise 1000ms var(--vv-out) both;
+  animation-delay: calc(var(--vv-i, 0) * 70ms);
 }
 @keyframes vv-rise {
   from {
     opacity: 0;
-    translate: 0 26px;
+    translate: 0 34px;
     scale: 0.97;
-    filter: blur(10px);
+    filter: blur(12px);
   }
 }
 :root[data-style='vivid'] .route-transition {
-  animation: vv-route 700ms var(--spring) both;
+  animation: vv-route 760ms var(--vv-out) both;
 }
 @keyframes vv-route {
   from {
     opacity: 0;
     filter: blur(14px);
-    transform: translateY(16px) scale(0.985);
+    transform: translateY(18px);
   }
 }
 
-/* ---------- Titles: letters gather in, then a shine passes over them now and then ---------- */
-:root[data-style='vivid'] .page-header h1 {
+/* ---------- Titles rise out of a mask, then a sheen in the space's colours drifts over ---------- */
+:root[data-style='vivid'] .app-shell .page-header h1 {
+  font-size: clamp(38px, 4.4vw, 64px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
   background: linear-gradient(
       100deg,
       var(--text) 0%,
-      var(--text) 42%,
-      color-mix(in srgb, var(--site-1, var(--accent)) 70%, #fff) 50%,
-      var(--text) 58%,
+      var(--text) 38%,
+      color-mix(in srgb, var(--site-1, var(--accent)) 80%, var(--text)) 47%,
+      color-mix(in srgb, var(--site-2, var(--accent)) 80%, var(--text)) 53%,
+      var(--text) 62%,
       var(--text) 100%
     )
-    0 0 / 260% 100%;
+    0 0 / 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation:
-    vv-title 1100ms var(--spring) both,
-    vv-shine 6s 1.2s ease-in-out infinite;
+    vv-title 1100ms var(--vv-out) both,
+    vv-sheen 9s 1.4s ease-in-out infinite;
 }
 @keyframes vv-title {
   from {
     opacity: 0;
-    letter-spacing: 0.18em;
-    filter: blur(12px);
+    translate: 0 0.45em;
+    clip-path: inset(0 0 100% 0);
+    filter: blur(10px);
+  }
+  to {
+    clip-path: inset(-20% -5% -30% -5%);
   }
 }
-@keyframes vv-shine {
+@keyframes vv-sheen {
   0% {
     background-position: 100% 0;
   }
-  35%,
+  40%,
   100% {
     background-position: 0% 0;
   }
 }
 :root[data-style='vivid'] .eyebrow {
-  animation: vv-type 900ms 150ms steps(18, end) both;
+  letter-spacing: 0.14em;
+  animation: vv-type 900ms 120ms steps(20, end) both;
 }
 @keyframes vv-type {
   from {
@@ -245,33 +396,18 @@
   }
 }
 :root[data-style='vivid'] .page-subtitle {
-  animation: vv-rise 900ms 220ms var(--spring) both;
+  animation: vv-rise 1000ms 240ms var(--vv-out) both;
 }
 
 /* ---------- Header details ---------- */
 :root[data-style='vivid'] .site-brand .app-icon {
-  animation: vv-float 5s ease-in-out infinite;
   box-shadow:
     inset 0 0 0 0.5px color-mix(in srgb, var(--text) 16%, transparent),
     0 6px 22px -6px var(--vv-glow);
+  transition: transform 700ms var(--vv-out);
 }
 :root[data-style='vivid'] .site-brand:hover .app-icon {
-  animation:
-    vv-spin 900ms var(--spring) both,
-    vv-float 5s ease-in-out infinite;
-}
-@keyframes vv-float {
-  50% {
-    translate: 0 -3px;
-  }
-}
-@keyframes vv-spin {
-  from {
-    transform: perspective(300px) rotateY(0);
-  }
-  to {
-    transform: perspective(300px) rotateY(360deg);
-  }
+  transform: perspective(300px) rotateY(180deg) scale(1.06);
 }
 :root[data-style='vivid'] .site-account {
   position: relative;
@@ -293,7 +429,11 @@
     var(--site-2, var(--accent)),
     var(--site-1, var(--accent))
   );
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  -webkit-mask: radial-gradient(
+    closest-side,
+    transparent calc(100% - 2.5px),
+    #000 calc(100% - 2px)
+  );
   mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
   animation: vv-rotate 4s linear infinite;
   pointer-events: none;
@@ -309,44 +449,62 @@
   }
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons: the main one flows and catches a sheen, all of them spring ---------- */
 :root[data-style='vivid'] .button-primary {
-  background-image: linear-gradient(
-    120deg,
-    var(--accent),
-    color-mix(in srgb, var(--accent) 70%, var(--site-1, var(--accent))),
-    var(--accent)
-  );
-  background-size: 220% 100%;
+  background-image:
+    linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 38%) 50%, transparent 65%),
+    linear-gradient(
+      120deg,
+      var(--accent),
+      color-mix(in srgb, var(--accent) 65%, var(--site-1, var(--accent))),
+      var(--accent)
+    );
+  background-size:
+    250% 100%,
+    220% 100%;
+  background-position:
+    150% 0,
+    0 0;
+  background-repeat: no-repeat;
   animation: vv-flow 6s ease-in-out infinite;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 8px 24px -8px var(--vv-glow);
 }
 @keyframes vv-flow {
   50% {
-    background-position: 100% 0;
+    background-position:
+      150% 0,
+      100% 0;
   }
 }
 :root[data-style='vivid'] .button-primary:hover:not(:disabled) {
   animation:
     vv-flow 6s ease-in-out infinite,
-    vv-pulse 1.6s ease-in-out infinite;
+    vv-sweep 900ms var(--vv-out) both;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 14px 36px -8px var(--vv-glow);
 }
-@keyframes vv-pulse {
-  0%,
-  100% {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 20%),
-      0 6px 18px -4px var(--vv-glow);
+@keyframes vv-sweep {
+  from {
+    background-position:
+      150% 0,
+      0 0;
   }
-  50% {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 20%),
-      0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent),
-      0 10px 34px -4px var(--vv-glow);
+  to {
+    background-position:
+      -50% 0,
+      0 0;
   }
+}
+:root[data-style='vivid'] :is(.button, .icon-button):active:not(:disabled) {
+  scale: 0.95;
 }
 :root[data-style='vivid'] .button-secondary:hover:not(:disabled),
 :root[data-style='vivid'] .button-danger:hover:not(:disabled) {
-  box-shadow: 0 8px 22px -10px var(--vv-glow);
+  box-shadow: 0 10px 26px -12px var(--vv-glow);
 }
 :root[data-style='vivid'] .site-fab-button {
   animation: vv-breathe 3.6s ease-in-out infinite;
@@ -355,7 +513,7 @@
   50% {
     box-shadow:
       0 10px 30px -6px var(--vv-glow),
-      0 0 0 6px color-mix(in srgb, var(--site-1, var(--accent)) 12%, transparent);
+      0 0 0 7px color-mix(in srgb, var(--site-1, var(--accent)) 12%, transparent);
   }
 }
 
@@ -366,39 +524,31 @@
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--site-1, var(--accent)) 16%, transparent),
     0 8px 26px -10px var(--vv-glow);
-  animation: vv-focus 2.4s ease-in-out infinite;
-}
-@keyframes vv-focus {
-  50% {
-    box-shadow:
-      0 0 0 6px color-mix(in srgb, var(--site-1, var(--accent)) 10%, transparent),
-      0 8px 30px -8px var(--vv-glow);
-  }
 }
 :root[data-style='vivid'] input[type='checkbox']:checked,
 :root[data-style='vivid'] .task-check[aria-checked='true'],
 :root[data-style='vivid'] .task-check[aria-pressed='true'] {
-  animation: vv-pop 520ms var(--spring-bounce);
+  animation: vv-pop 560ms var(--spring-bounce);
 }
 @keyframes vv-pop {
   40% {
     scale: 1.35;
-    filter: drop-shadow(0 0 8px var(--vv-glow));
+    filter: drop-shadow(0 0 10px var(--vv-glow));
   }
 }
 
 /* ---------- Rows slide, links draw an underline ---------- */
 :root[data-style='vivid'] :is(.task-row, .folder-row, .setting-row) {
   transition:
-    translate 360ms var(--spring),
+    translate 420ms var(--vv-out),
     background-color 220ms ease;
 }
 :root[data-style='vivid'] :is(.task-row, .folder-row):hover {
-  translate: 4px 0;
+  translate: 5px 0;
 }
 :root[data-style='vivid'] .main-content p a[href]:not(.button) {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: background-size 380ms var(--spring);
+  transition: background-size 420ms var(--vv-out);
 }
 :root[data-style='vivid'] .main-content p a[href]:not(.button):hover {
   background-size: 100% 1px;
@@ -406,18 +556,18 @@
 
 /* ---------- Overlays: spring in from deeper, with a stronger blur behind ---------- */
 :root[data-style='vivid'] .dialog[open] {
-  animation: vv-dialog 560ms var(--spring-bounce) both;
+  animation: vv-dialog 600ms var(--spring-bounce) both;
 }
 @keyframes vv-dialog {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.92);
+    transform: translateY(26px) scale(0.92);
     filter: blur(8px);
   }
 }
 :root[data-style='vivid'] .dialog[open]::backdrop {
-  background: rgb(0 0 0 / 30%);
-  backdrop-filter: blur(10px) saturate(1.4);
+  background: rgb(0 0 0 / 32%);
+  backdrop-filter: blur(12px) saturate(1.4);
 }
 :root[data-style='vivid'] [data-sonner-toast].chronicle-toast {
   box-shadow:
@@ -430,6 +580,11 @@
   animation:
     empty-pop var(--dur-slow) var(--spring-bounce) both,
     vv-float 4s 0.8s ease-in-out infinite;
+}
+@keyframes vv-float {
+  50% {
+    translate: 0 -4px;
+  }
 }
 :root[data-style='vivid'] .skeleton-bone {
   background:
@@ -455,11 +610,44 @@
       0 0;
   }
 }
-:root[data-style='vivid'] .brand-mark {
-  animation: vv-hue 8s linear infinite;
-}
-@keyframes vv-hue {
-  50% {
-    box-shadow: 0 0 18px var(--vv-glow);
+
+/* ---------- Phones and tablets: the same canvas, lighter ----------
+   No hover there, so no rim light, tilt or ring: a press lights a card instead, and the
+   glass blurs less so scrolling stays smooth. */
+@media (hover: none) and (pointer: coarse) {
+  :root[data-style='vivid'] {
+    --vv-blur: 16px;
+  }
+  :root[data-style='vivid'] .app-shell .page-header h1 {
+    font-size: clamp(32px, 9vw, 42px);
+  }
+  :root[data-style='vivid']
+    :is(
+      .panel,
+      .habit-card,
+      .challenge-card,
+      .lab-card,
+      .relic-card,
+      .hub-card,
+      .overview-card,
+      .quest-card,
+      .site-tile,
+      .note-card,
+      .lm-card,
+      .style-card,
+      .stat-card
+    ):active {
+    scale: 0.985;
+    box-shadow:
+      inset 0 1px 0 var(--vv-edge),
+      0 0 0 1px color-mix(in srgb, var(--site-1, var(--accent)) 45%, transparent),
+      0 18px 44px -20px var(--vv-glow);
+    transition:
+      scale 160ms ease-out,
+      box-shadow 160ms ease-out;
+  }
+  .vivid-curtain.is-lifting,
+  .vivid-curtain.is-lifting span {
+    animation-duration: 640ms;
   }
 }
