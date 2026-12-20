@@ -290,6 +290,10 @@
   background: color-mix(in srgb, var(--site) 13%, transparent);
 }
 .site-account {
+  /* a grid, not a line of text: the box is exactly the avatar, with no strut below it
+     (fonts or Windows scaling could otherwise make it taller and the vivid ring oval) */
+  display: grid;
+  place-items: center;
   margin-left: auto;
   border-radius: 50%;
 }

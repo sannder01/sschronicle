@@ -149,7 +149,8 @@ function useCursorRing(ref, enabled) {
     const tick = () => {
       rx += (x - rx) * 0.2
       ry += (y - ry) * 0.2
-      ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`
+      // position goes in translate, not transform: the hover scale must not scale the offset too
+      ring.style.translate = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`
       frame = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(tick) : 0
     }
     const onMove = (event) => {

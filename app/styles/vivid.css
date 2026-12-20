@@ -238,6 +238,7 @@
   border-radius: 50%;
   mix-blend-mode: difference;
   pointer-events: none;
+  will-change: translate;
   opacity: 0;
   transition:
     opacity 240ms ease,
