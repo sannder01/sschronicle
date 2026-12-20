@@ -28,6 +28,16 @@ test('interface styles switch from Profile and the terminal command line drives 
   await expect(root).toHaveAttribute('data-style', 'vivid')
   await expect(page.locator('.vivid-paint canvas')).toHaveCount(1)
 
+  // vivid has its own full-screen menu of every space: it opens, leads on and closes on Escape
+  const all = page.locator('.site-header').getByRole('button', { name: 'Все разделы' })
+  await all.click()
+  await expect(all).toHaveAttribute('aria-expanded', 'true')
+  const sheet = page.getByRole('list', { name: 'Все разделы' })
+  await expect(sheet.getByRole('link', { name: 'Кабинет' })).toHaveAttribute('aria-current', 'page')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.vm-overlay')).toHaveCount(0)
+  await expect(all).toBeFocused()
+
   // terminal: the choice survives a reload, painted before React loads
   await page.locator('[data-style-card="terminal"]').click()
   await expect(root).toHaveAttribute('data-style', 'terminal')

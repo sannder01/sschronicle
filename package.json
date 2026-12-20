@@ -17,7 +17,9 @@
     "test:db": "node scripts/test-database.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "@google/model-viewer": "^4.4.0",
     "@tiptap/core": "3.31.4",
     "@tiptap/extension-highlight": "3.31.4",

@@ -11,8 +11,10 @@ import { useApp } from '../AppContext'
 import { SITES } from '../sites'
 import { OPEN_ALL_SPACES } from './SiteDock'
 
-// GSAP comes only with the bubble menu; the plain style uses PlainMenu and never loads it
+// each style loads only its own menu: GSAP comes only with the bubble menu (soft, terminal),
+// the vivid sheet is pure CSS, and the plain style's PlainMenu is the lightest of all
 const BubbleMenu = dynamic(() => import('../vendor/react-bits/BubbleMenu'))
+const VividMenu = dynamic(() => import('./VividMenu'))
 
 // a small alternating tilt keeps the pills playful without turning them into a mess
 const TILT = [-4, 3, -2, 4, -3, 2]
@@ -84,6 +86,8 @@ export default function SiteHeader({ site, user, t }) {
         )}
         {style === 'plain' ? (
           <PlainMenu current={site.key} openEvent={OPEN_ALL_SPACES} t={t} />
+        ) : style === 'vivid' ? (
+          <VividMenu current={site.key} openEvent={OPEN_ALL_SPACES} t={t} />
         ) : (
           <BubbleMenu
             className="site-bubbles"
