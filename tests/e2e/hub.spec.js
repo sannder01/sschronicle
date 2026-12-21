@@ -98,6 +98,8 @@ test('in vivid a tilted card lets go once a scroll slides it from under a still 
     await page.mouse.wheel(0, 420)
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200)
     await expect(card).not.toHaveClass(/vv-hot/)
+    // and the card that slid under the mouse waits for it to move before it tilts
+    await expect(page.locator('.vv-hot')).toHaveCount(0)
   } finally {
     await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft' } })
   }

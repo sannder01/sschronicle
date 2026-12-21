@@ -179,7 +179,8 @@
 .app-shell[data-workspace] .main-content {
   padding-bottom: 28px;
 }
-.main-content.notes-main {
+/* as specific as the workspace rule above, so its bottom padding does not cut the notes short */
+.app-shell .main-content.notes-main {
   max-width: none;
   padding: 0;
   height: calc(100dvh - var(--header-h));
@@ -574,8 +575,10 @@
   .app-shell[data-workspace] .main-content {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
-  .main-content.notes-main {
+  .app-shell .main-content.notes-main {
     padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    /* the room kept for the round button wears the notes' own ground, not the paint behind */
+    background: var(--bg);
   }
 }
 

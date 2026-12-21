@@ -108,12 +108,30 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  padding: 7px 0;
-  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  padding: 5px 0;
   font-size: 14px;
+}
+.hub-todo li + li {
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+}
+.hub-todo li:first-child {
+  padding-top: 0;
 }
 .hub-todo li:last-child {
   padding-bottom: 0;
+}
+/* the tasks sit beside the count, so the card stays as tall as the rest of its row */
+.hub-card .border-glow-inner:has(> .hub-todo) {
+  display: grid;
+  grid-template-columns: minmax(min-content, max-content) minmax(150px, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 24px;
+}
+.border-glow-inner:has(> .hub-todo) > .hub-widget-link {
+  grid-column: 1 / -1;
+}
+.border-glow-inner > .hub-todo {
+  align-self: start;
 }
 .hub-todo-title {
   flex: 1;
@@ -165,9 +183,14 @@
   border-color: var(--site-1);
   background: var(--site-1);
 }
+/* one row of marks: the rest wait in Habits, and the card keeps its row's height */
 .hub-habits {
   flex-wrap: wrap;
   gap: 6px;
+  max-height: 34px;
+  margin: -3px;
+  padding: 3px;
+  overflow: hidden;
 }
 .hub-habits li {
   min-width: 0;
@@ -474,6 +497,10 @@
   }
   .hub-card .border-glow-inner {
     padding: 15px 16px;
+  }
+  /* a phone has no room beside the count: the tasks go under it */
+  .hub-card .border-glow-inner:has(> .hub-todo) {
+    display: flex;
   }
   .hub-number {
     font-size: 38px;

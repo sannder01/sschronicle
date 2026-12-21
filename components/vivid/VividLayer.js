@@ -120,10 +120,9 @@ function usePointerEffects(enabled) {
     }
     const update = () => {
       frame = 0
-      if (!last) return
-      const { x: px, y: py } = last,
-        found = last.target ?? document.elementFromPoint(px, py),
-        target = found instanceof Element ? found : null
+      const event = last
+      if (!event) return
+      const target = event.target instanceof Element ? event.target : null
       const card = target?.closest(SPOT) || null
       if (card !== spot) {
         resetSpot()
@@ -136,8 +135,8 @@ function usePointerEffects(enabled) {
       }
       if (card) {
         const box = card.getBoundingClientRect(),
-          x = px - box.left,
-          y = py - box.top
+          x = event.clientX - box.left,
+          y = event.clientY - box.top
         card.style.setProperty('--vv-x', `${x}px`)
         card.style.setProperty('--vv-y', `${y}px`)
         if (card.matches(TILT) && box.width < 640 && box.height < 520) {
@@ -151,8 +150,8 @@ function usePointerEffects(enabled) {
         magnet = pull
         const box = pull.getBoundingClientRect()
         if (box.width < 360) {
-          const dx = px - (box.left + box.width / 2),
-            dy = py - (box.top + box.height / 2)
+          const dx = event.clientX - (box.left + box.width / 2),
+            dy = event.clientY - (box.top + box.height / 2)
           pull.style.setProperty('--vv-mx', `${Math.max(-7, Math.min(7, dx * 0.25)).toFixed(1)}px`)
           pull.style.setProperty('--vv-my', `${Math.max(-5, Math.min(5, dy * 0.3)).toFixed(1)}px`)
         }
@@ -160,18 +159,20 @@ function usePointerEffects(enabled) {
     }
     const onMove = (event) => {
       if (event.pointerType && event.pointerType !== 'mouse') return
-      last = { x: event.clientX, y: event.clientY, target: event.target }
+      last = event
       if (!frame) frame = requestAnimationFrame(update)
     }
-    // a scroll slides the page under a still mouse and sends no pointermove:
-    // without a fresh look the card that tilted stays tilted, away from the pointer
+    // a scroll slides the page under a still mouse and sends no pointermove: the card
+    // that tilted lets go, and nothing tilts again until the mouse moves
     const onScroll = () => {
-      if (!last) return
-      last = { x: last.x, y: last.y, target: null }
-      if (!frame) frame = requestAnimationFrame(update)
+      if (!spot && !magnet && !frame) return
+      cancelAnimationFrame(frame)
+      frame = 0
+      last = null
+      resetSpot()
+      resetMagnet()
     }
     const onLeave = () => {
-      last = null
       resetSpot()
       resetMagnet()
     }
