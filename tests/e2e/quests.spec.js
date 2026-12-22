@@ -77,6 +77,44 @@ test('daily quests are tasks, any task trains its stat, rerolls and XP', async (
   await blair.dispose()
 })
 
+test('daily quests have their own group in Tasks and can be switched off', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  const blair = await client(playwright, 'b')
+  await call(blair, '/api/profile', 'PATCH', { settings: { daily_quests: 'no' } }, 400)
+  const own = await call(blair, '/api/tasks', 'POST', { title: unique('Своя задача') }, 201)
+  const { daily } = await call(blair, '/api/quests')
+  await call(blair, `/api/tasks/${daily[0].id}`, 'PATCH', { completed: true })
+  await login(context, 'b')
+  await page.goto('/app/tasks')
+  const group = page.getByRole('region', { name: 'Задания дня' })
+  await expect(group.locator('.task-row')).toHaveCount(2)
+  await expect(page.locator('.task-row', { hasText: own.title })).toBeVisible()
+  await expect(group.locator('.task-row', { hasText: own.title })).toHaveCount(0)
+
+  await group.getByRole('button', { name: 'Отключить' }).click()
+  await expect(group).toHaveCount(0)
+  await expect(page.locator('.task-row', { hasText: own.title })).toBeVisible()
+  // off everywhere: nothing is dealt again, the finished quest keeps its place and XP
+  await call(blair, '/api/hub')
+  const off = await call(blair, '/api/quests')
+  expect(off.daily_enabled).toBe(false)
+  expect(off.daily.map((q) => q.id)).toEqual([daily[0].id])
+  await page.goto('/app/progress')
+  await expect(page.getByText('Отключены: Chronicle не добавляет свои задания')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Включить' }).click()
+  await expect(page.locator('.quest-list:not(.compact) .quest-check')).toHaveCount(3)
+  const on = await call(blair, '/api/quests')
+  expect(new Set(on.daily.map((q) => q.quest_template)).size).toBe(3)
+  // the next test starts with three open quests
+  await call(blair, `/api/tasks/${daily[0].id}`, 'PATCH', { completed: false })
+  await call(blair, `/api/tasks/${own.id}`, 'DELETE')
+  await blair.dispose()
+})
+
 test('the progress page shows quests, tasks, stats, days and relics', async ({ page, context }) => {
   await login(context, 'b')
   await page.goto('/app/progress')

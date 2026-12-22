@@ -8,7 +8,7 @@ export function TasksProvider({ children }) {
     [folders, setFolders] = useState([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(null)
-  const { refreshProfile } = useApp(),
+  const { refreshProfile, setProfile } = useApp(),
     generation = useRef(0)
   const reload = useCallback(async () => {
     const current = ++generation.current
@@ -61,6 +61,13 @@ export function TasksProvider({ children }) {
     setTasks((items) => items.filter((item) => item.id !== id))
     refreshProfile()
   }
+  /** Switches Chronicle's own daily quests on or off; the server adds or removes today's. */
+  async function setDailyQuests(on) {
+    setProfile(
+      await api('/api/profile', { method: 'PATCH', body: { settings: { daily_quests: on } } }),
+    )
+    await reload()
+  }
   async function saveFolder(folder) {
     const { id, ...body } = folder
     await api(id ? `/api/folders/${id}` : '/api/folders', {
@@ -83,6 +90,7 @@ export function TasksProvider({ children }) {
         reload,
         saveTask,
         deleteTask,
+        setDailyQuests,
         saveFolder,
         deleteFolder,
       }}

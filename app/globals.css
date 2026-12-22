@@ -1107,6 +1107,23 @@ small {
   display: flex;
   gap: 8px;
 }
+.list-group-action {
+  margin: -4px -8px -4px auto;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.list-group-action:hover:not(:disabled) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.list-group-action:disabled {
+  opacity: 0.5;
+}
 .task-row {
   display: flex;
   align-items: center;

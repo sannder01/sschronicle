@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { useApp } from '@/components/AppContext'
 import { Button, EmptyState, LoadingState, ErrorState, Select } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -26,16 +27,19 @@ const FILTERS = {
   upcoming: (task, today) => !task.completed && task.due_date?.slice(0, 10) > today,
   completed: (task) => task.completed,
 }
+/** Daily quests are written by Chronicle; everything else is the user's own (or from the LMS). */
+const isQuest = (task) => task.quest_slot != null
 const WEIGHT = { high: 0, medium: 1, low: 2 }
 
 export default function TasksPage() {
   const { t, user, settings, language, notify } = useApp(),
-    { tasks, folders, loading, error, reload } = useTasks()
+    { tasks, folders, loading, error, reload, setDailyQuests } = useTasks()
   const [filter, setFilter] = useState('active'),
     [folder, setFolder] = useState('all'),
     [search, setSearch] = useState(''),
     [editing, setEditing] = useState(null),
     [folderEdit, setFolderEdit] = useState(null),
+    [switching, setSwitching] = useState(false),
     segmentedRef = useRef(null)
   // a task picked in quick search: its editor opens once the list is in (?task=id or an event)
   const wanted = useRef(null),
@@ -86,8 +90,9 @@ export default function TasksPage() {
       ),
     [tasks, filter, folder, shownFolders, search, today],
   )
-  const { overdue, regular } = useMemo(() => {
-    const late = visible
+  const { quests, overdue, regular } = useMemo(() => {
+    const own = visible.filter((task) => !isQuest(task))
+    const late = own
       .filter((task) => isOverdueTask(task, today))
       .sort((a, b) => a.due_date.localeCompare(b.due_date))
     // a day reads by the clock and importance; the full list keeps the newest on top
@@ -99,13 +104,53 @@ export default function TasksPage() {
       (b.created_at || '').localeCompare(a.created_at || '') || Number(b.id) - Number(a.id)
     const finished = (a, b) => (b.completed_at || '').localeCompare(a.completed_at || '')
     return {
+      quests: visible
+        .filter(isQuest)
+        .sort((a, b) => b.quest_day.localeCompare(a.quest_day) || a.quest_slot - b.quest_slot),
       overdue: late,
-      regular: visible
+      regular: own
         .filter((task) => !isOverdueTask(task, today))
         .sort(filter === 'active' ? newest : filter === 'completed' ? finished : byDay),
     }
   }, [visible, filter, today])
   const folderId = !['all', 'none'].includes(folder) ? Number(folder) : null
+  async function switchQuests(on) {
+    setSwitching(true)
+    try {
+      await setDailyQuests(on)
+      if (on) toast.success(t('Задания дня включены', 'Daily quests are on'))
+      else
+        toast.success(t('Задания дня отключены', 'Daily quests are off'), {
+          description: t('Включить можно и в профиле', 'You can also turn them on in Profile'),
+          action: { label: t('Вернуть', 'Undo'), onClick: () => switchQuests(true) },
+        })
+    } catch {
+      notify(t('Не удалось сохранить', 'Could not save'), 'error')
+    } finally {
+      setSwitching(false)
+    }
+  }
+  const questRows = quests.length > 0 && (
+    <section aria-label={t('Задания дня', 'Daily quests')}>
+      <div className="list-group-label">
+        {t('Задания дня от Chronicle', 'Daily quests from Chronicle')}
+        <span>{quests.length}</span>
+        {settings.daily_quests && filter !== 'completed' && (
+          <button
+            type="button"
+            className="list-group-action"
+            disabled={switching}
+            onClick={() => switchQuests(false)}
+          >
+            {t('Отключить', 'Turn off')}
+          </button>
+        )}
+      </div>
+      {quests.map((task) => (
+        <TaskRow key={task.id} task={task} onEdit={setEditing} />
+      ))}
+    </section>
+  )
   const lateRows = overdue.length > 0 && (
     <>
       <div className="list-group-label danger-text">
@@ -221,12 +266,13 @@ export default function TasksPage() {
             />
           ) : (
             <>
+              {filter !== 'completed' && questRows}
               {filter !== 'active' && lateRows}
               {regular.length > 0 && (
                 <>
-                  {overdue.length > 0 && filter === 'today' && (
+                  {(quests.length > 0 || (overdue.length > 0 && filter === 'today')) && (
                     <div className="list-group-label">
-                      {t('Сегодня', 'Today')}
+                      {t('Мои задачи', 'My tasks')}
                       <span>{regular.length}</span>
                     </div>
                   )}
@@ -236,6 +282,7 @@ export default function TasksPage() {
                 </>
               )}
               {filter === 'active' && lateRows}
+              {filter === 'completed' && questRows}
             </>
           )}
         </section>

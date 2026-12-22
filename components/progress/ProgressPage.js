@@ -6,6 +6,7 @@ import { api } from '@/lib/client'
 import { addDays, displayDate } from '@/lib/dates'
 import { DAILY_COMBO_XP, STATS, STAT_INFO, XP_BY_PRIORITY, renderQuest } from '@/lib/quests'
 import { useApp } from '../AppContext'
+import { useTasks } from '../tasks/TasksContext'
 import { useMotionOff } from '../motion'
 import Icon from '../Icon'
 import { plural } from '../plural'
@@ -191,6 +192,7 @@ function CustomQuestForm({ onAdd, t }) {
 
 export default function ProgressPage() {
   const { profile, profileError, refreshProfile, t, language, style } = useApp()
+  const { setDailyQuests } = useTasks()
   const motionOff = useMotionOff()
   const [board, setBoard] = useState(null),
     [error, setError] = useState(null),
@@ -424,50 +426,75 @@ export default function ProgressPage() {
 
       {board && (
         <>
-          <section className="progress-section">
-            <div className="section-head">
-              <div>
-                <h2>{t('Задания дня', 'Daily quests')}</h2>
-                <p className="muted">
-                  {t(
-                    'Новые каждый день, и они же лежат в «Задачах». Первое всегда на самую слабую характеристику.',
-                    'New every day, and they are in Tasks too. The first one always trains your weakest stat.',
+          {!board.daily_enabled && (
+            <section className="progress-section">
+              <div className="section-head">
+                <div>
+                  <h2>{t('Задания дня', 'Daily quests')}</h2>
+                  <p className="muted">
+                    {t(
+                      'Отключены: Chronicle не добавляет свои задания',
+                      'Off: Chronicle does not add its own quests',
+                    )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="button button-ghost"
+                  disabled={busy === 'daily'}
+                  onClick={() => run('daily', () => setDailyQuests(true))}
+                >
+                  {t('Включить', 'Turn on')}
+                </button>
+              </div>
+            </section>
+          )}
+          {board.daily_enabled && (
+            <section className="progress-section">
+              <div className="section-head">
+                <div>
+                  <h2>{t('Задания дня', 'Daily quests')}</h2>
+                  <p className="muted">
+                    {t(
+                      'Новые каждый день, и они же лежат в «Задачах». Первое всегда на самую слабую характеристику.',
+                      'New every day, and they are in Tasks too. The first one always trains your weakest stat.',
+                    )}
+                  </p>
+                </div>
+                <div
+                  className={`combo-meter${dailyDone === board.daily.length ? ' full' : ''}`}
+                  aria-label={t(
+                    `Выполнено ${dailyDone} из ${board.daily.length}`,
+                    `${dailyDone} of ${board.daily.length} done`,
                   )}
-                </p>
+                >
+                  {board.daily.map((q) => (
+                    <i key={q.id} className={q.completed ? 'on' : ''} />
+                  ))}
+                  <span>
+                    {dailyDone === board.daily.length
+                      ? t(`Комбо +${DAILY_COMBO_XP}`, `Combo +${DAILY_COMBO_XP}`)
+                      : `${dailyDone}/${board.daily.length}`}
+                  </span>
+                </div>
               </div>
-              <div
-                className={`combo-meter${dailyDone === board.daily.length ? ' full' : ''}`}
-                aria-label={t(
-                  `Выполнено ${dailyDone} из ${board.daily.length}`,
-                  `${dailyDone} of ${board.daily.length} done`,
-                )}
-              >
-                {board.daily.map((q) => (
-                  <i key={q.id} className={q.completed ? 'on' : ''} />
+              <div className="quest-list">
+                {board.daily.map((quest) => (
+                  <QuestCard
+                    key={quest.id}
+                    quest={quest}
+                    language={language}
+                    t={t}
+                    weak={quest.quest_slot === 0}
+                    busy={busy === quest.id}
+                    canReroll={board.rerolls_left > 0}
+                    onToggle={toggle}
+                    onReroll={reroll}
+                  />
                 ))}
-                <span>
-                  {dailyDone === board.daily.length
-                    ? t(`Комбо +${DAILY_COMBO_XP}`, `Combo +${DAILY_COMBO_XP}`)
-                    : `${dailyDone}/${board.daily.length}`}
-                </span>
               </div>
-            </div>
-            <div className="quest-list">
-              {board.daily.map((quest) => (
-                <QuestCard
-                  key={quest.id}
-                  quest={quest}
-                  language={language}
-                  t={t}
-                  weak={quest.quest_slot === 0}
-                  busy={busy === quest.id}
-                  canReroll={board.rerolls_left > 0}
-                  onToggle={toggle}
-                  onReroll={reroll}
-                />
-              ))}
-            </div>
-          </section>
+            </section>
+          )}
 
           <section className="progress-section">
             <div className="section-head">

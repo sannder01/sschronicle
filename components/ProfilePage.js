@@ -10,6 +10,7 @@ import AiKeyPanel from './AiKeyPanel'
 import { ACCENTS } from './accents'
 import { STYLES, PC_ONLY, styleOf } from './styles'
 import { SITES, MOBILE_KEYS } from './sites'
+import { useTasks } from './tasks/TasksContext'
 import { api, clearPrivateCache } from '@/lib/client'
 
 export default function ProfilePage() {
@@ -25,6 +26,7 @@ export default function ProfilePage() {
     notify,
     touch,
   } = useApp()
+  const { reload: reloadTasks } = useTasks()
   const [name, setName] = useState(user.name || ''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -410,6 +412,26 @@ export default function ProfilePage() {
                 checked={settings.reduce_transparency}
                 disabled={busy}
                 onChange={(e) => update({ settings: { reduce_transparency: e.target.checked } })}
+              />
+            </label>
+            <label className="setting-row">
+              <span>
+                {t('Задания дня', 'Daily quests')}
+                <small>
+                  {t(
+                    'Chronicle сам добавляет три случайных задания в день',
+                    'Chronicle adds three random quests a day',
+                  )}
+                </small>
+              </span>
+              <input
+                type="checkbox"
+                checked={settings.daily_quests}
+                disabled={busy}
+                onChange={async (e) => {
+                  await update({ settings: { daily_quests: e.target.checked } })
+                  reloadTasks()
+                }}
               />
             </label>
             <QuickSpaces

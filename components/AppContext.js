@@ -20,6 +20,7 @@ const defaults = {
   timezone: 'UTC',
   animations: true,
   reduce_transparency: false,
+  daily_quests: true,
   accent: 'graphite',
   style: 'soft',
 }

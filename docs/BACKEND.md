@@ -16,7 +16,7 @@
 
 - `GET /api/profile`: `{user,settings,stats,telegram}`. User содержит `id,name,email,image,avatar_id,google_image,created_at`; OAuth-токены и данные сессии не возвращаются.
 - `PATCH /api/profile`: частичное `{name,avatar_id,settings}`; ответ — полный профиль. Аватары `blue`, `green`, `purple`, `orange`; `null` возвращает фото Google.
-- `settings`: `theme: light|dark|system`, `language: ru|en`, IANA `timezone`, `animations: boolean`, `reduce_transparency: boolean`. Настройки объединяются с существующими в PostgreSQL. По умолчанию UTC, системная тема, RU, анимации включены, уменьшение прозрачности выключено.
+- `settings`: `theme: light|dark|system`, `language: ru|en`, IANA `timezone`, `animations: boolean`, `reduce_transparency: boolean`, `daily_quests: boolean` (`false`: Chronicle не добавляет задания дня, открытые удаляются, выполненные и их XP остаются). Настройки объединяются с существующими в PostgreSQL. По умолчанию UTC, системная тема, RU, анимации включены, уменьшение прозрачности выключено.
 - `DELETE /api/profile/sessions`: завершает другие сессии, сохраняя сессию из текущего cookie.
 - `GET /api/profile/export`: согласованный JSON-снимок своих данных в транзакции repeatable read. Включает старые данные удалённого раздела питания/веса, если таблицы существуют. Не включает accounts, sessions, verification tokens, токены Telegram, chat ID и секреты.
 - `DELETE /api/profile/account`: `{confirmation:"DELETE"}` и Google-вход в последние 10 минут в текущей сессии. Иначе 403 `REAUTHENTICATION_REQUIRED`. Переход к Google с `prompt: login`, возврат в профиль и повторное явное подтверждение. У старых мигрированных сессий `authenticated_at=NULL`, поэтому они требуют повторного входа. Продление сессии не продлевает этот срок.
