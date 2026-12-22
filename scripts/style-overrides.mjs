@@ -1,6 +1,6 @@
 // Generates app/styles/plain-auto.css and app/styles/terminal-auto.css from every stylesheet
 // of the signed-in app: the same selectors, prefixed with the style, with flatter values.
-//   plain:    corners of 7px and more become 6px (pills and circles stay), soft drop shadows
+//   plain:    corners of more than 10px become 10px (pills and circles stay), soft drop shadows
 //             and backdrop blur go away
 //   terminal: every corner is square, soft drop shadows and backdrop blur go away
 // Rings drawn with a spread-only shadow (no blur) and inset shadows stay: they draw borders.
@@ -78,9 +78,9 @@ function radius(value, style) {
   let changed = false
   const next = value.replace(/(\d*\.?\d+)px/g, (match, n) => {
     const px = parseFloat(n)
-    if (px >= 7 && px < 90) {
+    if (px > 10 && px < 90) {
       changed = true
-      return '6px'
+      return '10px'
     }
     return match
   })

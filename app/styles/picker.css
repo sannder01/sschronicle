@@ -137,24 +137,24 @@
 
 /* Plain: white, hairlines, a blue link */
 [data-style-card='plain'] .style-preview {
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px #d1d9e0;
+  border-radius: 8px;
+  background: #f6f7f8;
+  box-shadow: inset 0 0 0 1px #e3e5e9;
 }
 [data-style-card='plain'] .style-preview i:nth-child(1) {
   inset: 0 0 auto;
   height: 16px;
-  background: #f6f8fa;
-  border-bottom: 1px solid #d1d9e0;
+  background: #fff;
+  border-bottom: 1px solid #e3e5e9;
 }
 [data-style-card='plain'] .style-preview i:nth-child(2) {
-  border-radius: 6px;
-  border: 1px solid #d1d9e0;
+  border-radius: 8px;
+  border: 1px solid #e3e5e9;
   background: #fff;
 }
 [data-style-card='plain'] .style-preview i:nth-child(3) {
   height: 6px;
-  background: #0969da;
+  background: #1b1e23;
   border-radius: 2px;
 }
 

@@ -195,6 +195,12 @@ export default function HubPage() {
     zone = settings.timezone || 'UTC',
     ru = language !== 'en'
 
+  // the plain style keeps cards blank until the counts come; if they never do, show the dashes
+  const [late, setLate] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), 4000)
+    return () => clearTimeout(timer)
+  }, [])
   const now = useMemo(() => new Date(), [])
   const hour = Number(
     new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: zone }).format(
@@ -300,7 +306,7 @@ export default function HubPage() {
   const S = SITE_BY_KEY
 
   return (
-    <div className="hub">
+    <div className="hub" data-loading={hub || late ? undefined : 'true'}>
       <section className="hub-hero">
         <p className="eyebrow">{dateLine}</p>
         {style === 'plain' ? (

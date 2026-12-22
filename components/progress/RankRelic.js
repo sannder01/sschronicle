@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 /**
  * The rank's Blender model, turnable with a finger or mouse. Falls back to its still render;
- * `still` (the plain style) keeps the render and never downloads model-viewer and three.js.
+ * `still` (the plain style) is just the rank's letter: no model, no picture, nothing to download.
  */
 export default function RankRelic({ rank, motionOff, label, still = false }) {
   const [ready, setReady] = useState(false)
@@ -15,12 +15,18 @@ export default function RankRelic({ rank, motionOff, label, still = false }) {
       alive = false
     }
   }, [still])
+  if (still)
+    return (
+      <div className="relic-letter" role="img" aria-label={label} style={{ '--glow': rank.glow }}>
+        {rank.letter}
+      </div>
+    )
   const poster = `/ranks/${rank.slug}.webp`
   const motion = motionOff ? {} : { 'auto-rotate': '', autoplay: '' }
   return (
     <div className="relic-stage" style={{ '--glow': rank.glow }}>
       <div className="relic-glow" aria-hidden="true" />
-      {ready && !still ? (
+      {ready ? (
         <model-viewer
           key={rank.slug}
           src={`/ranks/${rank.slug}.glb`}

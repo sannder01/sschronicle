@@ -13,7 +13,7 @@ export const STYLES = [
   {
     key: 'plain',
     name: ['Простой', 'Plain'],
-    about: ['Плоско и строго, как GitHub', 'Flat and strict, like GitHub'],
+    about: ['Чисто и быстро, без анимаций и 3D', 'Clean and fast, no motion or 3D'],
   },
   {
     key: 'terminal',

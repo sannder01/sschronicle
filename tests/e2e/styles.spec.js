@@ -67,6 +67,33 @@ test('interface styles switch from Profile and the terminal command line drives 
   expect(errors).toEqual([])
 })
 
+test('plain moves nothing and downloads no 3D, pictures of relics or motion library', async ({
+  page,
+  playwright,
+}) => {
+  const api = await client(playwright, 'b')
+  await call(api, '/api/profile', 'PATCH', { settings: { style: 'plain', animations: true } })
+  const heavy = []
+  page.on('request', (request) => {
+    if (
+      /\/ranks\/|\.glb|model-viewer|BellToggle|BubbleMenu|BlurText|VividLayer/.test(request.url())
+    )
+      heavy.push(request.url())
+  })
+  await page.goto('/app/progress')
+  await expect(page.locator('.relic-letter')).toBeVisible()
+  await expect(page.locator('.relic-card')).toHaveCount(8)
+  await expect(page.locator('.progress-page :is(img, canvas, model-viewer)')).toHaveCount(0)
+  await page.goto('/app/profile')
+  await expect(page.locator('[data-style-card="plain"] input')).toBeChecked()
+  await page.goto('/app')
+  await expect(page.locator('.hub:not([data-loading])')).toBeVisible()
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+  expect(heavy).toEqual([])
+  await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft' } })
+  await api.dispose()
+})
+
 test.describe('on a phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
 

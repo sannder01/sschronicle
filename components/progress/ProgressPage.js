@@ -671,10 +671,15 @@ export default function ProgressPage() {
           <div>
             <h2>{t('Ранги и реликвии', 'Ranks and relics')}</h2>
             <p className="muted">
-              {t(
-                'Ранг считается за сезон и с новым начинается сначала, а открытые реликвии остаются. Нажми на любую, чтобы рассмотреть её в 3D.',
-                'The rank is for one season and starts over with the next, while opened relics stay. Tap any to see it in 3D.',
-              )}
+              {style === 'plain'
+                ? t(
+                    'Ранг считается за сезон и с новым начинается сначала, а открытые реликвии остаются.',
+                    'The rank is for one season and starts over with the next, while opened relics stay.',
+                  )
+                : t(
+                    'Ранг считается за сезон и с новым начинается сначала, а открытые реликвии остаются. Нажми на любую, чтобы рассмотреть её в 3D.',
+                    'The rank is for one season and starts over with the next, while opened relics stay. Tap any to see it in 3D.',
+                  )}
             </p>
           </div>
         </div>
@@ -692,8 +697,16 @@ export default function ProgressPage() {
                   window.scrollTo({ top: 0, behavior: motionOff ? 'auto' : 'smooth' })
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/ranks/${r.slug}.webp`} alt="" width={160} height={160} loading="lazy" />
+                {style !== 'plain' && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`/ranks/${r.slug}.webp`}
+                    alt=""
+                    width={160}
+                    height={160}
+                    loading="lazy"
+                  />
+                )}
                 <strong>{r.letter}</strong>
                 <span className="relic-name">{t(r.ru, r.en)}</span>
                 <small>

@@ -1,45 +1,46 @@
-/* ---------- Plain: flat and strict, after GitHub (Primer) and the university LMS ----------
-   No glass, no glow, no motion. Hairline borders, 6px corners, a compact system font.
+/* ---------- Plain: flat and strict, a quiet page of white sheets ----------
+   No glass, no glow, no motion, no 3D. A soft grey canvas, white sheets with a hairline,
+   the system font, and each space's colour only on its icon and marks.
    Corners and shadows of every component are flattened in plain-auto.css (generated). */
 :root[data-style='plain'] {
-  --bg: #ffffff;
+  --bg: #f6f7f8;
   --surface: #ffffff;
-  --surface-2: #f6f8fa;
-  --text: #1f2328;
-  --muted: #59636e;
-  --border: #d1d9e0;
+  --surface-2: #f1f2f4;
+  --text: #1b1e23;
+  --muted: #626973;
+  --border: #e3e5e9;
   --danger: #d1242f;
   --shadow: none;
   --shadow-hover: none;
-  --radius: 6px;
+  --radius: 10px;
   --glass: #ffffff;
-  --glass-border: #d1d9e0;
+  --glass-border: #e3e5e9;
   --overlay-shadow: 0 1px 3px rgb(31 35 40 / 12%), 0 8px 24px rgb(66 74 83 / 12%);
   --focus-ring: 0 0 0 2px var(--accent);
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
 }
 :root[data-style='plain'][data-theme='dark'] {
-  --bg: #0d1117;
-  --surface: #0d1117;
-  --surface-2: #151b23;
-  --text: #f0f6fc;
-  --muted: #9198a1;
-  --border: #3d444d;
+  --bg: #111315;
+  --surface: #191b1f;
+  --surface-2: #23262b;
+  --text: #eceef1;
+  --muted: #9aa1ab;
+  --border: #2c3036;
   --danger: #f85149;
-  --glass: #151b23;
-  --glass-border: #3d444d;
-  --overlay-shadow: 0 0 0 1px #3d444d, 0 8px 24px rgb(1 4 9 / 85%);
+  --glass: #191b1f;
+  --glass-border: #2c3036;
+  --overlay-shadow: 0 8px 24px rgb(0 0 0 / 55%);
 }
 /* links and primary actions use a GitHub blue when the accent is black and white */
 :root[data-style='plain'][data-accent='graphite'],
 :root[data-style='plain'] [data-accent='graphite'] {
-  --accent: #1f2328;
+  --accent: #1b1e23;
   --link: #0969da;
 }
 :root[data-style='plain'][data-theme='dark'][data-accent='graphite'],
 :root[data-style='plain'][data-theme='dark'] [data-accent='graphite'] {
-  --accent: #f0f6fc;
+  --accent: #eceef1;
   --link: #4493f8;
 }
 :root[data-style='plain'] body {
@@ -53,10 +54,10 @@
 /* ---------- Type: smaller, plainer headings ---------- */
 :root[data-style='plain'] h1,
 :root[data-style='plain'] .app-shell .page-header h1 {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.25;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 :root[data-style='plain'] h2 {
   font-size: 16px;
@@ -78,9 +79,9 @@
 :root[data-style='plain'] .app-shell .page-header {
   align-items: center;
   padding-top: 0;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 :root[data-style='plain'] .page-subtitle {
   margin-top: 4px;
@@ -117,7 +118,7 @@
 /* ---------- Header: a flat bar with a bottom rule ---------- */
 :root[data-style='plain'] .site-header {
   --header-h: 60px;
-  background: var(--surface-2);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -130,23 +131,24 @@
 }
 :root[data-style='plain'] .app-icon,
 :root[data-style='plain'][data-theme='dark'] .app-icon {
-  background: var(--surface);
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1px var(--border);
+  background: color-mix(in srgb, var(--site-1) 14%, var(--surface));
+  color: color-mix(in srgb, var(--site-1) 62%, var(--text));
+  border-radius: 8px;
+  box-shadow: none;
 }
 :root[data-style='plain'] .brand-mark {
-  border-radius: 6px;
+  border-radius: 8px;
   box-shadow: none;
 }
 :root[data-style='plain'] .main-content {
-  padding-top: 24px;
+  padding-top: 28px;
 }
 
 /* ---------- Controls ---------- */
 :root[data-style='plain'] .button {
-  min-height: 32px;
-  padding: 5px 16px;
-  border-radius: 6px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
   filter: none;
@@ -160,7 +162,8 @@
   display: none;
 }
 :root[data-style='plain'] .button-secondary {
-  background: var(--surface-2);
+  background: var(--surface);
+  border-color: var(--border);
 }
 :root[data-style='plain'] .button-secondary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--text) 6%, var(--surface-2));
@@ -181,11 +184,11 @@
   color: #fff;
 }
 :root[data-style='plain'] .input {
-  min-height: 32px;
-  padding: 5px 12px;
+  min-height: 36px;
+  padding: 6px 12px;
   font-size: 14px;
   background: var(--surface);
-  box-shadow: inset 0 1px 0 rgb(208 215 222 / 20%);
+  box-shadow: none;
 }
 :root[data-style='plain'] .input:focus,
 :root[data-style='plain'] .input:focus-visible {
@@ -212,16 +215,16 @@
   border-radius: 6px;
 }
 
-/* ---------- The corner button: a plain square ---------- */
+/* ---------- The corner button: small and round ---------- */
 :root[data-style='plain'] .site-fab-button {
-  border-radius: 6px;
-  background: var(--surface-2);
+  border-radius: 50%;
+  background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  box-shadow: none;
+  box-shadow: 0 2px 8px rgb(20 24 30 / 10%);
 }
 :root[data-style='plain'] .site-fab-item {
-  border-radius: 6px;
+  border-radius: 50%;
   box-shadow: var(--overlay-shadow);
 }
 :root[data-style='plain'] .site-fab-label {
@@ -230,11 +233,11 @@
 
 /* ---------- Segmented controls and round header buttons become boxes ---------- */
 :root[data-style='plain'] .segmented {
-  border-radius: 6px;
-  padding: 0;
-  gap: 0;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 2px;
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow: none;
 }
 :root[data-style='plain'] .segmented button {
   border-radius: 6px;
@@ -242,9 +245,9 @@
 }
 :root[data-style='plain'] .segmented button.selected,
 :root[data-style='plain'] .segmented.has-indicator::before {
-  border-radius: 6px;
+  border-radius: 7px;
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow: 0 0 0 1px var(--border);
 }
 :root[data-style='plain'] .site-bubbles .toggle-bubble {
   border-radius: 6px;
@@ -267,4 +270,171 @@
 }
 :root[data-style='plain'] .cmdk-item[aria-selected='true'] {
   background: color-mix(in srgb, var(--link, var(--accent)) 12%, transparent);
+}
+
+/* ---------- Home: a compact board ---------- */
+:root[data-style='plain'] .hub {
+  gap: 32px;
+}
+:root[data-style='plain'] .hub-hero {
+  padding-top: 4px;
+}
+:root[data-style='plain'] .hub-hero .eyebrow {
+  margin-bottom: 6px;
+}
+:root[data-style='plain'] .hub-summary {
+  margin-top: 6px;
+  font-size: 15px;
+}
+:root[data-style='plain'] .hub-hero + * {
+  margin-top: -8px;
+}
+:root[data-style='plain'] .hub-grid {
+  gap: 12px;
+  grid-auto-rows: minmax(148px, auto);
+}
+:root[data-style='plain'] .hub-widget,
+:root[data-style='plain'] .hub-widget:hover,
+:root[data-style='plain'] .hub-index-item:active,
+:root[data-style='plain'] .relic-card:hover {
+  transform: none;
+}
+:root[data-style='plain'] .hub-widget-head {
+  font-weight: 600;
+}
+:root[data-style='plain'] .hub-number {
+  font-size: 34px;
+  font-weight: 650;
+}
+:root[data-style='plain'] .hub-unit {
+  font-size: 20px;
+}
+:root[data-style='plain'] .hub-date-weekday {
+  color: color-mix(in srgb, var(--site-1) 70%, var(--text));
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-style='plain'] .hub-date-day {
+  margin-top: 4px;
+  font-size: 40px;
+  font-weight: 600;
+}
+:root[data-style='plain'] .hub-date-month {
+  margin-top: 4px;
+}
+/* counts read as one quiet line, not as pills */
+:root[data-style='plain'] .hub-chips {
+  gap: 4px 14px;
+}
+:root[data-style='plain'] .hub-chips > span {
+  padding: 0;
+  background: none;
+  font-weight: 400;
+}
+:root[data-style='plain'] .hub-chips > .is-warning {
+  font-weight: 600;
+}
+:root[data-style='plain'] .hub-headline {
+  font-size: 17px !important;
+  letter-spacing: -0.01em !important;
+}
+:root[data-style='plain'] .hub-ring-value {
+  stroke: var(--site-1);
+}
+:root[data-style='plain'] .hub-bar {
+  height: 6px;
+}
+:root[data-style='plain'] .hub-bar > span {
+  background: var(--site-1);
+}
+/* no row of dashes while the counts are on their way: the cards fill in once */
+:root[data-style='plain']
+  .hub[data-loading]
+  :is(.hub-widget:not([data-site='calendar']) .hub-widget-body, .hub-summary) {
+  visibility: hidden;
+}
+:root[data-style='plain'] .hub-section-head h2 {
+  font-size: 18px;
+}
+:root[data-style='plain'] .hub-index-item {
+  padding: 12px 14px;
+  background: var(--surface);
+  border-color: var(--border);
+}
+:root[data-style='plain'] :is(.hub-index-item, .hub-widget):hover {
+  text-decoration: none !important;
+}
+
+/* ---------- Tasks: labels stay quiet, the text leads ---------- */
+:root[data-style='plain'] .list-group-label {
+  background: var(--surface-2);
+}
+:root[data-style='plain'] .task-quest-badge {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+:root[data-style='plain'] .quick-add-field {
+  background: var(--surface);
+}
+
+/* ---------- Ranks: letters instead of 3D relics ---------- */
+:root[data-style='plain'] .progress-page .progress-hero {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  padding: 24px;
+}
+:root[data-style='plain'] .progress-page .progress-hero::before,
+:root[data-style='plain'] .relic-card::before {
+  display: none;
+}
+.relic-letter {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  min-width: 96px;
+  height: 96px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--glow) 16%, var(--surface));
+  color: color-mix(in srgb, var(--glow) 45%, var(--text));
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+:root[data-style='plain'] .progress-track > div {
+  background: var(--text);
+}
+:root[data-style='plain'] .hero-info h2 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+:root[data-style='plain'] .relic-grid {
+  gap: 12px;
+}
+:root[data-style='plain'] .relic-card.current {
+  border-color: var(--text);
+  box-shadow: none;
+}
+:root[data-style='plain'] .relic-card.locked {
+  background: transparent;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  :root[data-style='plain'] h1,
+  :root[data-style='plain'] .app-shell .page-header h1 {
+    font-size: 24px;
+  }
+  :root[data-style='plain'] .progress-page .progress-hero {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 18px;
+  }
+  .relic-letter {
+    justify-self: start;
+    min-width: 64px;
+    height: 64px;
+    font-size: 28px;
+  }
 }

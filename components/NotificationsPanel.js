@@ -2,9 +2,12 @@
 // Profile → notifications on this device (web push): morning digest and deadline reminders.
 // On iPhone, web push only works from the app added to the Home Screen (iOS 16.4+).
 import { useCallback, useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { Button, Input, Select } from './ui'
-import BellToggle from './vendor/react-bits/BellToggle'
+import { useApp } from './AppContext'
 import { api } from '@/lib/client'
+// the bell brings the motion library with it: the plain style shows an ordinary button instead
+const BellToggle = dynamic(() => import('./vendor/react-bits/BellToggle'))
 
 function keyBytes(base64) {
   const pad = '='.repeat((4 - (base64.length % 4)) % 4)
@@ -137,6 +140,7 @@ function Reminders({ t, value, onChange }) {
 }
 
 export default function NotificationsPanel({ t }) {
+  const { style } = useApp()
   const [state, setState] = useState(null),
     [support, setSupport] = useState(null), // 'ok' | 'ios-install' | 'none'
     [here, setHere] = useState(false), // this device is subscribed
@@ -308,23 +312,35 @@ export default function NotificationsPanel({ t }) {
         </p>
       ) : (
         <div className="settings-actions">
-          <BellToggle
-            className="push-bell"
-            pressed={here}
-            disabled={busy}
-            onChange={(on) => (on ? enable() : disable())}
-            offLabel={t('Включить уведомления', 'Turn on notifications')}
-            onLabel={t('Уведомления включены', 'Notifications are on')}
-            label={
-              here
+          {style === 'plain' ? (
+            <Button
+              variant={here ? 'secondary' : 'primary'}
+              disabled={busy}
+              onClick={() => (here ? disable() : enable())}
+            >
+              {here
                 ? t('Выключить уведомления здесь', 'Turn notifications off here')
-                : t('Включить уведомления', 'Turn on notifications')
-            }
-            color="var(--text)"
-            background="color-mix(in srgb, var(--text) 7%, var(--surface))"
-            onColor="var(--on-accent)"
-            onBackground="var(--accent)"
-          />
+                : t('Включить уведомления', 'Turn on notifications')}
+            </Button>
+          ) : (
+            <BellToggle
+              className="push-bell"
+              pressed={here}
+              disabled={busy}
+              onChange={(on) => (on ? enable() : disable())}
+              offLabel={t('Включить уведомления', 'Turn on notifications')}
+              onLabel={t('Уведомления включены', 'Notifications are on')}
+              label={
+                here
+                  ? t('Выключить уведомления здесь', 'Turn notifications off here')
+                  : t('Включить уведомления', 'Turn on notifications')
+              }
+              color="var(--text)"
+              background="color-mix(in srgb, var(--text) 7%, var(--surface))"
+              onColor="var(--on-accent)"
+              onBackground="var(--accent)"
+            />
+          )}
           {here && (
             <Button disabled={busy} onClick={() => send('digest')}>
               {t('Прислать сводку сейчас', 'Send the summary now')}
