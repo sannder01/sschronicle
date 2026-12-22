@@ -4,7 +4,6 @@ import { parseQuickAdd } from '../lib/quick-add.js'
 import { nextDue } from '../lib/repeat.js'
 import { schedule, isKnown } from '../lib/review.js'
 import { seasonOf, seasonHistory } from '../lib/seasons.js'
-import { buildAgenda } from '../lib/agenda.js'
 import { isTodayTask } from '../lib/today.js'
 
 const today = '2026-12-22' // a Tuesday
@@ -149,34 +148,6 @@ test('seasons split the year and keep the finished ones', () => {
       ['2026-spring', 40],
     ],
   )
-})
-
-test('the day is one list: the clock first, late tasks on top of the rest', () => {
-  const day = buildAgenda({
-    today,
-    entries: [
-      { id: 5, title: 'Calculus', kind: 'study', start_min: 600, end_min: 650, done: true },
-    ],
-    tasks: [
-      { id: 1, title: 'Late', due_date: '2026-12-01', due_time: '08:00', priority: 'low' },
-      { id: 2, title: 'At nine', due_date: today, due_time: '09:00', priority: 'low' },
-      { id: 3, title: 'Any time', due_date: today, priority: 'high' },
-      { id: 4, title: 'Done', due_date: today, priority: 'high', completed: true },
-    ],
-    habits: [
-      { id: 7, name: 'Read', done: true },
-      { id: 8, name: 'Run', done: false },
-    ],
-  })
-  assert.deepEqual(
-    day.timed.map((item) => item.title),
-    ['At nine', 'Calculus'],
-  )
-  assert.deepEqual(
-    day.anytime.map((item) => item.title),
-    ['Late', 'Any time', 'Done', 'Run', 'Read'],
-  )
-  assert.equal(day.anytime[0].overdue, true)
 })
 
 test('"for today" means due, planned or late, and not finished', () => {

@@ -456,12 +456,6 @@
 :root[data-style='terminal'] .hub-card--plain {
     border-radius: 0
 }
-:root[data-style='terminal'] .today {
-    border-radius: 0
-}
-:root[data-style='terminal'] .today-dot::after {
-    border-radius: 0
-}
 :root[data-style='terminal'] .lab-search .input {
     border-radius: 0
 }

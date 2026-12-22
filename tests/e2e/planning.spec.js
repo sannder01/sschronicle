@@ -107,27 +107,38 @@ test('steps of a task are ticked from its row', async ({ page, playwright }) => 
   ).toContainText('1/2')
 })
 
-test('home shows the whole day, and its count is the one on Tasks', async ({
+test('home counts today like Tasks does and says how many cards to review', async ({
   page,
   playwright,
 }) => {
   const api = await client(playwright)
-  const title = unique('На сегодня')
   const today = await zoneToday(api)
-  await call(api, '/api/tasks', 'POST', { title, due_date: today, due_time: '23:55' }, 201)
-  await page.goto('/app')
-  const panel = page.getByRole('region', { name: 'План на сегодня' })
-  await expect(panel.getByText(title)).toBeVisible()
+  await call(api, '/api/tasks', 'POST', { title: unique('На сегодня'), due_date: today }, 201)
+  const exam = await call(
+    api,
+    '/api/learning/exams',
+    'POST',
+    { title: unique('Physics'), exam_date: addDays(today, 10) },
+    201,
+  )
+  await call(
+    api,
+    `/api/learning/exams/${exam.id}/cards`,
+    'POST',
+    { cards: [{ question: 'F = ?', answer: 'ma' }] },
+    201,
+  )
   const { tasks } = await call(api, '/api/hub')
+  await page.goto('/app')
+  await expect(page.locator('.hub-widget[data-site="tasks"] .hub-number')).toHaveText(
+    String(tasks.today_open),
+  )
+  await expect(page.locator('.hub-widget[data-site="learning"]')).toContainText('Повторить')
   await page.goto('/app/tasks')
   await expect(
     page.getByRole('button', { name: `Сегодня ${tasks.today_open}`, exact: true }),
   ).toBeVisible()
-  await page.goto('/app')
-  await panel.getByRole('button', { name: `Готово: ${title}`, exact: true }).click()
-  await expect
-    .poll(async () => (await call(api, '/api/tasks')).find((x) => x.title === title).completed)
-    .toBe(true)
+  await call(api, `/api/learning/exams/${exam.id}`, 'DELETE')
 })
 
 test('focus sessions are counted once and four of them finish the daily quest', async ({

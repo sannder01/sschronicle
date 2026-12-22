@@ -14,7 +14,6 @@ import { celebrate, taskXp } from '../rewards'
 const BlurText = dynamic(() => import('../vendor/react-bits/BlurText'))
 const CountUp = dynamic(() => import('../vendor/react-bits/CountUp'))
 const BorderGlow = dynamic(() => import('../vendor/react-bits/BorderGlow'))
-import TodayPanel from './TodayPanel'
 import './hub.css'
 
 const num = (value) => (Number.isFinite(value) ? value : null)
@@ -294,6 +293,8 @@ export default function HubPage() {
     return parts
   })()
 
+  // cards of coming exams left for today
+  const cardsDue = (hub?.reviews || []).reduce((sum, exam) => sum + exam.due, 0)
   const learningShare =
     learning && learning.topics > 0 ? Math.round((100 * learning.mastered) / learning.topics) : 0
   const S = SITE_BY_KEY
@@ -353,8 +354,6 @@ export default function HubPage() {
           </p>
         )}
       </section>
-
-      <TodayPanel agenda={hub?.agenda} reviews={hub?.reviews} today={hub?.today} onDone={refresh} />
 
       <section
         className="hub-grid"
@@ -497,6 +496,15 @@ export default function HubPage() {
             </span>
             <span className="hub-label">{t('тем освоено', 'topics mastered')}</span>
           </span>
+          {cardsDue > 0 && (
+            <span className="hub-chips">
+              <span>
+                {ru
+                  ? `Повторить ${cardsDue} ${plural(cardsDue, ['карточку', 'карточки', 'карточек'])}`
+                  : `${cardsDue} ${cardsDue === 1 ? 'card' : 'cards'} to review`}
+              </span>
+            </span>
+          )}
           <span className="hub-bar" aria-hidden="true">
             <span style={{ width: `${learningShare}%` }} />
           </span>

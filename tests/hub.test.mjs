@@ -30,7 +30,6 @@ test('hub summary keeps the response shape, local schedule times, and failed sec
     'diary',
     'experiments',
     'reviews',
-    'agenda',
   ])
   assert.equal(result.schedule.next.start_time, '09:05')
   assert.equal(result.schedule.next.end_time, '10:00')

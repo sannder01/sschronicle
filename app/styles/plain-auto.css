@@ -259,9 +259,6 @@
 :root[data-style='plain'] .hub-index-item {
     border-radius: 6px
 }
-:root[data-style='plain'] .today {
-    border-radius: 6px
-}
 :root[data-style='plain'] .lab-card {
     border-radius: 6px
 }
