@@ -1,5 +1,6 @@
 'use client'
 import { XP_BY_PRIORITY } from '@/lib/quests'
+export { isTodayTask } from '@/lib/today'
 
 // Something got done: the vivid style listens and answers with "+XP" flying out of the
 // checkbox, and a short full-screen "Done" when the last thing of the day is closed.
@@ -8,14 +9,6 @@ export const REWARD_EVENT = 'chronicle:reward'
 
 /** The XP a finished task earns, the same rule the Progress page uses. */
 export const taskXp = (task) => XP_BY_PRIORITY[task?.priority] ?? XP_BY_PRIORITY.medium
-
-/** Is this open task one of today's (due or planned for today, or late)? */
-export function isTodayTask(task, today) {
-  if (!task || task.completed) return false
-  const due = task.due_date ? String(task.due_date).slice(0, 10) : null,
-    plan = task.plan_date ? String(task.plan_date).slice(0, 10) : null
-  return Boolean((due && due <= today) || (plan && plan <= today))
-}
 
 /**
  * Celebrate from an element (usually the checkbox that was pressed).

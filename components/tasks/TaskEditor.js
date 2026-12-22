@@ -6,6 +6,8 @@ import { folderTree, folderOptions } from '@/lib/folder-shape.mjs'
 import { useTasks } from './TasksContext'
 import { addDays, todayInZone } from '@/lib/dates'
 import { STATS, STAT_INFO } from '@/lib/quests'
+import { REPEATS, REPEAT_INFO } from '@/lib/repeat'
+import Icon from '@/components/Icon'
 export default function TaskEditor({ task, onClose }) {
   const { t, notify, settings } = useApp(),
     { folders, saveTask, deleteTask } = useTasks()
@@ -18,14 +20,28 @@ export default function TaskEditor({ task, onClose }) {
       folder_id: task.folder_id || '',
       plan_date: task.plan_date?.slice(0, 10) || null,
       stat: task.stat || '',
+      repeat: task.repeat || '',
+      subtasks: task.subtasks || [],
     }),
+    [step, setStep] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [confirm, setConfirm] = useState(false)
-  const tomorrow = addDays(todayInZone(settings.timezone), 1)
+  const today = todayInZone(settings.timezone),
+    tomorrow = addDays(today, 1)
+  function addStep() {
+    const title = step.trim()
+    if (!title) return
+    setDraft((prev) => ({ ...prev, subtasks: [...prev.subtasks, { title, done: false }] }))
+    setStep('')
+  }
   const change = (field, value) => setDraft((prev) => ({ ...prev, [field]: value }))
   async function submit(e) {
     e.preventDefault()
+    // a step typed but not added yet still counts
+    const subtasks = step.trim()
+      ? [...draft.subtasks, { title: step.trim(), done: false }]
+      : draft.subtasks
     setBusy(true)
     setError('')
     try {
@@ -38,6 +54,8 @@ export default function TaskEditor({ task, onClose }) {
         folder_id: draft.folder_id ? Number(draft.folder_id) : null,
         plan_date: draft.plan_date || null,
         stat: draft.stat || null,
+        repeat: draft.due_date ? draft.repeat || null : null,
+        subtasks: subtasks.filter((item) => item.title.trim()),
       })
       notify(t('Задача сохранена', 'Task saved'))
       onClose()
@@ -99,6 +117,84 @@ export default function TaskEditor({ task, onClose }) {
               onChange={(e) => change('due_time', e.target.value)}
             />
           </label>
+        </div>
+        <label className="field">
+          {t('Повтор', 'Repeat')}
+          <Select
+            value={draft.repeat}
+            onChange={(repeat) =>
+              setDraft((prev) => ({
+                ...prev,
+                repeat,
+                due_date: repeat && !prev.due_date ? today : prev.due_date,
+              }))
+            }
+            options={[
+              { value: '', label: t('Не повторять', 'Does not repeat') },
+              ...REPEATS.map((value) => ({
+                value,
+                label: t(REPEAT_INFO[value].ru, REPEAT_INFO[value].en),
+              })),
+            ]}
+          />
+        </label>
+        <div className="field">
+          {t('Подзадачи', 'Subtasks')}
+          {draft.subtasks.length > 0 && (
+            <ul className="step-editor">
+              {draft.subtasks.map((item, index) => (
+                <li key={item.id ?? `new-${index}`}>
+                  <input
+                    className="input"
+                    value={item.title}
+                    maxLength={200}
+                    aria-label={`${t('Подзадача', 'Subtask')} ${index + 1}`}
+                    onChange={(e) =>
+                      change(
+                        'subtasks',
+                        draft.subtasks.map((other, i) =>
+                          i === index ? { ...other, title: e.target.value } : other,
+                        ),
+                      )
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={`${t('Удалить подзадачу', 'Delete subtask')}: ${item.title}`}
+                    onClick={() =>
+                      change(
+                        'subtasks',
+                        draft.subtasks.filter((_, i) => i !== index),
+                      )
+                    }
+                  >
+                    <Icon name="close" size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {draft.subtasks.length < 50 && (
+            <div className="step-add">
+              <Input
+                value={step}
+                maxLength={200}
+                aria-label={t('Новая подзадача', 'New subtask')}
+                placeholder={t('Например, собрать данные', 'For example, collect the data')}
+                onChange={(e) => setStep(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && step.trim()) {
+                    e.preventDefault()
+                    addStep()
+                  }
+                }}
+              />
+              <Button aria-label={t('Добавить подзадачу', 'Add subtask')} onClick={addStep}>
+                <Icon name="plus" size={16} />
+              </Button>
+            </div>
+          )}
         </div>
         <label className="field">
           {t('Приоритет', 'Priority')}

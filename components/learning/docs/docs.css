@@ -244,7 +244,7 @@
   border-radius: 99px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .lt-row:hover .lt-pct {
@@ -346,7 +346,7 @@
 .lt-hint {
   margin: 0 6px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .lt-drop-root {
@@ -686,7 +686,7 @@
 .rb-panel-title {
   margin: 0 0 9px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1552,7 +1552,7 @@
 .lm-doc-card small {
   margin-top: auto;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .lm-node-docs {
   display: flex;

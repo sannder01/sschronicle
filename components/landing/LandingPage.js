@@ -239,7 +239,7 @@ export default function LandingPage() {
           <div className="landing-aurora" aria-hidden="true">
             <Aurora
               colorStops={
-                dark ? ['#0a84ff', '#bf5af2', '#30d158'] : ['#5ac8fa', '#af52de', '#34c759']
+                dark ? ['#30d158', '#0a84ff', '#bf5af2'] : ['#34c759', '#5ac8fa', '#af52de']
               }
               amplitude={0.85}
               blend={0.55}

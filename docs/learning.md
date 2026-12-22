@@ -168,3 +168,23 @@ pending deletions at once.
 
 The document editor's dark sheet is a per-device viewing preference (`localStorage`
 `chronicle.doc.dark`), not stored with the document; printing always uses the light sheet.
+
+## Exams and study cards (migration `migrations/028_exams.sql`)
+
+`exams`: title, optional `exam_date`, optional `map_id`. `study_cards`: question (500), answer
+(2000) and the state of spaced repetition (`interval_days`, `ease`, `reps`, `lapses`, `due_on`;
+`due_on` is NULL until the first answer). Limits: 50 exams, 500 cards per exam, 50 cards a request.
+
+| Route | What |
+| --- | --- |
+| `GET/POST /api/learning/exams` | list / create `{title, exam_date, map_id}` |
+| `GET/PATCH/DELETE /api/learning/exams/{id}` | the exam with `list` (all cards) and `queue` (ids for today) |
+| `POST /api/learning/exams/{id}/cards` | `{cards: [{question, answer}], doc_id}` → `{added, skipped}`; a question the exam has is skipped |
+| `POST /api/learning/exams/{id}/generate` | `{doc_id, part}` → `{cards, part, parts}`; suggestions only, nothing is saved |
+| `PATCH/DELETE /api/learning/cards/{id}` | edit / delete a card |
+| `POST /api/learning/cards/{id}/review` | `{grade: again, hard, good or easy}` |
+
+Every exam carries `days_left`, `cards`, `known`, `due` (left for today) and `new_today`. A day
+takes 20 new cards, or more when the exam is too close for that pace. Scheduling is
+`lib/review.js`, shared by server and client: with an exam ahead no gap is longer than half of the
+days left. Home (`/api/hub` → `reviews`) and the morning summary count only exams that are not over.

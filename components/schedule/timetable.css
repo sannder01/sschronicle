@@ -308,7 +308,7 @@
   font-variant-numeric: tabular-nums;
 }
 .tt-day-head small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -336,7 +336,7 @@
   position: absolute;
   right: 6px;
   translate: 0 -50%;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -429,7 +429,7 @@
   align-items: center;
   gap: 4px;
   margin-top: auto;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -530,7 +530,7 @@
   transform: scale(0.95);
 }
 .tt-tab small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -608,7 +608,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;

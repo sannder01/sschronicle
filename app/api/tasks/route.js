@@ -15,5 +15,5 @@ export const GET = api(async (req, context, { user }) => {
   )
 })
 export const POST = api(async (req, context, { user }) =>
-  json(await createTask(user.id, await readJson(req, 8192)), 201),
+  json(await createTask(user.id, await readJson(req, 65536)), 201),
 )

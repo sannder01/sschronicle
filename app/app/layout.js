@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth'
 import { AppProvider } from '@/components/AppContext'
 import AppShell from '@/components/AppShell'
 import { TasksProvider } from '@/components/tasks/TasksContext'
+import { FocusProvider } from '@/components/focus/FocusTimer'
 import { profileFor } from '@/lib/profile'
 import { styleOf, PC_ONLY, TOUCH_QUERY } from '@/components/styles'
 export const dynamic = 'force-dynamic'
@@ -21,7 +22,9 @@ export default async function PrivateLayout({ children }) {
         }}
       />
       <TasksProvider>
-        <AppShell>{children}</AppShell>
+        <FocusProvider>
+          <AppShell>{children}</AppShell>
+        </FocusProvider>
       </TasksProvider>
     </AppProvider>
   )

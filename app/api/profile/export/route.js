@@ -44,6 +44,9 @@ export const GET = api(async (req, context, { user }) => {
       'learning_edges',
       'learning_materials',
       'experiments',
+      'focus_sessions',
+      'exams',
+      'study_cards',
     ]) {
       const order = table === 'timetable_done' ? 'entry_id,day' : 'id'
       result[table] = (

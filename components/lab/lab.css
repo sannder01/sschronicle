@@ -381,7 +381,7 @@
   right: 12px;
   color: rgb(242 242 247 / 45%);
   font-family: var(--lab-mono);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: lowercase;
 }
 .lab-prose hr {

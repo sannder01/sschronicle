@@ -175,11 +175,7 @@ export default function ProfilePage() {
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">{t('Ваше пространство', 'Your space')}</p>
-          <h1>{t('Личный кабинет', 'Make it yours.')}</h1>
-          <p className="page-subtitle">
-            {t('Настройки, которые следуют за вами.', 'Your preferences, wherever you go.')}
-          </p>
+          <h1>{t('Личный кабинет', 'Profile')}</h1>
         </div>
         <Button onClick={() => openConfirm('logout')}>
           <Icon name="logout" />

@@ -61,6 +61,18 @@ export const learningApi = {
   createDoc: (body) => api('/api/learning/docs', { method: 'POST', body }),
   updateDoc: (id, body) => api('/api/learning/docs/' + id, { method: 'PATCH', body }),
   deleteDoc: (id) => api('/api/learning/docs/' + id, { method: 'DELETE' }),
+  exams: () => api('/api/learning/exams'),
+  exam: (id) => api('/api/learning/exams/' + id),
+  createExam: (body) => api('/api/learning/exams', { method: 'POST', body }),
+  updateExam: (id, body) => api('/api/learning/exams/' + id, { method: 'PATCH', body }),
+  deleteExam: (id) => api('/api/learning/exams/' + id, { method: 'DELETE' }),
+  addCards: (id, body) => api('/api/learning/exams/' + id + '/cards', { method: 'POST', body }),
+  generateCards: (id, body) =>
+    api('/api/learning/exams/' + id + '/generate', { method: 'POST', body }),
+  updateCard: (id, body) => api('/api/learning/cards/' + id, { method: 'PATCH', body }),
+  deleteCard: (id) => api('/api/learning/cards/' + id, { method: 'DELETE' }),
+  reviewCard: (id, grade) =>
+    api('/api/learning/cards/' + id + '/review', { method: 'POST', body: { grade } }),
   subjects: () => api('/api/learning/subjects'),
   createSubject: (body) => api('/api/learning/subjects', { method: 'POST', body }),
   updateSubject: (id, body) => api('/api/learning/subjects/' + id, { method: 'PATCH', body }),

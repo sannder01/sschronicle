@@ -101,13 +101,7 @@ export default function ChallengesPage() {
     <div className="tracking-page">
       <header className="page-header">
         <div>
-          <div className="tracking-eyebrow">
-            {t('Маленькие шаги. Большие перемены.', 'Small steps. Meaningful change.')}
-          </div>
           <h1>{t('Челленджи', 'Challenges')}</h1>
-          <p className="muted">
-            {t('Одна цель, один день за раз.', 'One goal, one day at a time.')}
-          </p>
         </div>
         <Button variant="primary" onClick={() => setForm({})}>
           <Icon name="plus" />
@@ -165,10 +159,7 @@ export default function ChallengesPage() {
                 </span>
               </div>
               <h2>{item.title}</h2>
-              <p className="challenge-rule muted">
-                {item.description ||
-                  t('Каждый день приближает к цели.', 'Make room for a little progress every day.')}
-              </p>
+              {item.description && <p className="challenge-rule muted">{item.description}</p>}
               <div className="challenge-card-progress">
                 <strong>
                   {item.stats.successful_days}
@@ -203,18 +194,18 @@ export default function ChallengesPage() {
           icon="challenges"
           title={
             filter === 'active'
-              ? t('Начните с одной цели', 'Start with one goal')
+              ? t('Активных челленджей нет', 'No active challenges')
               : t('Здесь пока пусто', 'Nothing here yet')
           }
           description={
             filter === 'active'
               ? t(
-                  'Создайте свой челлендж или выберите идею ниже.',
-                  'Create your own challenge or choose an idea below.',
+                  'Создайте свой или возьмите готовый ниже',
+                  'Create your own or take a ready one below',
                 )
               : t(
-                  'Здесь появятся ваши челленджи из этой категории.',
-                  'Your challenges in this category will appear here.',
+                  'Челленджи с этим статусом появятся здесь',
+                  'Challenges with this status appear here',
                 )
           }
         >
@@ -225,11 +216,11 @@ export default function ChallengesPage() {
       )}
       <section className="challenge-templates">
         <div>
-          <h2>{t('С чего начнём?', 'What will you start?')}</h2>
+          <h2>{t('Готовые челленджи', 'Ready challenges')}</h2>
           <p className="muted">
             {t(
-              'Несколько идей. Правила можно изменить под себя.',
-              'A few ideas. Make the rules your own.',
+              'Срок и правила можно поменять перед стартом',
+              'You can change the length and rules before you start',
             )}
           </p>
         </div>

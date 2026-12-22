@@ -65,10 +65,6 @@ export default function DailyRing({ habits, label }) {
           )
         })}
       </svg>
-      <div className="daily-ring-count" aria-hidden="true">
-        <strong>{done}</strong>
-        <span>/ {count}</span>
-      </div>
     </div>
   )
 }

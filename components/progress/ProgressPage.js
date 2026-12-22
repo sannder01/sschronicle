@@ -8,11 +8,12 @@ import { DAILY_COMBO_XP, STATS, STAT_INFO, XP_BY_PRIORITY, renderQuest } from '@
 import { useApp } from '../AppContext'
 import { useMotionOff } from '../motion'
 import Icon from '../Icon'
+import { plural } from '../plural'
 import { LoadingState, ErrorState, Select } from '../ui'
 import RankRelic from './RankRelic'
 import StatRadar from './StatRadar'
 import ActivityHeatmap from './ActivityHeatmap'
-import { RANKS, rankFor } from './ranks'
+import { RANKS, bestRank, rankFor } from './ranks'
 import './progress.css'
 
 const PRIORITY = {
@@ -27,14 +28,6 @@ const KINDS = {
   challenges: ['Челленджи', 'Challenges'],
   learning: ['Обучение', 'Learning'],
   combo: ['Комбо дня', 'Daily combo'],
-}
-
-function plural(n, [one, few, many]) {
-  const ten = n % 10,
-    hundred = n % 100
-  if (ten === 1 && hundred !== 11) return one
-  if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) return few
-  return many
 }
 
 function RerollIcon() {
@@ -228,10 +221,15 @@ export default function ProgressPage() {
       .catch(() => setLearning(null))
   }, [refreshProfile, load])
 
-  const xp = profile?.stats.xp ?? 0
+  // the rank is the season's; all-time XP and opened relics stay
+  const season = board?.season.current,
+    past = board?.season.past || [],
+    total = profile?.stats.xp ?? 0,
+    xp = season?.xp ?? 0
   const { index, rank, progress } = rankFor(xp)
+  const best = bestRank([xp, ...past.map((item) => item.xp)], total)
   useEffect(() => {
-    if (!profile) return
+    if (!season) return
     if (lastRank.current !== null && index > lastRank.current) {
       setLevelUp(true)
       setPreview(null)
@@ -243,7 +241,7 @@ export default function ProgressPage() {
       return () => clearTimeout(timer)
     }
     lastRank.current = index
-  }, [profile, index, rank, t])
+  }, [season, index, rank, t])
 
   const run = useCallback(
     async (id, work) => {
@@ -327,100 +325,99 @@ export default function ProgressPage() {
     <div className="page progress-page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">{t('Каждый шаг имеет значение', 'Every step counts')}</p>
           <h1>{t('Прокачка', 'Level up')}</h1>
-          <p className="page-subtitle">
-            {t(
-              'Задания дня, свои цели и шесть характеристик. Реликвия растёт вместе с рангом.',
-              'Daily quests, your own goals and six stats. Your relic grows with your rank.',
-            )}
-          </p>
         </div>
       </header>
 
-      <section
-        className={`panel progress-hero${levelUp ? ' level-up' : ''}`}
-        style={{ '--glow': shown.glow }}
-      >
-        <RankRelic
-          rank={shown}
-          motionOff={motionOff}
-          still={style === 'plain'}
-          label={`${t('Реликвия ранга', 'Rank relic')} ${shown.letter}: ${t(shown.relicRu, shown.relicEn)}`}
-        />
-        <div className="hero-info">
-          {preview !== null && preview !== index ? (
-            <>
-              <p className="eyebrow">
-                {t('Предпросмотр', 'Preview')} · {t('РАНГ', 'RANK')} {shown.letter}
-              </p>
-              <h2>{t(shown.ru, shown.en)}</h2>
-              <p className="muted">
-                {t(shown.relicRu, shown.relicEn)} ·{' '}
-                {preview > index
-                  ? `${t('откроется на', 'unlocks at')} ${num(shown.min)} XP`
-                  : t('уже пройден', 'already reached')}
-              </p>
-              <button
-                type="button"
-                className="button button-secondary"
-                onClick={() => setPreview(null)}
-              >
-                {t('Вернуться к своему рангу', 'Back to my rank')}
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="eyebrow">
-                {t('РАНГ', 'RANK')} {rank.letter} · {t(rank.relicRu, rank.relicEn)}
-              </p>
-              <h2>{t(rank.ru, rank.en)}</h2>
-              <p className="hero-xp">
-                <strong>{num(xp)}</strong> XP
-              </p>
-              <div
-                className="progress-track"
-                role="progressbar"
-                aria-valuenow={Math.round(progress * 100)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={t('Прогресс ранга', 'Rank progress')}
-              >
-                <div style={{ width: progress * 100 + '%' }} />
-              </div>
-              <small className="muted">
-                {rank.max === Infinity
-                  ? t('Высший ранг достигнут', 'Highest rank reached')
-                  : `${num(rank.max - xp)} XP ${t('до ранга', 'to rank')} ${RANKS[index + 1].letter}`}
-              </small>
-              {board && (
-                <dl className="hero-stats">
-                  <div>
-                    <dt>{t('Серия', 'Streak')}</dt>
-                    <dd>
-                      {board.streak} {t('дн.', 'd')}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t('Сегодня', 'Today')}</dt>
-                    <dd>+{todayXp} XP</dd>
-                  </div>
-                  <div>
-                    <dt>{t('Сделано задач', 'Tasks done')}</dt>
-                    <dd>{num(board.totals.tasks)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t('Лучшая серия', 'Best streak')}</dt>
-                    <dd>
-                      {board.best_streak} {t('дн.', 'd')}
-                    </dd>
-                  </div>
-                </dl>
-              )}
-            </>
-          )}
-        </div>
-      </section>
+      {season && (
+        <section
+          className={`panel progress-hero${levelUp ? ' level-up' : ''}`}
+          style={{ '--glow': shown.glow }}
+        >
+          <RankRelic
+            rank={shown}
+            motionOff={motionOff}
+            still={style === 'plain'}
+            label={`${t('Реликвия ранга', 'Rank relic')} ${shown.letter}: ${t(shown.relicRu, shown.relicEn)}`}
+          />
+          <div className="hero-info">
+            {preview !== null && preview !== index ? (
+              <>
+                <p className="eyebrow">
+                  {t('Предпросмотр', 'Preview')} · {t('РАНГ', 'RANK')} {shown.letter}
+                </p>
+                <h2>{t(shown.ru, shown.en)}</h2>
+                <p className="muted">
+                  {t(shown.relicRu, shown.relicEn)} ·{' '}
+                  {preview > best
+                    ? `${t('откроется на', 'unlocks at')} ${num(shown.min)} XP ${t('за сезон', 'in a season')}`
+                    : t('открыта', 'unlocked')}
+                </p>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={() => setPreview(null)}
+                >
+                  {t('Вернуться к своему рангу', 'Back to my rank')}
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="eyebrow">
+                  {t(season.ru, season.en)} · {t('РАНГ', 'RANK')} {rank.letter}
+                </p>
+                <h2>{t(rank.ru, rank.en)}</h2>
+                <p className="hero-xp">
+                  <strong>{num(xp)}</strong> XP {t('за сезон', 'this season')}
+                </p>
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-valuenow={Math.round(progress * 100)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={t('Прогресс ранга', 'Rank progress')}
+                >
+                  <div style={{ width: progress * 100 + '%' }} />
+                </div>
+                <small className="muted">
+                  {rank.max === Infinity
+                    ? t('Высший ранг достигнут', 'Highest rank reached')
+                    : `${num(rank.max - xp)} XP ${t('до ранга', 'to rank')} ${RANKS[index + 1].letter}`}{' '}
+                  ·{' '}
+                  {season.days_left > 0
+                    ? `${t('до конца сезона', 'season ends in')} ${season.days_left} ${t('дн.', 'd')}`
+                    : t('последний день сезона', 'last day of the season')}
+                </small>
+                {board && (
+                  <dl className="hero-stats">
+                    <div>
+                      <dt>{t('Серия', 'Streak')}</dt>
+                      <dd>
+                        {board.streak} {t('дн.', 'd')}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t('Сегодня', 'Today')}</dt>
+                      <dd>+{todayXp} XP</dd>
+                    </div>
+                    <div>
+                      <dt>{t('За всё время', 'All time')}</dt>
+                      <dd>{num(total)} XP</dd>
+                    </div>
+                    <div>
+                      <dt>{t('Лучшая серия', 'Best streak')}</dt>
+                      <dd>
+                        {board.best_streak} {t('дн.', 'd')}
+                      </dd>
+                    </div>
+                  </dl>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+      )}
 
       {error && !board && <ErrorState error={error} onRetry={load} t={t} />}
       {!board && !error && <LoadingState rows={3} />}
@@ -648,15 +645,15 @@ export default function ProgressPage() {
             <h2>{t('Ранги и реликвии', 'Ranks and relics')}</h2>
             <p className="muted">
               {t(
-                'Каждая реликвия сделана в Blender. Нажми на открытую, чтобы рассмотреть её в 3D.',
-                'Every relic is made in Blender. Tap an unlocked one to look at it in 3D.',
+                'Ранг считается за сезон и с новым начинается сначала, а открытые реликвии остаются. Нажми на любую, чтобы рассмотреть её в 3D.',
+                'The rank is for one season and starts over with the next, while opened relics stay. Tap any to see it in 3D.',
               )}
             </p>
           </div>
         </div>
         <div className="relic-grid">
           {RANKS.map((r, i) => {
-            const locked = i > index
+            const locked = i > best
             return (
               <button
                 key={r.letter}
@@ -677,12 +674,31 @@ export default function ProgressPage() {
                     ? t('Твой ранг', 'Your rank')
                     : locked
                       ? `${num(r.min)} XP`
-                      : t('Пройден', 'Reached')}
+                      : t('Открыта', 'Unlocked')}
                 </small>
               </button>
             )
           })}
         </div>
+        {past.length > 0 && (
+          <div className="panel season-list">
+            <h3>{t('Прошлые сезоны', 'Past seasons')}</h3>
+            <ul>
+              {past.map((item) => {
+                const reached = rankFor(item.xp).rank
+                return (
+                  <li key={item.id}>
+                    <span>{t(item.ru, item.en)}</span>
+                    <span className="muted">
+                      {t('Ранг', 'Rank')} {reached.letter} · {t(reached.ru, reached.en)}
+                    </span>
+                    <strong>{num(item.xp)} XP</strong>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )}
       </section>
 
       {learning && learning.nodes > 0 && (
@@ -716,8 +732,8 @@ export default function ProgressPage() {
         </p>
         <p>
           {t(
-            'Привычки (15) и успешные дни челленджей (20) качают Дисциплину. Освоенная тема в карте обучения (30) качает Интеллект. Всё это вместе даёт общий XP и ранг. Отмена отметки уменьшает XP.',
-            'Habits (15) and successful challenge days (20) train Discipline. A mastered learning topic (30) trains Intellect. Together they make your total XP and rank. Undoing a check reduces XP.',
+            'Привычки (15) и успешные дни челленджей (20) качают Дисциплину. Освоенная тема в карте обучения (30) качает Интеллект. Всё это вместе даёт XP и ранг сезона. Отмена отметки уменьшает XP.',
+            'Habits (15) and successful challenge days (20) train Discipline. A mastered learning topic (30) trains Intellect. Together they make your XP and the rank of the season. Undoing a check reduces XP.',
           )}
         </p>
       </section>

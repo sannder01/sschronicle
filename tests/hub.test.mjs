@@ -12,7 +12,7 @@ test('hub summary keeps the response shape, local schedule times, and failed sec
     ],
     habits: null,
     challenges: { active: 1 },
-    schedule: { total: 2, done: 1 },
+    schedule: { total: 2, done: 1, classes_left: 1 },
     scheduleNext: { title: 'Study', start_min: 545, end_min: 600 },
     learning: { maps: 1, topics: 3, mastered: 1 },
     notes: { count: 4, last: null },
@@ -29,10 +29,14 @@ test('hub summary keeps the response shape, local schedule times, and failed sec
     'notes',
     'diary',
     'experiments',
+    'reviews',
+    'agenda',
   ])
   assert.equal(result.schedule.next.start_time, '09:05')
   assert.equal(result.schedule.next.end_time, '10:00')
+  assert.equal(result.schedule.classes_left, 1)
   assert.equal(result.habits, null)
+  assert.deepEqual(result.reviews, [])
   assert.deepEqual(result.tasks, {
     open: 2,
     due_today: 1,

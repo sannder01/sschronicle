@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useApp } from '@/components/AppContext'
-import { Button, Dialog, EmptyState, Input, LoadingState } from '@/components/ui'
+import { Button, Dialog, EmptyState, Input, LoadingState, Menu } from '@/components/ui'
 import { api } from '@/lib/client'
 import { addDays, displayDate, weekday } from '@/lib/dates'
 import { isScheduled, scheduledDays } from '@/lib/habits'
@@ -135,10 +135,10 @@ function HabitForm({ initial, onClose, onSave, busy }) {
   )
 }
 
-function HabitHistory({ habit, onClose, mark, busy }) {
+function HabitHistory({ habit, day, onClose, mark, busy }) {
   const { t, language } = useApp()
-  const [month, setMonth] = useState(habit.today.slice(0, 7)),
-    [selected, setSelected] = useState(habit.today)
+  const [month, setMonth] = useState((day || habit.today).slice(0, 7)),
+    [selected, setSelected] = useState(day || habit.today)
   const first = `${month}-01`,
     last = addDays(
       `${new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1)).toISOString().slice(0, 7)}-01`,
@@ -156,8 +156,8 @@ function HabitHistory({ habit, onClose, mark, busy }) {
     <Dialog open title={habit.name} onClose={onClose}>
       <div className="habit-history" style={{ '--item-color': habit.color }}>
         <p className="muted tracking-caption">
-          {t('История и исправление отметок', 'History and check-in corrections')} ·{' '}
-          {habit.timezone}
+          {t('Серия', 'Streak')}: {habit.streak} · {t('Лучшая', 'Best')}: {habit.best_streak} ·{' '}
+          {t('Всего', 'Total')}: {habit.total_logs}
         </p>
         <div className="tracking-month-nav">
           <Button
@@ -238,7 +238,7 @@ export default function HabitsPage() {
   const [habits, setHabits] = useState(null),
     [error, setError] = useState(''),
     [form, setForm] = useState(null),
-    [historyId, setHistoryId] = useState(null),
+    [historyOf, setHistoryOf] = useState(null),
     [remove, setRemove] = useState(null),
     [busy, setBusy] = useState(false)
   const request = useRef(0),
@@ -293,21 +293,12 @@ export default function HabitsPage() {
     language === 'en'
       ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
       : ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-  const history = habits?.find((habit) => habit.id === historyId)
+  const history = habits?.find((habit) => habit.id === historyOf?.id)
   return (
     <div className="tracking-page habit-page">
       <header className="page-header">
         <div>
-          <div className="tracking-eyebrow">
-            {t('Ритм, который подходит вам', 'Find a rhythm that fits')}
-          </div>
           <h1>{t('Привычки', 'Habits')}</h1>
-          <p className="muted">
-            {t(
-              'Важное становится естественным — день за днём.',
-              'Make room for what matters, day after day.',
-            )}
-          </p>
         </div>
         <Button variant="primary" onClick={() => setForm({})}>
           <Icon name="plus" />
@@ -315,24 +306,8 @@ export default function HabitsPage() {
         </Button>
       </header>
       {habits?.length > 0 && (
-        <section className="habit-summary panel">
-          <div>
-            <span className="tracking-eyebrow">{t('Сегодня', 'Today')}</span>
-            <h2>
-              {done === scheduled.length && scheduled.length
-                ? t('Всё на сегодня выполнено', 'You did it all today')
-                : scheduled.length
-                  ? t('Ваш ежедневный ритм', 'Your daily rhythm')
-                  : t('Сегодня можно отдохнуть', 'A little breathing room today')}
-            </h2>
-            <p className="muted">
-              {t(
-                `${done} из ${scheduled.length} запланированных привычек`,
-                `${done} of ${scheduled.length} scheduled habits`,
-              )}
-            </p>
-          </div>
-          {scheduled.length > 0 ? (
+        <section className="habit-summary">
+          {scheduled.length > 0 && (
             <DailyRing
               habits={scheduled}
               label={t(
@@ -340,12 +315,17 @@ export default function HabitsPage() {
                 `${done} of ${scheduled.length} done`,
               )}
             />
-          ) : (
-            <div className="habit-summary-count">
-              <strong>{done}</strong>
-              <span>/ {scheduled.length}</span>
-            </div>
           )}
+          <h2>
+            {!scheduled.length
+              ? t('На сегодня привычек нет', 'No habits for today')
+              : done === scheduled.length
+                ? t('Всё на сегодня выполнено', 'All done for today')
+                : t(
+                    `${done} из ${scheduled.length} на сегодня`,
+                    `${done} of ${scheduled.length} today`,
+                  )}
+          </h2>
         </section>
       )}
       {error ? (
@@ -358,10 +338,10 @@ export default function HabitsPage() {
       ) : habits.length === 0 ? (
         <EmptyState
           icon="habits"
-          title={t('Начните с малого', 'Begin with something small')}
+          title={t('Привычек пока нет', 'No habits yet')}
           description={t(
-            'Выберите привычку и дни недели. Продолжайте в своём ритме.',
-            'Choose a habit and its weekdays. Keep going at your own pace.',
+            'Добавьте привычку и выберите дни недели',
+            'Add a habit and pick its weekdays',
           )}
         >
           <Button variant="primary" onClick={() => setForm({})}>
@@ -407,7 +387,7 @@ export default function HabitsPage() {
                       )
                     }}
                   >
-                    {habit.done_today ? '✓' : ''}
+                    {habit.done_today && <Icon name="check" size={16} />}
                   </button>
                   <div className="habit-card-title">
                     <h2>{habit.name}</h2>
@@ -417,76 +397,78 @@ export default function HabitsPage() {
                         : scheduledDays(habit)
                             .map((day) => labels[day])
                             .join(' · ')}
-                      {!habit.scheduled_today ? ` · ${t('Сегодня выходной', 'Rest day')}` : ''}
+                      {!habit.scheduled_today ? ` · ${t('сегодня нет', 'not today')}` : ''}
                     </p>
                     {habit.description && <p className="habit-description">{habit.description}</p>}
                   </div>
-                  <div className="habit-streak">
-                    <strong>{habit.streak}</strong>
-                    <span>{t('серия', 'streak')}</span>
-                  </div>
-                </div>
-                <div className="habit-card-bottom">
                   <div className="habit-mini-week">
                     {week.map((date) => (
                       <button
                         key={date}
                         className={`habit-mini-day ${logSet.has(date) ? 'done' : ''} ${!isScheduled(habit, date) ? 'unscheduled' : ''}`}
                         aria-label={`${displayDate(date, language)}: ${logSet.has(date) ? t('выполнено', 'completed') : t('без отметки', 'not marked')}`}
-                        onClick={() => setHistoryId(habit.id)}
+                        onClick={() =>
+                          setHistoryOf({
+                            id: habit.id,
+                            day: date < habit.start_date ? habit.today : date,
+                          })
+                        }
                       >
                         <span>{labels[weekday(date)]}</span>
-                        <i>{logSet.has(date) ? '✓' : '·'}</i>
+                        <i>{logSet.has(date) ? <Icon name="check" size={13} /> : null}</i>
                       </button>
                     ))}
                   </div>
-                  <div className="habit-card-controls">
-                    <Button variant="ghost" onClick={() => setHistoryId(habit.id)}>
-                      {t('История', 'History')}
-                    </Button>
-                    <Button variant="ghost" onClick={() => setForm(habit)}>
-                      {t('Изменить', 'Edit')}
-                    </Button>
-                    <button
-                      className="button button-ghost habit-order"
-                      aria-label={t('Переместить выше', 'Move up')}
-                      disabled={busy || index === 0}
-                      onClick={() => reorder(index, -1)}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      className="button button-ghost habit-order"
-                      aria-label={t('Переместить ниже', 'Move down')}
-                      disabled={busy || index === habits.length - 1}
-                      onClick={() => reorder(index, 1)}
-                    >
-                      ↓
-                    </button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => setRemove(habit)}
-                      aria-label={`${t('Удалить', 'Delete')} ${habit.name}`}
-                    >
-                      ×
-                    </Button>
+                  <div className="habit-streak" title={t('Дней подряд', 'Days in a row')}>
+                    <strong>{habit.streak}</strong>
+                    <span>{t('подряд', 'in a row')}</span>
                   </div>
-                </div>
-                <div className="habit-card-footnote muted">
-                  {t('Лучшая серия', 'Best streak')}: {habit.best_streak} ·{' '}
-                  {t('Всего выполнено', 'Total completed')}: {habit.total_logs}
+                  <Menu
+                    label={`${t('Действия', 'Actions')}: ${habit.name}`}
+                    disabled={busy}
+                    items={[
+                      {
+                        label: t('История', 'History'),
+                        icon: 'calendar',
+                        onClick: () => setHistoryOf({ id: habit.id }),
+                      },
+                      {
+                        label: t('Изменить', 'Edit'),
+                        icon: 'edit',
+                        onClick: () => setForm(habit),
+                      },
+                      index > 0 && {
+                        label: t('Переместить выше', 'Move up'),
+                        icon: 'up',
+                        onClick: () => reorder(index, -1),
+                      },
+                      index < habits.length - 1 && {
+                        label: t('Переместить ниже', 'Move down'),
+                        icon: 'down',
+                        onClick: () => reorder(index, 1),
+                      },
+                      {
+                        label: t('Удалить', 'Delete'),
+                        icon: 'trash',
+                        danger: true,
+                        onClick: () => setRemove(habit),
+                      },
+                    ]}
+                  />
                 </div>
               </article>
             )
           })}
         </div>
       )}
-      <p className="muted tracking-caption tracking-bottom-note">
-        {t(
-          'Серия учитывает только запланированные дни. Пустой сегодняшний день не прерывает её. Часовой пояс фиксируется при создании привычки.',
-          'Streaks count scheduled days only. An unmarked today keeps your streak alive. Each habit keeps the timezone it was created in.',
-        )}
-      </p>
+      {habits?.length > 0 && (
+        <p className="muted tracking-caption tracking-bottom-note">
+          {t(
+            'В серию идут только запланированные дни, пустой сегодняшний день её не прерывает',
+            'Streaks count scheduled days only, and an unmarked today does not break them',
+          )}
+        </p>
+      )}
       {form && (
         <HabitForm
           initial={form}
@@ -506,8 +488,9 @@ export default function HabitsPage() {
         <HabitHistory
           key={history.id}
           habit={history}
+          day={historyOf.day}
           busy={busy}
-          onClose={() => setHistoryId(null)}
+          onClose={() => setHistoryOf(null)}
           mark={mark}
         />
       )}

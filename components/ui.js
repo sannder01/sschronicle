@@ -200,30 +200,11 @@ export function ErrorState({ error, onRetry, t = (ru) => ru }) {
 }
 
 /**
- * Site-styled replacement for <select>. The native list is drawn by the OS
- * (unreadable in dark mode on Windows), so this renders our own listbox.
- * It opens in the browser top layer (Popover API), so it also shows above modal dialogs.
- * onChange receives the option's value, not an event.
+ * A list in the browser's top layer, held to its button: below it, or above when there is no
+ * room, and closed by a press anywhere else. Shared by Select and Menu.
  */
-export function Select({
-  value,
-  onChange,
-  options,
-  className = '',
-  disabled = false,
-  id,
-  ...aria
-}) {
-  const [open, setOpen] = useState(false),
-    [active, setActive] = useState(-1),
-    [placement, setPlacement] = useState('below'),
-    triggerRef = useRef(null),
-    listRef = useRef(null),
-    typed = useRef({ text: '', at: 0 }),
-    listId = useId()
-  const selectedIndex = options.findIndex((option) => String(option.value) === String(value))
-  const selected = options[selectedIndex]
-
+function usePopover({ open, setOpen, triggerRef, listRef, align = 'start', match = true }) {
+  const [placement, setPlacement] = useState('below')
   const place = useCallback(() => {
     const trigger = triggerRef.current,
       list = listRef.current
@@ -233,10 +214,12 @@ export function Select({
       below = innerHeight - rect.bottom - margin,
       above = rect.top - margin,
       up = below < 220 && above > below
-    list.style.minWidth = rect.width + 'px'
-    list.style.maxHeight = Math.max(140, Math.min(320, (up ? above : below) - 6)) + 'px'
-    const width = list.offsetWidth
-    list.style.left = Math.max(margin, Math.min(rect.left, innerWidth - width - margin)) + 'px'
+    if (match) list.style.minWidth = rect.width + 'px'
+    list.style.maxHeight =
+      Math.max(140, Math.min(match ? 320 : 460, (up ? above : below) - 6)) + 'px'
+    const width = list.offsetWidth,
+      left = align === 'end' ? rect.right - width : rect.left
+    list.style.left = Math.max(margin, Math.min(left, innerWidth - width - margin)) + 'px'
     if (up) {
       list.style.top = 'auto'
       list.style.bottom = innerHeight - rect.top + 6 + 'px'
@@ -245,7 +228,7 @@ export function Select({
       list.style.top = rect.bottom + 6 + 'px'
     }
     setPlacement(up ? 'above' : 'below')
-  }, [])
+  }, [triggerRef, listRef, align, match])
 
   useLayoutEffect(() => {
     const list = listRef.current
@@ -274,7 +257,152 @@ export function Select({
         list.hidePopover?.()
       } catch {}
     }
-  }, [open, place])
+  }, [open, place, setOpen, triggerRef, listRef])
+  return placement
+}
+
+/**
+ * A "..." button with actions. items: { label, icon, onClick, href, danger, disabled } or
+ * null, so a caller can write `condition && {...}`.
+ */
+export function Menu({ label, items, icon = 'more', className = '', size = 18, disabled = false }) {
+  const [open, setOpen] = useState(false),
+    triggerRef = useRef(null),
+    listRef = useRef(null),
+    listId = useId()
+  const placement = usePopover({
+    open,
+    setOpen,
+    triggerRef,
+    listRef,
+    align: 'end',
+    match: false,
+  })
+  const shown = items.filter(Boolean)
+  useEffect(() => {
+    if (open) listRef.current?.querySelector('[role="menuitem"]:not(:disabled)')?.focus()
+  }, [open])
+  function close() {
+    setOpen(false)
+    triggerRef.current?.focus()
+  }
+  function onKeyDown(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+      return
+    }
+    if (event.key === 'Tab') {
+      setOpen(false)
+      return
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+    if (!step && event.key !== 'Home' && event.key !== 'End') return
+    event.preventDefault()
+    const buttons = [...listRef.current.querySelectorAll('[role="menuitem"]:not(:disabled)')],
+      at = buttons.indexOf(document.activeElement)
+    const next = step
+      ? (at + step + buttons.length) % buttons.length
+      : event.key === 'Home'
+        ? 0
+        : buttons.length - 1
+    buttons[next]?.focus()
+  }
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`icon-button menu-trigger ${className}`}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        disabled={disabled}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Icon name={icon} size={size} />
+      </button>
+      {open && (
+        <div
+          ref={listRef}
+          id={listId}
+          role="menu"
+          popover="manual"
+          className={`select-list menu-list ${placement}`}
+          aria-label={label}
+          onKeyDown={onKeyDown}
+        >
+          {shown.map((item) => {
+            const content = (
+              <>
+                {item.icon && <Icon name={item.icon} size={16} />}
+                <span>{item.label}</span>
+              </>
+            )
+            const common = {
+              role: 'menuitem',
+              className: `select-option ${item.danger ? 'is-danger' : ''}`,
+              onPointerEnter: (event) => event.currentTarget.focus({ preventScroll: true }),
+            }
+            return item.href ? (
+              <a
+                key={item.label}
+                {...common}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={close}
+              >
+                {content}
+              </a>
+            ) : (
+              <button
+                key={item.label}
+                {...common}
+                type="button"
+                disabled={item.disabled}
+                onClick={() => {
+                  close()
+                  item.onClick()
+                }}
+              >
+                {content}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </>
+  )
+}
+
+/**
+ * Site-styled replacement for <select>. The native list is drawn by the OS
+ * (unreadable in dark mode on Windows), so this renders our own listbox.
+ * It opens in the browser top layer (Popover API), so it also shows above modal dialogs.
+ * onChange receives the option's value, not an event.
+ */
+export function Select({
+  value,
+  onChange,
+  options,
+  className = '',
+  disabled = false,
+  id,
+  ...aria
+}) {
+  const [open, setOpen] = useState(false),
+    [active, setActive] = useState(-1),
+    triggerRef = useRef(null),
+    listRef = useRef(null),
+    typed = useRef({ text: '', at: 0 }),
+    listId = useId()
+  const selectedIndex = options.findIndex((option) => String(option.value) === String(value))
+  const selected = options[selectedIndex]
+
+  const placement = usePopover({ open, setOpen, triggerRef, listRef })
 
   useEffect(() => {
     if (!open || active < 0) return

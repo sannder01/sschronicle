@@ -4,6 +4,10 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useApp } from '../AppContext'
 import { api } from '@/lib/client'
 import { SITES } from '../sites'
+import { useTasks } from '../tasks/TasksContext'
+import { describeQuickAdd } from '../tasks/quick'
+import { parseQuickAdd } from '@/lib/quick-add'
+import { todayInZone } from '@/lib/dates'
 import { OPEN_TASK } from '../search'
 import Icon from '../Icon'
 import AppIcon from './AppIcon'
@@ -45,7 +49,8 @@ function score(text, needle) {
  * Arrows move, Enter opens, Esc closes. The same in every style, dressed up in vivid.
  */
 export default function CommandPalette({ onClose }) {
-  const { t, notify } = useApp(),
+  const { t, language, settings, notify } = useApp(),
+    { folders, saveTask } = useTasks(),
     router = useRouter(),
     pathname = usePathname(),
     { refresh } = useHub(),
@@ -72,11 +77,28 @@ export default function CommandPalette({ onClose }) {
     router.push(href)
   }
 
-  async function createTask(title) {
-    if (!title || busy) return
+  // "+ лаба завтра 18:00 #Универ": the date, time and folder are read from the text
+  const makeTask = (raw) => {
+    const today = todayInZone(settings.timezone),
+      parsed = parseQuickAdd(raw, { today, folders })
+    return {
+      id: 'create',
+      group: t('Действие', 'Action'),
+      kind: 'create',
+      site: 'tasks',
+      title: t(`Создать задачу «${parsed.title}»`, `Create task “${parsed.title}”`),
+      hint: describeQuickAdd(parsed, { t, language, today, folders })
+        .map((part) => part.text)
+        .join(' · '),
+      run: () => createTask(parsed),
+    }
+  }
+
+  async function createTask({ found: _found, ...task }) {
+    if (!task.title || busy) return
     setBusy(true)
     try {
-      await api('/api/tasks', { method: 'POST', body: { title } })
+      await saveTask(task)
       cache = null
       refresh()
       notify(t('Задача добавлена', 'Task added'))
@@ -94,15 +116,7 @@ export default function CommandPalette({ onClose }) {
       out = []
     if (making) {
       const title = raw.slice(1).trim()
-      if (title)
-        out.push({
-          id: 'create',
-          group: t('Действие', 'Action'),
-          kind: 'create',
-          site: 'tasks',
-          title: t(`Создать задачу «${title}»`, `Create task “${title}”`),
-          run: () => createTask(title),
-        })
+      if (title) out.push(makeTask(title))
       return out
     }
     const spaces = SITES.map((site) => {
@@ -165,19 +179,11 @@ export default function CommandPalette({ onClose }) {
           run: () => go(`/app/notes?note=${note.id}`),
         })
     }
-    if (raw)
-      out.push({
-        id: 'create',
-        group: t('Действие', 'Action'),
-        kind: 'create',
-        site: 'tasks',
-        title: t(`Создать задачу «${raw}»`, `Create task “${raw}”`),
-        run: () => createTask(raw),
-      })
+    if (raw) out.push(makeTask(raw))
     return out
-    // createTask and go only read the latest props when run
+    // makeTask and go only read the latest props when run
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, index, t, pathname])
+  }, [text, index, t, pathname, folders])
 
   const current = Math.min(active, Math.max(0, items.length - 1))
   useEffect(() => setActive(0), [text])

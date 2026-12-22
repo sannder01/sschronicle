@@ -12,6 +12,7 @@ import './learning.css'
 import DocCards from './docs/DocCards'
 import { useLearningTree } from './LearningLayout'
 import SubjectStates from './SubjectStates'
+import ExamList from './exams/ExamList'
 
 export function MapCard({ map, t, sections }) {
   const s = map.stats || {}
@@ -74,14 +75,7 @@ export default function LearningHome() {
     <div className="page lm-page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">{t('Карты знаний', 'Concept maps')}</p>
           <h1>{t('Обучение', 'Learning')}</h1>
-          <p className="page-subtitle">
-            {t(
-              'Темы, связи между ними и ваш путь — шаг за шагом.',
-              'Topics, how they connect, and your path through them, step by step.',
-            )}
-          </p>
         </div>
         <Button variant="primary" onClick={() => setEditing({})}>
           <Icon name="plus" size={18} />
@@ -139,10 +133,7 @@ export default function LearningHome() {
             ) : (
               <p className="muted">
                 {summary.nodes
-                  ? t(
-                      'Всё доступное освоено. Отличная работа!',
-                      'Everything available is mastered. Great work!',
-                    )
+                  ? t('Всё доступное освоено', 'Everything available is mastered')
                   : t(
                       'Добавьте темы в карту — здесь появится следующий шаг.',
                       'Add topics to a map and your next step shows up here.',
@@ -152,6 +143,8 @@ export default function LearningHome() {
           </div>
         </section>
       )}
+
+      <ExamList maps={active} />
 
       <SubjectStates />
 

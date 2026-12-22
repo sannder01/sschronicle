@@ -2,15 +2,22 @@
 import { useState } from 'react'
 import { useApp } from '@/components/AppContext'
 import Icon from '@/components/Icon'
+import { Menu } from '@/components/ui'
+import { useFocus } from '@/components/focus/FocusTimer'
+import Subtasks from './Subtasks'
 import { useTasks } from './TasksContext'
 import { addDays, todayInZone } from '@/lib/dates'
 import { STAT_INFO } from '@/lib/quests'
+import { REPEAT_INFO } from '@/lib/repeat'
+import { isOverdueTask } from '@/lib/today'
 import { celebrate, isTodayTask, taskXp } from '@/components/rewards'
 export default function TaskRow({ task, onEdit }) {
   const { t, language, notify, settings } = useApp(),
     { saveTask, folders, tasks } = useTasks(),
     [busy, setBusy] = useState(false),
-    [celebrating, setCelebrating] = useState(false)
+    [celebrating, setCelebrating] = useState(false),
+    [open, setOpen] = useState(false),
+    focus = useFocus()
   async function complete(event) {
     const button = event?.currentTarget,
       finishing = !task.completed
@@ -43,10 +50,14 @@ export default function TaskRow({ task, onEdit }) {
     plan = task.plan_date?.slice(0, 10) || null,
     forTomorrow = plan === tomorrow,
     forToday = !task.completed && plan && plan <= today
-  async function togglePlan() {
+  const steps = task.subtasks || [],
+    stepsDone = steps.filter((step) => step.done).length,
+    // the due date of an imported LMS assignment comes from the LMS
+    movable = !task.completed && task.source !== 'lms' && task.quest_slot == null
+  async function change(changes) {
     setBusy(true)
     try {
-      await saveTask({ id: task.id, plan_date: forTomorrow ? null : tomorrow })
+      await saveTask({ id: task.id, ...changes })
     } catch {
       notify(t('Не удалось изменить задачу', 'Could not update task'), 'error')
     } finally {
@@ -54,105 +65,128 @@ export default function TaskRow({ task, onEdit }) {
     }
   }
   return (
-    <div
-      className={`task-row ${task.completed ? 'is-completed' : ''} ${celebrating ? 'is-celebrating' : ''}`}
-    >
-      <button
-        className={`task-check ${task.completed || celebrating ? 'checked' : ''} ${celebrating ? 'celebrating' : ''}`}
-        onClick={complete}
-        disabled={busy}
-        aria-label={`${task.completed ? t('Отменить выполнение', 'Mark incomplete') : t('Выполнить', 'Complete')}: ${task.title}`}
-        aria-pressed={task.completed || celebrating}
+    <div className="task-item">
+      <div
+        className={`task-row ${task.completed ? 'is-completed' : ''} ${celebrating ? 'is-celebrating' : ''}`}
       >
-        {(task.completed || celebrating) && (
-          <span className="task-checkmark">
-            <Icon name="check" size={15} />
+        <button
+          className={`task-check ${task.completed || celebrating ? 'checked' : ''} ${celebrating ? 'celebrating' : ''}`}
+          onClick={complete}
+          disabled={busy}
+          aria-label={`${task.completed ? t('Отменить выполнение', 'Mark incomplete') : t('Выполнить', 'Complete')}: ${task.title}`}
+          aria-pressed={task.completed || celebrating}
+        >
+          {(task.completed || celebrating) && (
+            <span className="task-checkmark">
+              <Icon name="check" size={15} />
+            </span>
+          )}
+          {celebrating && <span className="task-sparkles" aria-hidden="true" />}
+        </button>
+        <button className="task-content" onClick={() => onEdit(task)}>
+          <span className="task-title">{task.title}</span>
+          <span className="task-meta">
+            {task.due_date && (
+              <span className={isOverdueTask(task, today) ? 'is-late' : ''}>
+                <Icon name="calendar" size={12} />
+                {new Intl.DateTimeFormat(language === 'ru' ? 'ru-RU' : 'en-US', {
+                  day: 'numeric',
+                  month: 'short',
+                  timeZone: 'UTC',
+                }).format(new Date(task.due_date.slice(0, 10) + 'T12:00:00Z'))}
+                {task.due_time && ` · ${task.due_time.slice(0, 5)}`}
+              </span>
+            )}
+            {forToday && (
+              <span className="task-plan-badge">{t('План на сегодня', 'Plan for today')}</span>
+            )}
+            {task.repeat && REPEAT_INFO[task.repeat] && (
+              <span className="task-repeat">
+                <Icon name="repeat" size={12} />
+                {t(REPEAT_INFO[task.repeat].ru, REPEAT_INFO[task.repeat].en)}
+              </span>
+            )}
+            {task.source === 'lms' && <span className="task-lms-badge">LMS</span>}
+            {task.quest_slot != null && (
+              <span className="task-quest-badge">{t('Задание дня', 'Daily quest')}</span>
+            )}
+            {task.stat && STAT_INFO[task.stat] && (
+              <span className="task-stat">
+                <span aria-hidden="true">{STAT_INFO[task.stat].icon}</span>
+                {t(STAT_INFO[task.stat].ru, STAT_INFO[task.stat].en)}
+              </span>
+            )}
+            {folder && (
+              <span>
+                <i className="folder-dot" style={{ background: folder.color }} />
+                {folder.name}
+              </span>
+            )}
+          </span>
+        </button>
+        {steps.length > 0 && (
+          <button
+            type="button"
+            className={`task-steps ${stepsDone === steps.length ? 'is-done' : ''}`}
+            aria-expanded={open}
+            aria-label={`${t('Подзадачи', 'Subtasks')}: ${stepsDone}/${steps.length}`}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {stepsDone}/{steps.length}
+            <Icon name="chevron" size={12} />
+          </button>
+        )}
+        {task.priority !== 'medium' && (
+          <span
+            className={`priority priority-${task.priority}`}
+            aria-label={t('Приоритет', 'Priority')}
+          >
+            {task.priority === 'high' ? t('Высокий', 'High') : t('Низкий', 'Low')}
           </span>
         )}
-        {celebrating && <span className="task-sparkles" aria-hidden="true" />}
-      </button>
-      <button className="task-content" onClick={() => onEdit(task)}>
-        <span className="task-title">{task.title}</span>
-        <span className="task-meta">
-          {task.due_date && (
-            <span>
-              <Icon name="calendar" size={12} />
-              {new Intl.DateTimeFormat(language === 'ru' ? 'ru-RU' : 'en-US', {
-                day: 'numeric',
-                month: 'short',
-                timeZone: 'UTC',
-              }).format(new Date(task.due_date.slice(0, 10) + 'T12:00:00Z'))}
-              {task.due_time && ` · ${task.due_time.slice(0, 5)}`}
-            </span>
-          )}
-          {forToday && (
-            <span className="task-plan-badge">{t('План на сегодня', 'Plan for today')}</span>
-          )}
-          {task.source === 'lms' && <span className="task-lms-badge">LMS</span>}
-          {task.quest_slot != null && (
-            <span className="task-quest-badge">{t('Задание дня', 'Daily quest')}</span>
-          )}
-          {task.stat && STAT_INFO[task.stat] && (
-            <span className="task-stat">
-              <span aria-hidden="true">{STAT_INFO[task.stat].icon}</span>
-              {t(STAT_INFO[task.stat].ru, STAT_INFO[task.stat].en)}
-            </span>
-          )}
-          {folder && (
-            <span>
-              <i className="folder-dot" style={{ background: folder.color }} />
-              {folder.name}
-            </span>
-          )}
-        </span>
-      </button>
-      {task.url && (
-        <a
-          className="task-plan task-open-link"
-          href={task.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${t('Открыть в LMS', 'Open in LMS')}: ${task.title}`}
-          title={t('Открыть задание в LMS', 'Open the assignment in the LMS')}
-        >
-          <Icon name="external" size={12} />
-          <span>{t('Открыть в LMS', 'Open in LMS')}</span>
-        </a>
-      )}
-      {!task.completed && (
-        <button
-          type="button"
-          className={`task-plan ${forTomorrow ? 'on' : ''}`}
-          onClick={togglePlan}
+        <Menu
+          label={`${t('Действия', 'Actions')}: ${task.title}`}
           disabled={busy}
-          aria-pressed={forTomorrow}
-          aria-label={`${t('В план на завтра', 'Plan for tomorrow')}: ${task.title}`}
-          title={t(
-            'В план на завтра — утром придёт в сводке',
-            'Plan for tomorrow — shows up in the morning summary',
-          )}
-        >
-          <Icon name="sun" size={14} />
-          <span>{t('Завтра', 'Tomorrow')}</span>
-        </button>
-      )}
-      <span
-        className={`priority priority-${task.priority}`}
-        aria-label={t('Приоритет', 'Priority')}
-      >
-        {task.priority === 'high'
-          ? t('Высокий', 'High')
-          : task.priority === 'low'
-            ? t('Низкий', 'Low')
-            : t('Обычный', 'Medium')}
-      </span>
-      <button
-        className="icon-button"
-        aria-label={`${t('Изменить', 'Edit')}: ${task.title}`}
-        onClick={() => onEdit(task)}
-      >
-        <Icon name="more" size={18} />
-      </button>
+          items={[
+            { label: t('Изменить', 'Edit'), icon: 'edit', onClick: () => onEdit(task) },
+            !task.completed && {
+              label: t('Фокус 25 минут', 'Focus for 25 minutes'),
+              icon: 'clock',
+              onClick: () => focus.start({ task: { id: task.id, title: task.title } }),
+            },
+            !task.completed && {
+              label: forTomorrow
+                ? t('Убрать из плана на завтра', 'Remove from the plan for tomorrow')
+                : t('В план на завтра', 'Plan for tomorrow'),
+              icon: 'sun',
+              onClick: () => change({ plan_date: forTomorrow ? null : tomorrow }),
+            },
+            movable &&
+              task.due_date?.slice(0, 10) !== today && {
+                label: t('Срок: сегодня', 'Due today'),
+                icon: 'calendar',
+                onClick: () => change({ due_date: today }),
+              },
+            movable &&
+              task.due_date?.slice(0, 10) !== tomorrow && {
+                label: t('Срок: завтра', 'Due tomorrow'),
+                icon: 'calendar',
+                onClick: () => change({ due_date: tomorrow }),
+              },
+            movable && {
+              label: t('Срок: через неделю', 'Due in a week'),
+              icon: 'calendar',
+              onClick: () => change({ due_date: addDays(today, 7) }),
+            },
+            task.url && {
+              label: t('Открыть в LMS', 'Open in LMS'),
+              icon: 'external',
+              href: task.url,
+            },
+          ]}
+        />
+      </div>
+      {open && steps.length > 0 && <Subtasks task={task} />}
     </div>
   )
 }

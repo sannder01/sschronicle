@@ -9,7 +9,7 @@ import Grainient from '../vendor/react-bits/Grainient'
 
 // cards that follow the pointer with a light on the rim and a small 3D tilt
 const TILT =
-  '.habit-card, .challenge-card, .lab-card, .relic-card, .hub-card, .overview-card, .quest-card, .site-tile, .note-card, .lm-card, .style-card, .stat-card'
+  '.habit-card, .challenge-card, .lab-card, .relic-card, .hub-card, .quest-card, .site-tile, .note-card, .lm-card, .style-card, .stat-card'
 const SPOT = `.panel, .glass, ${TILT}`
 const MAGNET = '.button, .icon-button, .site-fab-button, .site-account, .site-home'
 // blocks that rise in as they scroll into view

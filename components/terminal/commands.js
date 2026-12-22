@@ -5,6 +5,8 @@ import { SITES } from '../sites'
 import { cwdFor, findSite } from './line'
 import { STYLES, STYLE_KEYS } from '../styles'
 import { ACCENTS, ACCENT_KEYS } from '../accents'
+import { parseQuickAdd } from '@/lib/quick-add'
+import { todayInZone } from '@/lib/dates'
 
 export { cwdFor, findSite, parse } from './line'
 
@@ -95,7 +97,7 @@ export const COMMANDS = {
       const lines = [{ text: `${t('Сегодня', 'Today')} ${hub.today ?? ''}`, tone: 'accent' }]
       if (hub.tasks)
         lines.push(
-          `  ${pad(t('задачи', 'tasks'), 12)}${hub.tasks.open} ${t('открыто', 'open')}, ${hub.tasks.due_today} ${t('на сегодня', 'due today')}, ${hub.tasks.overdue} ${t('просрочено', 'overdue')}`,
+          `  ${pad(t('задачи', 'tasks'), 12)}${hub.tasks.open} ${t('открыто', 'open')}, ${hub.tasks.today_open} ${t('на сегодня', 'for today')}, ${t('из них просрочено', 'late')} ${hub.tasks.overdue}`,
         )
       if (hub.habits)
         lines.push(
@@ -103,7 +105,7 @@ export const COMMANDS = {
         )
       if (hub.schedule) {
         lines.push(
-          `  ${pad(t('пары', 'classes'), 12)}${hub.schedule.today_done}/${hub.schedule.today_total}`,
+          `  ${pad(t('расписание', 'schedule'), 12)}${hub.schedule.today_done}/${hub.schedule.today_total}`,
         )
         if (hub.schedule.next)
           lines.push(
@@ -128,8 +130,14 @@ export const COMMANDS = {
           throw new Error(
             t('напиши текст задачи: tasks add купить хлеб', 'give it a title: tasks add buy bread'),
           )
-        await store.saveTask({ title })
-        return [{ text: `+ ${title}`, tone: 'ok' }]
+        // the same shorthand as everywhere: "tasks add лаба завтра 18:00 #Универ"
+        const { found, ...task } = parseQuickAdd(title, {
+          today: todayInZone(ctx.settings?.timezone),
+          folders: store.folders,
+        })
+        await store.saveTask(task)
+        const when = [task.due_date, task.due_time].filter(Boolean).join(' ')
+        return [{ text: `+ ${task.title}${found.length && when ? ` (${when})` : ''}`, tone: 'ok' }]
       }
       if (sub === 'done' || sub === 'undo') {
         const done = sub === 'done'

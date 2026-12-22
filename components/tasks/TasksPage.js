@@ -11,10 +11,22 @@ import { addDays, todayInZone } from '@/lib/dates'
 import { useIndicator } from '@/components/motion'
 import { OPEN_TASK } from '@/components/search'
 import { folderTree, descendantIds, folderOptions } from '@/lib/folder-shape.mjs'
-/** Due that day, or planned for it (a plan left undone carries over to the next days). */
-const dueOrPlannedOn = (x, day) =>
-  x.due_date?.slice(0, 10) === day || (x.plan_date && x.plan_date.slice(0, 10) <= day)
-const plannedFor = (x, day) => x.plan_date?.slice(0, 10) === day
+import { isOverdueTask, isTodayTask } from '@/lib/today'
+import QuickAdd from './QuickAdd'
+
+const dueOn = (task, day) => task.due_date?.slice(0, 10) === day
+/** What each filter shows. "Today" is the same count as on Home: due, planned or late. */
+const FILTERS = {
+  active: (task) => !task.completed,
+  today: isTodayTask,
+  tomorrow: (task, today) => {
+    const next = addDays(today, 1)
+    return !task.completed && (dueOn(task, next) || task.plan_date?.slice(0, 10) === next)
+  },
+  upcoming: (task, today) => !task.completed && task.due_date?.slice(0, 10) > today,
+  completed: (task) => task.completed,
+}
+const WEIGHT = { high: 0, medium: 1, low: 2 }
 
 export default function TasksPage() {
   const { t, user, settings, language, notify } = useApp(),
@@ -52,48 +64,59 @@ export default function TasksPage() {
     [folders, folder],
   )
   useIndicator(segmentedRef, '.selected', [filter, loading])
-  const today = todayInZone(settings.timezone),
-    tomorrow = addDays(today, 1),
-    isToday = (x) => dueOrPlannedOn(x, today),
-    isTomorrow = (x) => plannedFor(x, tomorrow),
-    active = tasks.filter((x) => !x.completed),
-    done = tasks.filter((x) => x.completed).length
+  const today = todayInZone(settings.timezone)
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(FILTERS).map(([key, test]) => [
+          key,
+          tasks.filter((task) => test(task, today)).length,
+        ]),
+      ),
+    [tasks, today],
+  )
   const visible = useMemo(
     () =>
-      tasks
-        .filter(
-          (x) =>
-            (filter === 'all' ||
-              (filter === 'completed'
-                ? x.completed
-                : filter === 'today'
-                  ? !x.completed && dueOrPlannedOn(x, today)
-                  : filter === 'tomorrow'
-                    ? !x.completed && plannedFor(x, tomorrow)
-                    : filter === 'upcoming'
-                      ? !x.completed && x.due_date?.slice(0, 10) > today
-                      : !x.completed)) &&
-            (folder === 'all' ||
-              (folder === 'none' ? !x.folder_id : shownFolders?.has(Number(x.folder_id)))) &&
-            x.title.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
-        )
-        .sort(
-          (a, b) =>
-            Number(a.completed) - Number(b.completed) ||
-            (a.due_date || '9999').localeCompare(b.due_date || '9999') ||
-            { high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority],
-        ),
-    [tasks, filter, folder, shownFolders, search, today, tomorrow],
+      tasks.filter(
+        (task) =>
+          FILTERS[filter](task, today) &&
+          (folder === 'all' ||
+            (folder === 'none' ? !task.folder_id : shownFolders?.has(Number(task.folder_id)))) &&
+          task.title.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
+      ),
+    [tasks, filter, folder, shownFolders, search, today],
   )
-  const overdue = visible.filter(
-      (x) => !x.completed && x.due_date && x.due_date.slice(0, 10) < today,
-    ),
-    regular = visible
-      .filter((x) => !overdue.includes(x))
-      .sort(
-        (a, b) =>
-          (b.created_at || '').localeCompare(a.created_at || '') || Number(b.id) - Number(a.id),
-      )
+  const { overdue, regular } = useMemo(() => {
+    const late = visible
+      .filter((task) => isOverdueTask(task, today))
+      .sort((a, b) => a.due_date.localeCompare(b.due_date))
+    // a day reads by the clock and importance; the full list keeps the newest on top
+    const byDay = (a, b) =>
+      (a.due_date || '9999').localeCompare(b.due_date || '9999') ||
+      (a.due_time || '99').localeCompare(b.due_time || '99') ||
+      WEIGHT[a.priority] - WEIGHT[b.priority]
+    const newest = (a, b) =>
+      (b.created_at || '').localeCompare(a.created_at || '') || Number(b.id) - Number(a.id)
+    const finished = (a, b) => (b.completed_at || '').localeCompare(a.completed_at || '')
+    return {
+      overdue: late,
+      regular: visible
+        .filter((task) => !isOverdueTask(task, today))
+        .sort(filter === 'active' ? newest : filter === 'completed' ? finished : byDay),
+    }
+  }, [visible, filter, today])
+  const folderId = !['all', 'none'].includes(folder) ? Number(folder) : null
+  const lateRows = overdue.length > 0 && (
+    <>
+      <div className="list-group-label danger-text">
+        {t('Просрочено', 'Overdue')}
+        <span>{overdue.length}</span>
+      </div>
+      {overdue.map((task) => (
+        <TaskRow key={task.id} task={task} onEdit={setEditing} />
+      ))}
+    </>
+  )
   return (
     <div className="page tasks-page">
       <header className="page-header">
@@ -106,121 +129,70 @@ export default function TasksPage() {
               timeZone: settings.timezone,
             }).format(new Date())}
           </p>
-          <h1>{t('Сделайте место важному.', 'Make room for what matters.')}</h1>
-          <p className="page-subtitle">
-            {t('Хороший день начинается с ясного плана.', 'A good day starts with a clear plan.')}
-          </p>
+          <h1>{t('Задачи', 'Tasks')}</h1>
         </div>
-        <Button
-          variant="primary"
-          onClick={() =>
-            setEditing({ folder_id: !['all', 'none'].includes(folder) ? Number(folder) : null })
-          }
-        >
+        <Button variant="primary" onClick={() => setEditing({ folder_id: folderId })}>
           <Icon name="plus" />
           {t('Новая задача', 'New task')}
         </Button>
       </header>
-      <div className="overview-grid">
-        <button
-          className={`overview-card ${filter === 'today' ? 'selected' : ''}`}
-          onClick={() => setFilter('today')}
-        >
-          <span className="stat-icon blue">
-            <Icon name="sun" />
-          </span>
-          <span className="stat-number">{active.filter(isToday).length}</span>
-          <span className="stat-label">{t('На сегодня', 'Today')}</span>
-          <span className="stat-hint">
-            {t('Сфокусируйтесь на главном', 'Focus on what matters')}
-          </span>
-        </button>
-        <button
-          className={`overview-card ${filter === 'upcoming' ? 'selected' : ''}`}
-          onClick={() => setFilter('upcoming')}
-        >
-          <span className="stat-icon purple">
-            <Icon name="calendar" />
-          </span>
-          <span className="stat-number">
-            {active.filter((x) => x.due_date?.slice(0, 10) > today).length}
-          </span>
-          <span className="stat-label">{t('Впереди', 'Upcoming')}</span>
-          <span className="stat-hint">{t('Всё в своё время', 'Everything in its own time')}</span>
-        </button>
-        <button
-          className={`overview-card ${filter === 'tomorrow' ? 'selected' : ''}`}
-          onClick={() => setFilter('tomorrow')}
-        >
-          <span className="stat-icon orange">
-            <Icon name="sun" />
-          </span>
-          <span className="stat-number">{active.filter(isTomorrow).length}</span>
-          <span className="stat-label">{t('План на завтра', 'Plan for tomorrow')}</span>
-          <span className="stat-hint">
-            {t('Утром придёт в сводке', 'Arrives in the morning summary')}
-          </span>
-        </button>
-        <button
-          className={`overview-card ${filter === 'completed' ? 'selected' : ''}`}
-          onClick={() => setFilter('completed')}
-        >
-          <span className="stat-icon green">
-            <Icon name="check" />
-          </span>
-          <span className="stat-number">{done}</span>
-          <span className="stat-label">{t('Завершено', 'Completed')}</span>
-          <span className="stat-hint">{t('Каждый шаг имеет значение', 'Every step counts')}</span>
-        </button>
-      </div>
       <div className="workspace-grid">
         <section className="task-panel panel">
-          <div className="panel-heading">
-            <h2>
-              {t('Мои задачи', 'My tasks')} <span className="count-badge">{visible.length}</span>
-            </h2>
-            <label className="search-input">
-              <Icon name="search" size={17} />
-              <input
-                aria-label={t('Поиск задач', 'Search tasks')}
-                placeholder={t('Найти задачу', 'Search tasks')}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </label>
-          </div>
+          <QuickAdd
+            folderId={folderId}
+            onAdded={(task) => {
+              // never let a new task vanish behind the filter that happens to be on
+              if (!FILTERS[filter](task, today)) setFilter('active')
+            }}
+          />
           <div className="task-toolbar">
-            <div
-              ref={segmentedRef}
-              className="segmented has-indicator"
-              aria-label={t('Фильтр задач', 'Task filter')}
-            >
-              {[
-                ['active', 'Активные', 'Active'],
-                ['all', 'Все', 'All'],
-                ['completed', 'Выполненные', 'Completed'],
-              ].map(([key, ru, en]) => (
-                <button
-                  key={key}
-                  aria-pressed={filter === key}
-                  className={filter === key ? 'selected' : ''}
-                  onClick={() => setFilter(key)}
-                >
-                  {t(ru, en)}
-                </button>
-              ))}
+            <div className="task-filters">
+              <div
+                ref={segmentedRef}
+                className="segmented has-indicator"
+                role="group"
+                aria-label={t('Фильтр задач', 'Task filter')}
+              >
+                {[
+                  ['active', 'Все', 'All'],
+                  ['today', 'Сегодня', 'Today'],
+                  ['tomorrow', 'Завтра', 'Tomorrow'],
+                  ['upcoming', 'Впереди', 'Upcoming'],
+                  ['completed', 'Готово', 'Done'],
+                ].map(([key, ru, en]) => (
+                  <button
+                    key={key}
+                    aria-pressed={filter === key}
+                    className={filter === key ? 'selected' : ''}
+                    onClick={() => setFilter(key)}
+                  >
+                    {t(ru, en)} <span className="filter-count">{counts[key]}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <Select
-              className="folder-select"
-              value={folder}
-              onChange={(next) => setFolder(String(next))}
-              aria-label={t('Папка задач', 'Task folder')}
-              options={[
-                { value: 'all', label: t('Все папки', 'All folders') },
-                { value: 'none', label: t('Без папки', 'No folder') },
-                ...folderOptions(tree),
-              ]}
-            />
+            <div className="task-find">
+              <label className="search-input">
+                <Icon name="search" size={16} />
+                <input
+                  aria-label={t('Поиск задач', 'Search tasks')}
+                  placeholder={t('Найти', 'Search')}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </label>
+              <Select
+                className="folder-select"
+                value={folder}
+                onChange={(next) => setFolder(String(next))}
+                aria-label={t('Папка задач', 'Task folder')}
+                options={[
+                  { value: 'all', label: t('Все папки', 'All folders') },
+                  { value: 'none', label: t('Без папки', 'No folder') },
+                  ...folderOptions(tree),
+                ]}
+              />
+            </div>
           </div>
           {loading ? (
             <LoadingState />
@@ -231,61 +203,41 @@ export default function TasksPage() {
               title={
                 search
                   ? t('Ничего не найдено', 'No results')
-                  : t('Здесь пока тихо', 'A little space to begin')
+                  : {
+                      active: t('Открытых задач нет', 'No open tasks'),
+                      today: t('На сегодня задач нет', 'Nothing for today'),
+                      tomorrow: t('На завтра задач нет', 'Nothing for tomorrow'),
+                      upcoming: t('Задач со сроком впереди нет', 'Nothing with a later due date'),
+                      completed: t('Выполненных задач пока нет', 'No finished tasks yet'),
+                    }[filter]
               }
               description={
                 search
-                  ? t('Попробуйте другой запрос или фильтр.', 'Try another search or filter.')
-                  : t(
-                      'Добавьте первую задачу. Остальное — шаг за шагом.',
-                      'Add your first task. Take the rest one step at a time.',
-                    )
+                  ? t('Попробуйте другой запрос или фильтр', 'Try another search or filter')
+                  : filter === 'completed'
+                    ? null
+                    : t('Впишите задачу в строку сверху', 'Type one in the line above')
               }
-            >
-              <Button onClick={() => setEditing({})}>
-                <Icon name="plus" />
-                {t('Добавить задачу', 'Add task')}
-              </Button>
-            </EmptyState>
+            />
           ) : (
             <>
+              {filter !== 'active' && lateRows}
               {regular.length > 0 && (
                 <>
-                  <div className="list-group-label">
-                    {filter === 'today'
-                      ? t('Сегодня', 'Today')
-                      : filter === 'upcoming'
-                        ? t('Запланировано', 'Scheduled')
-                        : t('Ваш план', 'Your plan')}
-                    <span>{regular.length}</span>
-                  </div>
+                  {overdue.length > 0 && filter === 'today' && (
+                    <div className="list-group-label">
+                      {t('Сегодня', 'Today')}
+                      <span>{regular.length}</span>
+                    </div>
+                  )}
                   {regular.map((task) => (
                     <TaskRow key={task.id} task={task} onEdit={setEditing} />
                   ))}
                 </>
               )}
-              {overdue.length > 0 && (
-                <>
-                  <div className="list-group-label danger-text">
-                    {t('Требуют внимания', 'Needs attention')}
-                    <span>{overdue.length}</span>
-                  </div>
-                  {overdue.map((task) => (
-                    <TaskRow key={task.id} task={task} onEdit={setEditing} />
-                  ))}
-                </>
-              )}
+              {filter === 'active' && lateRows}
             </>
           )}
-          <button
-            className="add-task-inline"
-            onClick={() =>
-              setEditing({ folder_id: !['all', 'none'].includes(folder) ? Number(folder) : null })
-            }
-          >
-            <Icon name="plus" size={18} />
-            {t('Добавить задачу', 'Add task')}
-          </button>
         </section>
         <aside className="task-aside">
           <section className="panel folder-panel">
@@ -328,8 +280,8 @@ export default function TasksPage() {
             {!folders.length && (
               <p className="aside-hint">
                 {t(
-                  'Разделите задачи по проектам или сферам жизни.',
-                  'Organize tasks by project or area of your life.',
+                  'Папки делят задачи по предметам и проектам',
+                  'Folders split tasks by subject or project',
                 )}
               </p>
             )}

@@ -1,30 +1,72 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useApp } from './AppContext'
 import { useTasks } from './tasks/TasksContext'
 import { Button, EmptyState, LoadingState, ErrorState } from './ui'
 import Icon from './Icon'
+import { plural } from './plural'
 import TaskEditor from './tasks/TaskEditor'
 import TaskRow from './tasks/TaskRow'
 import CalendarFeeds from './CalendarFeeds'
+import { api } from '@/lib/client'
 import { addDays, todayInZone, validDate, weekday, displayDate } from '@/lib/dates'
 
+const clock = (minutes) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+
 export default function CalendarPage() {
-  const { t, language, settings } = useApp(),
-    { tasks, loading, error, reload } = useTasks(),
+  const { t, language, settings, notify } = useApp(),
+    { tasks, loading, error, reload, saveTask } = useTasks(),
     router = useRouter(),
     params = useSearchParams()
   const today = todayInZone(settings.timezone),
     selected = validDate(params.get('date')) ? params.get('date') : today
   const [month, setMonth] = useState(selected.slice(0, 7) + '-01'),
     [editing, setEditing] = useState(null),
-    [feedsOpen, setFeedsOpen] = useState(false)
+    [feedsOpen, setFeedsOpen] = useState(false),
+    [timetable, setTimetable] = useState([]),
+    [dragged, setDragged] = useState(null),
+    [over, setOver] = useState(null)
   const start = addDays(month, -weekday(month)),
     days = Array.from({ length: 42 }, (_, i) => addDays(start, i))
-  const dayTasks = tasks
-    .filter((task) => task.due_date?.slice(0, 10) === selected)
-    .sort((a, b) => (a.due_time || '99:99').localeCompare(b.due_time || '99:99'))
+  useEffect(() => {
+    // the month still works without the timetable
+    api('/api/timetable')
+      .then(setTimetable)
+      .catch(() => {})
+  }, [])
+  const byDay = useMemo(() => {
+    const map = new Map()
+    for (const task of tasks) {
+      const day = task.due_date?.slice(0, 10)
+      if (!day) continue
+      if (!map.has(day)) map.set(day, [])
+      map.get(day).push(task)
+    }
+    for (const list of map.values())
+      list.sort(
+        (a, b) =>
+          Number(a.completed) - Number(b.completed) ||
+          (a.due_time || '99:99').localeCompare(b.due_time || '99:99'),
+      )
+    return map
+  }, [tasks])
+  const entriesOn = (day) => timetable.filter((entry) => entry.weekday === weekday(day) + 1)
+  const dayTasks = byDay.get(selected) || [],
+    dayEntries = entriesOn(selected)
+  async function drop(day) {
+    const task = dragged
+    setDragged(null)
+    setOver(null)
+    if (!task || task.due_date?.slice(0, 10) === day) return
+    try {
+      await saveTask({ id: task.id, due_date: day })
+      notify(`${task.title}: ${displayDate(day, language, { month: 'long' })}`)
+    } catch {
+      notify(t('Не удалось перенести задачу', 'Could not move the task'), 'error')
+    }
+  }
   function moveMonth(amount) {
     const date = new Date(month + 'T12:00:00Z')
     date.setUTCMonth(date.getUTCMonth() + amount)
@@ -38,11 +80,7 @@ export default function CalendarPage() {
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">{t('Всё в своё время', 'Everything in its own time')}</p>
           <h1>{t('Календарь', 'Calendar')}</h1>
-          <p className="page-subtitle">
-            {t('Ваши планы в одном месте.', 'Your plans, all in one place.')}
-          </p>
         </div>
         <div className="row">
           <Button onClick={() => setFeedsOpen(true)}>
@@ -92,22 +130,73 @@ export default function CalendarPage() {
               </div>
             ))}
             {days.map((day) => {
-              const count = tasks.filter((task) => task.due_date?.slice(0, 10) === day).length
+              const list = byDay.get(day) || [],
+                classes = entriesOn(day).filter((entry) => entry.kind === 'study').length
               return (
-                <button
+                <div
                   key={day}
-                  className={`calendar-day ${day === selected ? 'selected' : ''} ${day === today ? 'today' : ''} ${day.slice(0, 7) !== month.slice(0, 7) ? 'outside' : ''}`}
-                  aria-pressed={day === selected}
-                  aria-label={`${displayDate(day, language, { month: 'long', year: 'numeric' })}, ${t('задач', 'tasks')}: ${count}`}
-                  onClick={() => select(day)}
+                  className={`calendar-day ${day === selected ? 'selected' : ''} ${day === today ? 'today' : ''} ${day.slice(0, 7) !== month.slice(0, 7) ? 'outside' : ''} ${over === day ? 'is-over' : ''}`}
+                  onDragOver={(event) => {
+                    if (!dragged) return
+                    event.preventDefault()
+                    if (over !== day) setOver(day)
+                  }}
+                  onDragLeave={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) setOver(null)
+                  }}
+                  onDrop={(event) => {
+                    event.preventDefault()
+                    drop(day)
+                  }}
                 >
-                  <span>{Number(day.slice(-2))}</span>
-                  <span className="calendar-dots">
-                    {Array.from({ length: Math.min(count, 3) }, (_, i) => (
-                      <i key={i} />
+                  <button
+                    type="button"
+                    className="calendar-open"
+                    aria-pressed={day === selected}
+                    aria-label={`${displayDate(day, language, { month: 'long', year: 'numeric' })}, ${t('задач', 'tasks')}: ${list.length}${classes ? `, ${t('пар', 'classes')}: ${classes}` : ''}`}
+                    onClick={() => select(day)}
+                  />
+                  <span className="calendar-head" aria-hidden="true">
+                    <span className="calendar-number">{Number(day.slice(-2))}</span>
+                    {classes > 0 && (
+                      <span className="calendar-classes">
+                        {t(
+                          `${classes} ${plural(classes, ['пара', 'пары', 'пар'])}`,
+                          `${classes} cl.`,
+                        )}
+                      </span>
+                    )}
+                  </span>
+                  <span className="calendar-chips" aria-hidden="true">
+                    {list.slice(0, 2).map((task) => (
+                      <span
+                        key={task.id}
+                        className={`calendar-chip ${task.completed ? 'is-done' : ''} ${task.priority === 'high' ? 'is-high' : ''}`}
+                        // the due date of an LMS assignment is set by the LMS
+                        draggable={task.source !== 'lms'}
+                        title={task.title}
+                        onClick={() => select(day)}
+                        onDragStart={(event) => {
+                          event.dataTransfer.effectAllowed = 'move'
+                          event.dataTransfer.setData('text/plain', task.title)
+                          setDragged(task)
+                        }}
+                        onDragEnd={() => {
+                          setDragged(null)
+                          setOver(null)
+                        }}
+                      >
+                        {task.title}
+                      </span>
+                    ))}
+                    {list.length > 2 && <span className="calendar-rest">+{list.length - 2}</span>}
+                  </span>
+                  <span className="calendar-dots" aria-hidden="true">
+                    {list.slice(0, 3).map((task) => (
+                      <i key={task.id} />
                     ))}
                   </span>
-                </button>
+                </div>
               )
             })}
           </div>
@@ -124,11 +213,28 @@ export default function CalendarPage() {
           ) : dayTasks.length ? (
             dayTasks.map((task) => <TaskRow key={task.id} task={task} onEdit={setEditing} />)
           ) : (
-            <EmptyState
-              icon="calendar"
-              title={t('День открыт для планов', 'A little room in your day')}
-              description={t('На эту дату пока нет задач.', 'There are no tasks on this date yet.')}
-            />
+            !dayEntries.length && (
+              <EmptyState
+                icon="calendar"
+                title={t('На эту дату ничего нет', 'Nothing on this date')}
+              />
+            )
+          )}
+          {dayEntries.length > 0 && (
+            <>
+              <div className="list-group-label">{t('Расписание', 'Timetable')}</div>
+              <ul className="calendar-entries">
+                {dayEntries.map((entry) => (
+                  <li key={entry.id}>
+                    <time>
+                      {clock(entry.start_min)}-{clock(entry.end_min)}
+                    </time>
+                    <span>{entry.title}</span>
+                    {entry.room && <small>{entry.room}</small>}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
           <button className="add-task-inline" onClick={() => setEditing({ due_date: selected })}>
             <Icon name="plus" size={18} />

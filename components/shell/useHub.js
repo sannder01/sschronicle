@@ -51,7 +51,7 @@ export function useHub() {
 export function hubBadges(hub) {
   if (!hub) return {}
   const badges = {}
-  const tasks = (hub.tasks?.due_today ?? 0) + (hub.tasks?.overdue ?? 0)
+  const tasks = hub.tasks?.today_open ?? 0
   if (tasks > 0) badges.tasks = tasks > 99 ? '99+' : String(tasks)
   const habits = (hub.habits?.scheduled_today ?? 0) - (hub.habits?.done_today ?? 0)
   if (habits > 0) badges.habits = String(habits)

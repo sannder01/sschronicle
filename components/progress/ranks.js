@@ -1,9 +1,14 @@
-/** Ranks by total XP. `slug` names the relic model in /public/ranks, `glow` its light. */
+/**
+ * Ranks of a season, by the XP earned in it (min..max). `earned` is the all-time XP that used
+ * to unlock the relic before there were seasons: a relic opened that way stays open. `slug` names the relic model in /public/ranks, `glow` its
+ * light.
+ */
 export const RANKS = [
   {
     letter: 'E',
     min: 0,
-    max: 100,
+    max: 150,
+    earned: 0,
     ru: 'Первый шаг',
     en: 'Novice Hunter',
     slug: 'e',
@@ -13,8 +18,9 @@ export const RANKS = [
   },
   {
     letter: 'D',
-    min: 100,
-    max: 300,
+    min: 150,
+    max: 500,
+    earned: 100,
     ru: 'Сила воли',
     en: 'Iron Will',
     slug: 'd',
@@ -24,8 +30,9 @@ export const RANKS = [
   },
   {
     letter: 'C',
-    min: 300,
-    max: 600,
+    min: 500,
+    max: 1200,
+    earned: 300,
     ru: 'Стальная решимость',
     en: 'Steel Mind',
     slug: 'c',
@@ -35,8 +42,9 @@ export const RANKS = [
   },
   {
     letter: 'B',
-    min: 600,
-    max: 1000,
+    min: 1200,
+    max: 2400,
+    earned: 600,
     ru: 'Теневой странник',
     en: 'Shadow Walker',
     slug: 'b',
@@ -46,8 +54,9 @@ export const RANKS = [
   },
   {
     letter: 'A',
-    min: 1000,
-    max: 1500,
+    min: 2400,
+    max: 4200,
+    earned: 1000,
     ru: 'Командир',
     en: 'Raid Commander',
     slug: 'a',
@@ -57,8 +66,9 @@ export const RANKS = [
   },
   {
     letter: 'S',
-    min: 1500,
-    max: 2200,
+    min: 4200,
+    max: 6500,
+    earned: 1500,
     ru: 'Монарх',
     en: 'Monarch',
     slug: 's',
@@ -68,8 +78,9 @@ export const RANKS = [
   },
   {
     letter: 'SS',
-    min: 2200,
-    max: 3000,
+    min: 6500,
+    max: 9000,
+    earned: 2200,
     ru: 'Повелитель теней',
     en: 'Shadow Sovereign',
     slug: 'ss',
@@ -79,8 +90,9 @@ export const RANKS = [
   },
   {
     letter: 'SSS',
-    min: 3000,
+    min: 9000,
     max: Infinity,
+    earned: 3000,
     ru: 'Абсолют',
     en: 'Absolute',
     slug: 'sss',
@@ -95,4 +107,12 @@ export function rankFor(xp) {
   const rank = RANKS[index]
   const progress = rank.max === Infinity ? 1 : Math.min(1, (xp - rank.min) / (rank.max - rank.min))
   return { index, rank, progress }
+}
+
+/** The best relic ever opened: by the best season, or by all-time XP from before seasons. */
+export function bestRank(seasonXps, totalXp) {
+  return Math.max(
+    ...seasonXps.map((xp) => rankFor(xp).index),
+    RANKS.findLastIndex((rank) => totalXp >= rank.earned),
+  )
 }

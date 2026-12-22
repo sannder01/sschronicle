@@ -51,6 +51,8 @@ export function TasksProvider({ children }) {
     setLoading(false)
     setError(null)
     refreshProfile()
+    // finishing or reopening a repeating task adds or removes its next copy
+    if (result.repeat && body.completed !== undefined) reload()
     return result
   }
   async function deleteTask(id) {

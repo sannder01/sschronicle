@@ -363,7 +363,7 @@
   color: var(--text);
   white-space: nowrap;
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .notes-list-preview > span {
   white-space: nowrap;
@@ -374,7 +374,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .notes-draft-dot {
@@ -403,7 +403,7 @@
   display: none;
 }
 .notes-save-status {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-left: auto;
 }
@@ -475,7 +475,7 @@
 }
 .notes-timestamp {
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-bottom: 30px;
 }
@@ -778,7 +778,7 @@
   gap: 3px 15px;
 }
 .notes-conflict-actions > button {
-  font-size: 11px;
+  font-size: 12px;
   text-align: left;
   min-height: 34px;
 }
@@ -825,13 +825,13 @@
     font-size: 12px;
   }
   .notes-folder-row > .notes-count {
-    font-size: 11px;
+    font-size: 12px;
   }
   .notes-folder-row > svg:first-child {
     width: 18px;
   }
   .notes-new-folder {
-    font-size: 11px;
+    font-size: 12px;
   }
   .notes-editor-scroll {
     padding: 20px 24px 40px;
@@ -1038,7 +1038,7 @@
     font-size: 13px;
   }
   .notes-list-folder {
-    font-size: 11px;
+    font-size: 12px;
   }
   .notes-list-item::after {
     left: 17px;
@@ -1063,7 +1063,7 @@
     white-space: nowrap;
   }
   .notes-save-status {
-    font-size: 10px;
+    font-size: 12px;
   }
   .notes-editor-header > .notes-menu-anchor {
     margin-left: 0;

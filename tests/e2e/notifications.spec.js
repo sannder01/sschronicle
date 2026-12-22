@@ -44,7 +44,11 @@ test('push API: subscribe, prefs, test send, privacy, cron', async ({ playwright
   expect(prefs.prefs.reminders).toEqual([1440])
   // custom reminders: any times before the deadline, 0 = at the deadline
   const custom = await call(api, '/api/push', 'PATCH', { reminders: [0, 15, 60, 15] })
-  expect(custom.prefs).toMatchObject({ reminders: [60, 15, 0], deadline_1h: true, deadline_1d: false })
+  expect(custom.prefs).toMatchObject({
+    reminders: [60, 15, 0],
+    deadline_1h: true,
+    deadline_1d: false,
+  })
   await call(api, '/api/push', 'PATCH', { reminders: [-5] }, 400)
   // a task due in 10 minutes: its "15 min before" reminder is due now
   const tz = (await call(api, '/api/profile')).settings.timezone || 'UTC'
@@ -164,20 +168,14 @@ test('tasks: plan for tomorrow from the list', async ({ page, playwright }) => {
   const title = unique('Лаба')
   await call(api, '/api/tasks', 'POST', { title }, 201)
   await page.goto('/app/tasks')
-  const toggle = page.getByRole('button', { name: 'В план на завтра: ' + title })
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-  await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-  await page
-    .getByRole('button', { name: /План на завтра/ })
-    .first()
-    .click()
+  const actions = page.getByRole('button', { name: `Действия: ${title}`, exact: true })
+  await actions.click()
+  await page.getByRole('menuitem', { name: 'В план на завтра', exact: true }).click()
+  await page.getByRole('button', { name: /^Завтра \d+$/ }).click()
   await expect(page.getByText(title)).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('button', { name: 'В план на завтра: ' + title })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await actions.click()
+  await expect(page.getByRole('menuitem', { name: 'Убрать из плана на завтра' })).toBeVisible()
   const tasks = await call(api, '/api/tasks')
   const list = Array.isArray(tasks) ? tasks : tasks.tasks
   expect(list.find((x) => x.title === title).plan_date).toBeTruthy()

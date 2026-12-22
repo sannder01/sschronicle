@@ -609,7 +609,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   text-transform: uppercase;
@@ -621,7 +621,7 @@
   border-radius: 999px;
   background: var(--map);
   color: #fff;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.02em;
 }
 .cm-card-title {
@@ -696,7 +696,7 @@
   max-width: 260px;
   margin: 0;
   text-align: right;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   pointer-events: none;
 }

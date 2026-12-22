@@ -771,7 +771,7 @@ export default function NotesWorkspace() {
             <h2>
               {noteId
                 ? t('Заметка не найдена', 'Note not found')
-                : t('Место для ваших мыслей', 'A place for your thoughts')}
+                : t('Заметка не выбрана', 'No note selected')}
             </h2>
             <p>
               {noteId
@@ -779,7 +779,10 @@ export default function NotesWorkspace() {
                     'Она могла быть удалена. Выберите другую заметку.',
                     'It may have been deleted. Choose another note.',
                   )
-                : t('Выберите заметку или начните новую.', 'Select a note or start a new one.')}
+                : t(
+                    'Выберите её в списке или создайте новую',
+                    'Pick one from the list or create a new one',
+                  )}
             </p>
             <button
               className="notes-text-button"

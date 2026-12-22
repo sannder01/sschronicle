@@ -6,6 +6,7 @@ import { useApp } from '../AppContext'
 import { useHub } from '../shell/useHub'
 import AppIcon from '../shell/AppIcon'
 import Icon from '../Icon'
+import { plural } from '../plural'
 import { SITES, SITE_BY_KEY } from '../sites'
 import { api } from '@/lib/client'
 import { celebrate, taskXp } from '../rewards'
@@ -13,19 +14,10 @@ import { celebrate, taskXp } from '../rewards'
 const BlurText = dynamic(() => import('../vendor/react-bits/BlurText'))
 const CountUp = dynamic(() => import('../vendor/react-bits/CountUp'))
 const BorderGlow = dynamic(() => import('../vendor/react-bits/BorderGlow'))
+import TodayPanel from './TodayPanel'
 import './hub.css'
 
 const num = (value) => (Number.isFinite(value) ? value : null)
-
-/** Russian plural: plural(5, ['задача', 'задачи', 'задач']) -> 'задач'. */
-export function plural(n, [one, few, many]) {
-  const a = Math.abs(n) % 100,
-    b = a % 10
-  if (a > 10 && a < 20) return many
-  if (b > 1 && b < 5) return few
-  if (b === 1) return one
-  return many
-}
 
 function Count({ value }) {
   const { style } = useApp()
@@ -238,7 +230,8 @@ export default function HubPage() {
     learning = hub?.learning,
     challenges = hub?.challenges
 
-  const dueToday = num(tasks?.due_today),
+  // the same count everywhere: due, planned or late; the late ones are part of it
+  const dueToday = num(tasks?.today_open),
     overdue = num(tasks?.overdue)
 
   const summary = (() => {
@@ -248,7 +241,7 @@ export default function HubPage() {
       parts.push(
         ru
           ? `${dueToday} ${plural(dueToday, ['задача', 'задачи', 'задач'])} на сегодня`
-          : `${dueToday} tasks due today`,
+          : `${dueToday} ${dueToday === 1 ? 'task' : 'tasks'} for today`,
       )
     const habitsLeft = (habits?.scheduled_today ?? 0) - (habits?.done_today ?? 0)
     if (habitsLeft > 0)
@@ -271,9 +264,9 @@ export default function HubPage() {
   const phrase = (() => {
     if (!hub) return null
     const parts = [],
-      tasksToday = (dueToday ?? 0) + (overdue ?? 0),
+      tasksToday = dueToday ?? 0,
       habitsLeft = Math.max(0, (habits?.scheduled_today ?? 0) - (habits?.done_today ?? 0)),
-      classesLeft = Math.max(0, (schedule?.today_total ?? 0) - (schedule?.today_done ?? 0))
+      classesLeft = schedule?.classes_left ?? 0
     if (tasksToday)
       parts.push({
         key: 'tasks',
@@ -341,7 +334,7 @@ export default function HubPage() {
                   ))}
                 </>
               ) : (
-                t('Сегодня ничего не горит', 'Nothing is burning today')
+                t('На сегодня дел нет', 'Nothing for today')
               )}
             </p>
             {schedule?.next && (
@@ -360,6 +353,8 @@ export default function HubPage() {
           </p>
         )}
       </section>
+
+      <TodayPanel agenda={hub?.agenda} reviews={hub?.reviews} today={hub?.today} onDone={refresh} />
 
       <section
         className="hub-grid"
@@ -380,11 +375,11 @@ export default function HubPage() {
             <span className="hub-number">
               <Count value={dueToday} />
             </span>
-            <span className="hub-label">{t('на сегодня', 'due today')}</span>
+            <span className="hub-label">{t('на сегодня', 'for today')}</span>
           </span>
           <span className="hub-chips">
             <span className={overdue ? 'is-warning' : ''}>
-              {overdue ?? '—'} {t('просрочено', 'overdue')}
+              {t('из них просрочено', 'overdue')}: {overdue ?? '—'}
             </span>
             <span>
               {tasks?.open ?? '—'} {t('открыто', 'open')}

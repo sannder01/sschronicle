@@ -7,6 +7,7 @@ import AppIcon from './AppIcon'
 import Avatar from './Avatar'
 import Icon from '../Icon'
 import PlainMenu from './PlainMenu'
+import FocusButton from '../focus/FocusTimer'
 import { useApp } from '../AppContext'
 import { SITES } from '../sites'
 import { OPEN_ALL_SPACES } from './SiteDock'
@@ -84,6 +85,7 @@ export default function SiteHeader({ site, user, t }) {
             })}
           </nav>
         )}
+        <FocusButton />
         {style === 'plain' ? (
           <PlainMenu current={site.key} openEvent={OPEN_ALL_SPACES} t={t} />
         ) : style === 'vivid' ? (

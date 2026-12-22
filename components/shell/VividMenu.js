@@ -19,7 +19,7 @@ function counts(hub) {
   if (!hub) return {}
   const left = (done, total) => Math.max(0, (total ?? 0) - (done ?? 0))
   return {
-    tasks: (hub.tasks?.due_today ?? 0) + (hub.tasks?.overdue ?? 0),
+    tasks: hub.tasks?.today_open ?? 0,
     habits: left(hub.habits?.done_today, hub.habits?.scheduled_today),
     schedule: left(hub.schedule?.today_done, hub.schedule?.today_total),
     challenges: hub.challenges?.active ?? 0,

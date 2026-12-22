@@ -1,0 +1,101 @@
+/* ---------- Focus timer ---------- */
+.focus-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 9px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+.site-header-inner > .focus-button {
+  margin-left: auto;
+}
+.site-header-inner > .site-links + .focus-button {
+  margin-left: 6px;
+}
+.site-header-inner > .focus-button ~ * {
+  margin-left: 0;
+}
+.focus-button:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.focus-button.is-running {
+  padding: 0 13px 0 10px;
+  color: var(--bg);
+  background: var(--text);
+}
+.focus-button.is-paused {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.dialog.focus-dialog {
+  width: min(380px, calc(100vw - 32px));
+}
+.focus-body {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 6px 0 4px;
+  text-align: center;
+}
+.focus-clock {
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.focus-track {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.focus-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text);
+  transform-origin: left;
+  transition: transform 500ms linear;
+}
+.focus-task {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.focus-actions {
+  display: flex;
+  gap: 8px;
+}
+.focus-note {
+  max-width: 32ch;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.focus-today {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .focus-button {
+    min-width: 40px;
+    height: 40px;
+  }
+}

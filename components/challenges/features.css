@@ -12,7 +12,7 @@
   margin-top: 11px;
 }
 .tracking-eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
   font-weight: 600;
   letter-spacing: 1.3px;
@@ -100,7 +100,7 @@
 .tracking-badge {
   border-radius: 6px;
   padding: 5px 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
   background: var(--surface-2);
@@ -166,7 +166,7 @@
   gap: 12px;
   flex-wrap: wrap;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 17px;
 }
 .challenge-templates {
@@ -217,7 +217,7 @@
 }
 .challenge-template small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -346,7 +346,7 @@
 }
 .challenge-rule-content > small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 5px;
 }
 .challenge-ring {
@@ -375,7 +375,7 @@
   letter-spacing: -1px;
 }
 .challenge-ring span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .tracking-stat-grid {
@@ -459,7 +459,7 @@
 .tracking-weekday {
   text-align: center;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   padding: 4px 0 9px;
 }
 .challenge-day {
@@ -478,7 +478,7 @@
 }
 .challenge-day > small {
   height: 11px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
 }
 .challenge-day.success {
@@ -526,7 +526,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .tracking-calendar-legend i {
@@ -577,7 +577,7 @@
 }
 .challenge-history-entry small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -664,64 +664,35 @@
 .habit-summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 25px;
-  padding: 25px 30px;
-  margin-bottom: 24px;
-  background: linear-gradient(
-    125deg,
-    color-mix(in srgb, var(--accent) 5%, var(--surface)),
-    var(--surface)
-  );
-}
-.habit-summary .tracking-eyebrow {
-  margin-bottom: 10px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 .habit-summary h2 {
-  font-size: 23px;
-  margin-bottom: 7px;
-}
-.habit-summary p {
-  font-size: 12px;
-}
-.habit-summary-count {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  white-space: nowrap;
-}
-.habit-summary-count strong {
-  font-size: 48px;
-  font-weight: 600;
-  letter-spacing: -2px;
-  color: var(--accent);
-}
-.habit-summary-count span {
-  font-size: 22px;
-  color: var(--muted);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
 }
 .habit-list {
   display: grid;
-  gap: 16px;
+  gap: 8px;
 }
 .habit-card {
-  padding: 23px 25px;
   min-width: 0;
+  padding: 11px 12px 11px 18px;
+  border-radius: 18px;
 }
 .habit-card-main {
   display: flex;
   align-items: center;
-  gap: 17px;
+  gap: 14px;
 }
 .habit-check {
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   border: 2px solid color-mix(in srgb, var(--item-color) 45%, var(--border));
   border-radius: 50%;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  font-size: 23px;
   color: white;
 }
 .habit-check.checked {
@@ -733,104 +704,73 @@
   min-width: 0;
 }
 .habit-card-title h2 {
-  font-size: 18px;
-  line-height: 1.4;
+  font-size: 16px;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 .habit-card-title > p {
-  font-size: 11px;
-  margin-top: 4px;
+  margin-top: 2px;
+  font-size: 13px;
 }
 .habit-description {
   color: var(--muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  line-height: 1.6;
+  line-height: 1.45;
 }
 .habit-streak {
   display: flex;
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
-  min-width: 44px;
-  padding-left: 10px;
+  min-width: 52px;
 }
 .habit-streak strong {
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.7px;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 .habit-streak span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
-  margin-top: 4px;
-}
-.habit-card-bottom {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  align-items: flex-end;
-  margin-top: 23px;
 }
 .habit-mini-week {
   display: flex;
-  gap: 6px;
+  flex: none;
+  gap: 4px;
 }
 .habit-mini-day {
-  width: 36px;
-  min-height: 52px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  border-radius: 8px;
+  gap: 4px;
+  width: 32px;
   padding: 0;
+  border-radius: 8px;
 }
 .habit-mini-day > span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .habit-mini-day > i {
-  height: 28px;
-  width: 28px;
-  font-size: 17px;
-  line-height: 1;
-  font-style: normal;
-  background: var(--surface-2);
-  border-radius: 9px;
   display: grid;
   place-items: center;
-  color: var(--muted);
+  width: 26px;
+  height: 26px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border-radius: 8px;
+}
+.habit-mini-day:hover > i {
+  background: color-mix(in srgb, var(--text) 13%, transparent);
 }
 .habit-mini-day.done > i {
-  background: color-mix(in srgb, var(--item-color) 16%, var(--surface));
-  color: var(--item-color);
-  font-size: 15px;
+  background: color-mix(in srgb, var(--item-color) 22%, transparent);
+  color: color-mix(in srgb, var(--item-color) 75%, var(--text));
 }
 .habit-mini-day.unscheduled:not(.done) > i {
   background: transparent;
-  opacity: 0.5;
-}
-.habit-card-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1px;
-}
-.habit-card-controls .button {
-  font-size: 12px;
-  padding: 8px;
-}
-.habit-card-controls .habit-order {
-  min-width: 35px;
-  font-size: 17px;
-}
-.habit-card-footnote {
-  font-size: 10px;
-  border-top: 1px solid var(--border);
-  padding-top: 13px;
-  margin-top: 16px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent);
 }
 .tracking-bottom-note {
   margin-top: 23px;
@@ -952,7 +892,7 @@
     padding: 17px;
   }
   .tracking-stat > span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .habit-card-controls {
     margin-left: 0;
@@ -985,13 +925,13 @@
     margin-bottom: 24px;
   }
   .challenge-card-footer {
-    font-size: 11px;
+    font-size: 12px;
   }
   .challenge-card-top {
     margin-bottom: 18px;
   }
   .tracking-badge {
-    font-size: 11px;
+    font-size: 12px;
   }
   .challenge-templates {
     margin-top: 34px;
@@ -1016,7 +956,7 @@
     font-size: 30px;
   }
   .challenge-detail-heading .tracking-eyebrow {
-    font-size: 9px;
+    font-size: 12px;
   }
   .challenge-overview {
     padding: 21px;
@@ -1032,22 +972,22 @@
     font-size: 23px;
   }
   .challenge-ring span {
-    font-size: 9px;
+    font-size: 12px;
   }
   .challenge-rule-content > p {
     font-size: 15px;
     margin-bottom: 14px;
   }
   .challenge-rule-content > span {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
   }
   .challenge-rule-content > small {
-    font-size: 9px;
+    font-size: 12px;
     overflow-wrap: anywhere;
   }
   .challenge-rule-content .tracking-eyebrow {
-    font-size: 9px;
+    font-size: 12px;
   }
   .tracking-stat-grid {
     gap: 8px;
@@ -1056,7 +996,7 @@
     padding: 16px 12px;
   }
   .tracking-stat > span {
-    font-size: 10px;
+    font-size: 12px;
     min-height: 30px;
     margin-bottom: 5px;
     line-height: 1.45;
@@ -1065,7 +1005,7 @@
     font-size: 27px;
   }
   .tracking-stat small {
-    font-size: 10px;
+    font-size: 12px;
   }
   .challenge-today {
     padding: 19px;
@@ -1094,13 +1034,13 @@
     gap: 10px;
   }
   .tracking-calendar-legend > span {
-    font-size: 9px;
+    font-size: 12px;
   }
   .tracking-section-header h2 {
     font-size: 17px;
   }
   .tracking-section-header .tracking-caption {
-    font-size: 10px;
+    font-size: 12px;
   }
   .challenge-manage {
     padding: 19px;
@@ -1117,78 +1057,32 @@
     font-size: 12px;
     padding: 9px 12px;
   }
-  .habit-summary {
-    padding: 23px 21px;
-    gap: 16px;
-  }
-  .habit-summary h2 {
-    font-size: 19px;
-  }
-  .habit-summary-count strong {
-    font-size: 39px;
-  }
-  .habit-summary-count span {
-    font-size: 18px;
-  }
-  .habit-summary p {
-    font-size: 11px;
-  }
   .habit-card {
-    padding: 20px 18px;
+    padding: 12px 8px 12px 14px;
   }
+  /* the week goes under the name, the full width of the card */
   .habit-card-main {
-    gap: 13px;
-  }
-  .habit-card-title h2 {
-    font-size: 16px;
-  }
-  .habit-check {
-    width: 42px;
-    height: 42px;
-    font-size: 22px;
-  }
-  .habit-streak {
-    padding: 0;
-    min-width: 34px;
-  }
-  .habit-streak strong {
-    font-size: 23px;
-  }
-  .habit-streak span {
-    font-size: 9px;
-  }
-  .habit-card-bottom {
-    gap: 13px;
-    display: block;
-    margin-top: 21px;
+    flex-wrap: wrap;
+    gap: 10px 12px;
   }
   .habit-mini-week {
+    order: 5;
     justify-content: space-between;
-    gap: 0;
+    flex: 1 0 100%;
+    padding-right: 6px;
   }
   .habit-mini-day {
-    width: 39px;
+    width: 38px;
   }
-  .habit-card-controls {
-    margin-top: 10px;
-    justify-content: flex-end;
-  }
-  .habit-card-controls .button {
-    font-size: 11px;
-    min-width: 38px;
-  }
-  .habit-card-controls .habit-order {
-    font-size: 17px;
-  }
-  .habit-card-footnote {
-    margin-top: 7px;
-    font-size: 9px;
+  .habit-mini-day > i {
+    width: 32px;
+    height: 32px;
   }
   .tracking-bottom-note {
-    font-size: 11px;
+    font-size: 12px;
   }
   .tracking-eyebrow {
-    font-size: 9px;
+    font-size: 12px;
   }
   .tracking-page .page-header p {
     font-size: 12px;
@@ -1209,21 +1103,21 @@
     gap: 5px;
   }
   .tracking-schedule-presets .button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 8px 9px;
   }
   .habit-week-picker {
     gap: 4px;
   }
   .habit-week-picker button {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 /* Daily ring: one arc per habit scheduled today, filled in the habit's color. */
 .daily-ring {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
 }
 .daily-ring svg {
@@ -1244,26 +1138,6 @@
 .daily-ring-fill.on {
   opacity: 1;
 }
-.daily-ring-count {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  padding-top: 38px;
-  gap: 3px;
-  font-variant-numeric: tabular-nums;
-}
-.daily-ring-count strong {
-  font-size: 30px;
-  font-weight: 650;
-  letter-spacing: -1px;
-  line-height: 1;
-}
-.daily-ring-count span {
-  font-size: 14px;
-  color: var(--muted);
-}
 .daily-ring::after {
   content: '';
   position: absolute;
@@ -1272,9 +1146,6 @@
   pointer-events: none;
   opacity: 0;
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
-}
-.daily-ring.closed .daily-ring-count strong {
-  color: var(--success, #34c759);
 }
 .daily-ring.celebrate svg {
   animation: ring-close 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1326,17 +1197,5 @@
   }
   100% {
     transform: scale(1);
-  }
-}
-@media (max-width: 720px) {
-  .daily-ring {
-    width: 92px;
-    height: 92px;
-  }
-  .daily-ring-count {
-    padding-top: 30px;
-  }
-  .daily-ring-count strong {
-    font-size: 25px;
   }
 }

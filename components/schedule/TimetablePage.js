@@ -671,12 +671,7 @@ export default function TimetablePage() {
     <div className="page tt-page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">
-            {t(
-              'Распорядок, который повторяется каждую неделю',
-              'A routine that repeats every week',
-            )}
-          </p>
+          <p className="eyebrow">{t('Повторяется каждую неделю', 'Repeats every week')}</p>
           <h1>{t('Расписание дня', 'Daily schedule')}</h1>
         </div>
         {wide && entries.length > 0 && (
