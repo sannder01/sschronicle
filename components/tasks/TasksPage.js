@@ -16,9 +16,15 @@ import { isOverdueTask, isTodayTask } from '@/lib/today'
 import QuickAdd from './QuickAdd'
 
 const dueOn = (task, day) => task.due_date?.slice(0, 10) === day
-/** What each filter shows. "Today" is the same count as on Home: due, planned or late. */
+const isLms = (task) => task.source === 'lms'
+/**
+ * What each filter shows. "Today" is the same count as on Home: due, planned or late.
+ * University work has its own tab, so it stays out of the main list; the day filters show
+ * everything that is due, wherever it came from.
+ */
 const FILTERS = {
-  active: (task) => !task.completed,
+  active: (task) => !task.completed && !isLms(task),
+  lms: (task) => !task.completed && isLms(task),
   today: isTodayTask,
   tomorrow: (task, today) => {
     const next = addDays(today, 1)
@@ -67,8 +73,10 @@ export default function TasksPage() {
     () => (['all', 'none'].includes(folder) ? null : descendantIds(folders, Number(folder))),
     [folders, folder],
   )
-  useIndicator(segmentedRef, '.selected', [filter, loading])
+  useIndicator(segmentedRef, '.selected', [filter, loading, tasks])
   const today = todayInZone(settings.timezone)
+  // no LMS calendar, no tab
+  const hasLms = useMemo(() => tasks.some(isLms), [tasks])
   const counts = useMemo(
     () =>
       Object.fromEntries(
@@ -113,6 +121,8 @@ export default function TasksPage() {
         .sort(filter === 'active' ? newest : filter === 'completed' ? finished : byDay),
     }
   }, [visible, filter, today])
+  // the full lists put what can still be done first
+  const lateLast = filter === 'active' || filter === 'lms'
   const folderId = !['all', 'none'].includes(folder) ? Number(folder) : null
   async function switchQuests(on) {
     setSwitching(true)
@@ -199,21 +209,24 @@ export default function TasksPage() {
                 aria-label={t('Фильтр задач', 'Task filter')}
               >
                 {[
-                  ['active', 'Все', 'All'],
+                  hasLms || filter === 'lms' ? ['active', 'Мои', 'Mine'] : ['active', 'Все', 'All'],
+                  (hasLms || filter === 'lms') && ['lms', 'LMS', 'LMS'],
                   ['today', 'Сегодня', 'Today'],
                   ['tomorrow', 'Завтра', 'Tomorrow'],
                   ['upcoming', 'Впереди', 'Upcoming'],
                   ['completed', 'Готово', 'Done'],
-                ].map(([key, ru, en]) => (
-                  <button
-                    key={key}
-                    aria-pressed={filter === key}
-                    className={filter === key ? 'selected' : ''}
-                    onClick={() => setFilter(key)}
-                  >
-                    {t(ru, en)} <span className="filter-count">{counts[key]}</span>
-                  </button>
-                ))}
+                ]
+                  .filter(Boolean)
+                  .map(([key, ru, en]) => (
+                    <button
+                      key={key}
+                      aria-pressed={filter === key}
+                      className={filter === key ? 'selected' : ''}
+                      onClick={() => setFilter(key)}
+                    >
+                      {t(ru, en)} <span className="filter-count">{counts[key]}</span>
+                    </button>
+                  ))}
               </div>
             </div>
             <div className="task-find">
@@ -250,6 +263,7 @@ export default function TasksPage() {
                   ? t('Ничего не найдено', 'No results')
                   : {
                       active: t('Открытых задач нет', 'No open tasks'),
+                      lms: t('Открытых заданий из LMS нет', 'No open LMS assignments'),
                       today: t('На сегодня задач нет', 'Nothing for today'),
                       tomorrow: t('На завтра задач нет', 'Nothing for tomorrow'),
                       upcoming: t('Задач со сроком впереди нет', 'Nothing with a later due date'),
@@ -259,7 +273,7 @@ export default function TasksPage() {
               description={
                 search
                   ? t('Попробуйте другой запрос или фильтр', 'Try another search or filter')
-                  : filter === 'completed'
+                  : filter === 'completed' || filter === 'lms'
                     ? null
                     : t('Впишите задачу в строку сверху', 'Type one in the line above')
               }
@@ -267,7 +281,7 @@ export default function TasksPage() {
           ) : (
             <>
               {filter !== 'completed' && questRows}
-              {filter !== 'active' && lateRows}
+              {!lateLast && lateRows}
               {regular.length > 0 && (
                 <>
                   {(quests.length > 0 || (overdue.length > 0 && filter === 'today')) && (
@@ -281,7 +295,7 @@ export default function TasksPage() {
                   ))}
                 </>
               )}
-              {filter === 'active' && lateRows}
+              {lateLast && lateRows}
               {filter === 'completed' && questRows}
             </>
           )}

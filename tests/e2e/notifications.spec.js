@@ -190,3 +190,101 @@ test('profile and calendar show the new panels', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Импорт из LMS' })).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Ссылка на календарь' })).toBeVisible()
 })
+
+test('LMS assignments live in their own tab of Tasks', async ({ page, playwright }) => {
+  const api = await client(playwright)
+  const lab = unique('Lab'),
+    own = unique('Купить хлеб')
+  const day = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10).replace(/-/g, '')
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'BEGIN:VEVENT',
+    `UID:${lab}@lms`,
+    `SUMMARY:${lab}`,
+    `DTSTART:${day}T120000Z`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+  await call(api, '/api/calendar-feeds/import', 'POST', { ics })
+  await call(api, '/api/tasks', 'POST', { title: own }, 201)
+  await page.goto('/app/tasks')
+  const filters = page.getByRole('group', { name: 'Фильтр задач' })
+  await expect(filters.getByRole('button', { name: /^Мои/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  const row = (title) => page.locator('.task-title', { hasText: title })
+  await expect(row(own)).toBeVisible()
+  await expect(row(lab)).toHaveCount(0)
+  await filters.getByRole('button', { name: /^LMS/ }).click()
+  await expect(row(lab)).toBeVisible()
+  await expect(row(own)).toHaveCount(0)
+  // the day filters still show both kinds
+  await filters.getByRole('button', { name: /^Впереди/ }).click()
+  await expect(row(lab)).toBeVisible()
+  for (const task of await call(api, '/api/tasks'))
+    if ([lab, own].some((title) => task.title.startsWith(title)))
+      await call(api, `/api/tasks/${task.id}`, 'DELETE')
+})
+
+test('a push subscription the browser dropped comes back, one turned off does not', async ({
+  page,
+  playwright,
+}) => {
+  const api = await client(playwright)
+  const keys = fakeSub('x').subscription.keys
+  // a push service in the page: `push-fake` in localStorage is the browser's subscription
+  await page.addInitScript((subKeys) => {
+    const make = (endpoint) => ({
+      endpoint,
+      toJSON: () => ({ endpoint, keys: subKeys }),
+      unsubscribe: async () => (localStorage.removeItem('push-fake'), true),
+    })
+    const reg = {
+      pushManager: {
+        getSubscription: async () => {
+          const endpoint = localStorage.getItem('push-fake')
+          return endpoint ? make(endpoint) : null
+        },
+        subscribe: async () => {
+          const endpoint = `https://push.example.invalid/${Math.random()}`
+          localStorage.setItem('push-fake', endpoint)
+          return make(endpoint)
+        },
+      },
+    }
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: {
+        getRegistration: async () => reg,
+        register: async () => reg,
+        ready: Promise.resolve(reg),
+      },
+    })
+    Object.defineProperty(Notification, 'permission', { get: () => 'granted' })
+    Notification.requestPermission = async () => 'granted'
+  }, keys)
+  const ids = async () => (await call(api, '/api/push')).devices.map((d) => d.id)
+  const before = await ids()
+  await page.goto('/app/profile')
+  // granted, but never turned on here: nothing happens by itself
+  await expect(page.getByText('Выключены на этом устройстве')).toBeVisible()
+  await page.getByRole('button', { name: 'Включить уведомления' }).click()
+  await expect(page.getByText('Включены на этом устройстве', { exact: true })).toBeVisible()
+  const first = (await ids()).filter((id) => !before.includes(id))
+  expect(first).toHaveLength(1)
+
+  await page.evaluate(() => localStorage.removeItem('push-fake'))
+  await page.goto('/app/tasks')
+  await expect(page.getByText('Уведомления снова включены')).toBeVisible()
+  // the new subscription replaced the dead one
+  await expect.poll(async () => (await ids()).filter((id) => !before.includes(id)).length).toBe(1)
+  expect(await ids()).not.toContain(first[0])
+
+  await page.goto('/app/profile')
+  await page.getByRole('button', { name: 'Выключить уведомления здесь' }).click()
+  await expect(page.getByText('Выключены на этом устройстве')).toBeVisible()
+  await page.goto('/app/tasks')
+  await page.waitForTimeout(1500)
+  expect(await ids()).toEqual(before)
+  expect(await page.evaluate(() => localStorage.getItem('push-fake'))).toBeNull()
+})
