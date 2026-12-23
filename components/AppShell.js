@@ -9,6 +9,7 @@ import SiteDock from './shell/SiteDock'
 import { siteForPath, isWorkspacePath } from './sites'
 import AvatarComponent from './shell/Avatar'
 import CommandHost from './shell/CommandHost'
+import PushKeeper from './shell/PushKeeper'
 import '@/components/shell/shell.css'
 
 // each style's extras load only for the people who use that style
@@ -56,6 +57,7 @@ export default function AppShell({ children }) {
       <SiteDock current={site.key} workspace={workspace} t={t} theme={theme} />
       {style === 'terminal' && <TerminalBar />}
       <CommandHost />
+      <PushKeeper />
     </div>
   )
 }

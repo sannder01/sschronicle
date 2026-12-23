@@ -21,6 +21,39 @@ self.addEventListener('push', (event) => {
   )
 })
 
+// The browser replaced or dropped the subscription while the site was closed: subscribe again.
+// Browsers that never send this event are covered by components/push.js on the next opening.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const send = (method, body) =>
+    fetch('/api/push', {
+      method,
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  event.waitUntil(
+    (async () => {
+      const old = event.oldSubscription
+      const key = old?.options?.applicationServerKey
+      const fresh =
+        event.newSubscription ||
+        (key &&
+          (await self.registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: key,
+          })))
+      if (!fresh) return
+      const ua = self.navigator.userAgent
+      const device =
+        ['iPhone', 'iPad', 'Android', 'Windows', 'Linux'].find((name) => ua.includes(name)) ||
+        (ua.includes('Mac OS X') ? 'Mac' : 'Browser')
+      const saved = await send('POST', { subscription: fresh.toJSON(), device })
+      if (saved.ok && old && old.endpoint !== fresh.endpoint)
+        await send('DELETE', { endpoint: old.endpoint })
+    })().catch(() => {}),
+  )
+})
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const url = new URL(event.notification.data?.url || '/app', self.location.origin).href

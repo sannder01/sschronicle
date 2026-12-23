@@ -6,24 +6,9 @@ import dynamic from 'next/dynamic'
 import { Button, Input, Select } from './ui'
 import { useApp } from './AppContext'
 import { api } from '@/lib/client'
+import { currentSubscription, pushSupported, subscribeHere, unsubscribeHere } from './push'
 // the bell brings the motion library with it: the plain style shows an ordinary button instead
 const BellToggle = dynamic(() => import('./vendor/react-bits/BellToggle'))
-
-function keyBytes(base64) {
-  const pad = '='.repeat((4 - (base64.length % 4)) % 4)
-  const raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'))
-  return Uint8Array.from(raw, (c) => c.charCodeAt(0))
-}
-function deviceName() {
-  const ua = navigator.userAgent
-  if (/iPhone/.test(ua)) return 'iPhone'
-  if (/iPad/.test(ua)) return 'iPad'
-  if (/Android/.test(ua)) return 'Android'
-  if (/Mac OS X/.test(ua)) return 'Mac'
-  if (/Windows/.test(ua)) return 'Windows'
-  if (/Linux/.test(ua)) return 'Linux'
-  return 'Browser'
-}
 
 const UNITS = { min: 1, h: 60, d: 1440 }
 const MAX_REMINDERS = 10
@@ -140,7 +125,7 @@ function Reminders({ t, value, onChange }) {
 }
 
 export default function NotificationsPanel({ t }) {
-  const { style } = useApp()
+  const { style, user } = useApp()
   const [state, setState] = useState(null),
     [support, setSupport] = useState(null), // 'ok' | 'ios-install' | 'none'
     [here, setHere] = useState(false), // this device is subscribed
@@ -160,11 +145,9 @@ export default function NotificationsPanel({ t }) {
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
     const standalone =
       window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
-    if ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window) {
+    if (pushSupported()) {
       setSupport('ok')
-      navigator.serviceWorker
-        .getRegistration('/')
-        .then((reg) => reg?.pushManager.getSubscription())
+      currentSubscription()
         .then((sub) => setHere(Boolean(sub)))
         .catch(() => {})
     } else setSupport(ios && !standalone ? 'ios-install' : 'none')
@@ -187,20 +170,7 @@ export default function NotificationsPanel({ t }) {
         )
         return
       }
-      const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' })
-      await navigator.serviceWorker.ready
-      let sub = await reg.pushManager.getSubscription()
-      if (!sub)
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: keyBytes(state.public_key),
-        })
-      setState(
-        await api('/api/push', {
-          method: 'POST',
-          body: { subscription: sub.toJSON(), device: deviceName() },
-        }),
-      )
+      setState(await subscribeHere(user.id, state.public_key))
       setHere(true)
       say(
         t(
@@ -219,12 +189,8 @@ export default function NotificationsPanel({ t }) {
     setBusy(true)
     setMessage(null)
     try {
-      const reg = await navigator.serviceWorker.getRegistration('/')
-      const sub = await reg?.pushManager.getSubscription()
-      if (sub) {
-        setState(await api('/api/push', { method: 'DELETE', body: { endpoint: sub.endpoint } }))
-        await sub.unsubscribe()
-      }
+      const next = await unsubscribeHere(user.id)
+      if (next) setState(next)
       setHere(false)
     } catch {
       say(t('Не получилось выключить.', 'Could not turn them off.'), true)
