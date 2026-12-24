@@ -422,13 +422,16 @@
 :root[data-style='terminal'] .diary-photo-open img {
   border-radius: 0;
 }
-:root[data-style='terminal'] .focus-button {
+:root[data-style='terminal'] .focus-toggle,
+:root[data-style='terminal'] .focus-act,
+:root[data-style='terminal'] .focus-step {
   border-radius: 0;
 }
-:root[data-style='terminal'] .focus-track {
+:root[data-style='terminal'] .focus-panel {
   border-radius: 0;
+  box-shadow: none;
 }
-:root[data-style='terminal'] .focus-track > span {
+:root[data-style='terminal'] .focus-lengths button {
   border-radius: 0;
 }
 :root[data-style='terminal'] .hub-widget {

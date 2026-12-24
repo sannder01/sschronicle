@@ -188,6 +188,10 @@
 :root[data-style='plain'] .diary-photo {
   box-shadow: none;
 }
+:root[data-style='plain'] .focus-panel {
+  border-radius: 10px;
+  box-shadow: none;
+}
 :root[data-style='plain'] .hub-widget {
   border-radius: 10px;
 }

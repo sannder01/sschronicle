@@ -13,11 +13,14 @@ const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([a-z]:)/i, '$1
 const SKIP = ['components/landing/', 'app/styles/']
 
 function cssFiles(dir) {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name)
-    if (statSync(path).isDirectory()) return cssFiles(path)
-    return name.endsWith('.css') ? [path] : []
-  })
+  // sorted: Linux lists files in any order, and the order of rules matters
+  return readdirSync(dir)
+    .sort()
+    .flatMap((name) => {
+      const path = join(dir, name)
+      if (statSync(path).isDirectory()) return cssFiles(path)
+      return name.endsWith('.css') ? [path] : []
+    })
 }
 
 // split on commas that are not inside brackets

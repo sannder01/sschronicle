@@ -1,101 +1,194 @@
 /* ---------- Focus timer ---------- */
-.focus-button {
-  display: inline-flex;
+.focus-timer {
+  position: relative;
+  display: flex;
   flex: none;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 38px;
-  height: 38px;
-  padding: 0 9px;
-  border-radius: 999px;
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+}
+.site-header-inner > .focus-timer {
+  margin-left: auto;
+}
+.site-header-inner > .site-links ~ .focus-timer {
+  margin-left: 6px;
+}
+.site-header-inner > .focus-timer ~ * {
+  margin-left: 0;
+}
+.focus-timer.is-active {
+  color: var(--text);
+}
+.focus-timer.is-paused .focus-toggle {
+  opacity: 0.55;
+}
+.focus-toggle,
+.focus-act,
+.focus-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: inherit;
   transition:
     color 180ms ease,
     background-color 180ms ease;
 }
-.site-header-inner > .focus-button {
-  margin-left: auto;
+.focus-toggle {
+  height: 38px;
+  padding: 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
-.site-header-inner > .site-links + .focus-button {
-  margin-left: 6px;
+.focus-toggle > svg {
+  display: none;
 }
-.site-header-inner > .focus-button ~ * {
-  margin-left: 0;
+.focus-act {
+  width: 32px;
+  height: 32px;
 }
-.focus-button:hover {
+.focus-toggle:hover,
+.focus-toggle[aria-expanded='true'] {
+  color: var(--text);
+}
+.focus-act:hover,
+.focus-step:hover:not(:disabled) {
   color: var(--text);
   background: color-mix(in srgb, var(--text) 7%, transparent);
 }
-.focus-button.is-running {
-  padding: 0 13px 0 10px;
-  color: var(--bg);
-  background: var(--text);
+/* how far the session has got, along the header's lower edge */
+.focus-line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  pointer-events: none;
 }
-.focus-button.is-paused {
-  color: var(--text);
-  background: color-mix(in srgb, var(--text) 12%, transparent);
-}
-.dialog.focus-dialog {
-  width: min(380px, calc(100vw - 32px));
-}
-.focus-body {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  padding: 6px 0 4px;
-  text-align: center;
-}
-.focus-clock {
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.focus-track {
-  width: 100%;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text) 10%, transparent);
-}
-.focus-track > span {
+.focus-line > span {
   display: block;
   height: 100%;
-  border-radius: inherit;
   background: var(--text);
   transform-origin: left;
   transition: transform 500ms linear;
 }
-.focus-task {
+.focus-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: 360px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 12%);
+  text-align: center;
+}
+.focus-what {
   max-width: 100%;
-  font-size: 15px;
-  font-weight: 600;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.35;
   overflow-wrap: anywhere;
+}
+.focus-dial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.focus-clock {
+  margin: 0 auto;
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.focus-step {
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+.focus-step:disabled {
+  opacity: 0.35;
+}
+.focus-lengths {
+  display: flex;
+  gap: 4px;
+}
+.focus-lengths button {
+  min-width: 48px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.focus-lengths button:hover {
+  color: var(--text);
+}
+.focus-lengths button[aria-checked='true'] {
+  color: var(--text);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 .focus-actions {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
 }
-.focus-note {
-  max-width: 32ch;
-  font-size: 13px;
-  line-height: 1.45;
+.focus-actions .button {
+  padding-inline: 14px;
 }
 .focus-today {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  font-size: 14px;
-  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
 }
-@media (max-width: 480px) {
-  .focus-button {
+/* wide screens: the clock sits in the middle of the header, unless the site has its own links */
+@media (min-width: 1000px) {
+  .site-header-inner > .focus-line + .focus-timer,
+  .site-header-inner > .site-identity + .focus-timer {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .site-header-inner > .site-links ~ .focus-timer {
+    position: relative;
+    left: auto;
+    transform: none;
+  }
+  .site-header-inner:not(:has(> .site-links)) > .focus-timer + * {
+    margin-left: auto;
+  }
+  .site-header-inner:not(:has(> .site-links)) .focus-panel {
+    right: 50%;
+    transform: translateX(50%);
+  }
+}
+/* phones: an icon until it runs, then the clock; the panel spans the screen */
+@media (max-width: 640px) {
+  .focus-timer {
+    position: static;
+  }
+  .focus-toggle {
     min-width: 40px;
     height: 40px;
+    font-size: 15px;
+  }
+  .focus-act,
+  .focus-timer:not(.is-active) .focus-toggle > .rolling-digits {
+    display: none;
+  }
+  .focus-timer:not(.is-active) .focus-toggle > svg {
+    display: block;
+  }
+  .focus-panel {
+    right: 16px;
+    left: 16px;
+    width: auto;
   }
 }

@@ -6,12 +6,13 @@ import AppShell from '@/components/AppShell'
 import { TasksProvider } from '@/components/tasks/TasksContext'
 import { FocusProvider } from '@/components/focus/FocusTimer'
 import { profileFor } from '@/lib/profile'
+import { withDeviceStyle } from '@/lib/device-style'
 import { styleOf, PC_ONLY, TOUCH_QUERY } from '@/components/styles'
 export const dynamic = 'force-dynamic'
 export default async function PrivateLayout({ children }) {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) redirect('/auth')
-  const initialProfile = await profileFor(session.user.id)
+  const initialProfile = await withDeviceStyle(await profileFor(session.user.id))
   // paint the chosen interface style before React loads, so it never flashes the default one
   const style = styleOf(initialProfile?.settings?.style)
   return (

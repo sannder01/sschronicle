@@ -286,7 +286,12 @@ export default function ProfilePage() {
               <legend className="sr-only">{t('Стиль интерфейса', 'Interface style')}</legend>
               <span aria-hidden="true">
                 {t('Стиль интерфейса', 'Interface style')}
-                <small>{t('Как выглядит весь Chronicle', 'How all of Chronicle looks')}</small>
+                <small>
+                  {t(
+                    'Только на этом устройстве, на других остаётся свой',
+                    'On this device only, others keep their own',
+                  )}
+                </small>
               </span>
               <div className="style-cards">
                 {STYLES.map((item) => {

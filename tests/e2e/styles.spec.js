@@ -67,6 +67,47 @@ test('interface styles switch from Profile and the terminal command line drives 
   expect(errors).toEqual([])
 })
 
+test('each device keeps its own style', async ({ page, browser, playwright }) => {
+  const api = await client(playwright, 'b')
+  await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft', animations: true } })
+  const pinned = (target) =>
+    expect
+      .poll(async () =>
+        (await target.context().cookies()).some((c) => c.name === 'chronicle-style'),
+      )
+      .toBe(true)
+  const laptop = await browser.newContext()
+  await login(laptop, 'b')
+  const other = await laptop.newPage()
+  await other.goto('/app/profile')
+  await expect(other.locator('html')).toHaveAttribute('data-style', 'soft')
+  await pinned(other)
+
+  await page.goto('/app/profile')
+  await pinned(page)
+  await page.locator('[data-style-card="plain"]').click()
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'plain')
+  await expect.poll(async () => (await call(api, '/api/profile')).settings.style).toBe('plain')
+
+  // the laptop stays soft
+  await other.reload()
+  await expect(other.locator('[data-style-card="soft"] input')).toBeChecked()
+  await expect(other.locator('html')).toHaveAttribute('data-style', 'soft')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'plain')
+
+  // a new device starts with the last choice
+  const phone = await browser.newContext()
+  await login(phone, 'b')
+  const fresh = await phone.newPage()
+  await fresh.goto('/app/profile')
+  await expect(fresh.locator('html')).toHaveAttribute('data-style', 'plain')
+  await laptop.close()
+  await phone.close()
+  await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft' } })
+  await api.dispose()
+})
+
 test('plain moves nothing and downloads no 3D, pictures of relics or motion library', async ({
   page,
   playwright,

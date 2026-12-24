@@ -176,6 +176,35 @@ test('the focus timer starts from a task and survives a reload', async ({ page, 
   await expect(page.getByRole('button', { name: 'Таймер фокуса' })).toBeVisible()
 })
 
+test('the header timer: length, pause, five more minutes and Escape', async ({ page }) => {
+  await page.goto('/app')
+  const toggle = page.getByRole('button', { name: 'Таймер фокуса' })
+  await toggle.click()
+  const panel = page.getByRole('dialog', { name: 'Фокус' })
+  await panel.getByRole('button', { name: 'Больше на 5 минут' }).click()
+  await expect(panel.getByRole('timer')).toContainText('30:00')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/idle.png` })
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(toggle).toBeFocused()
+
+  await page.getByRole('button', { name: 'Начать: таймер' }).click()
+  await page.getByRole('button', { name: /^Фокус: (30:00|29:\d\d)$/ }).click()
+  await page.getByRole('button', { name: 'Пауза: таймер' }).click()
+  await panel.getByRole('button', { name: '+5 мин' }).click()
+  await expect(panel.getByRole('timer')).toContainText(/3[45]:\d\d/)
+  if (process.env.SHOTS) {
+    await page.screenshot({ path: `${process.env.SHOTS}/run.png` })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.screenshot({ path: `${process.env.SHOTS}/phone.png` })
+    await page.setViewportSize({ width: 820, height: 900 })
+    await page.screenshot({ path: `${process.env.SHOTS}/tablet.png` })
+  }
+  await panel.getByRole('button', { name: 'Продолжить' }).click()
+  await panel.getByRole('button', { name: 'Сбросить' }).click()
+  await expect(toggle).toBeVisible()
+})
+
 test('a task is dragged to another day in the calendar', async ({ page, playwright }) => {
   const api = await client(playwright, 'b')
   await login(page.context(), 'b')

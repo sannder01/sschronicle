@@ -3,13 +3,17 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from 'sonner'
 import { useApp } from '@/components/AppContext'
 import { useTasks } from '@/components/tasks/TasksContext'
-import { Button, Dialog } from '@/components/ui'
+import { Button } from '@/components/ui'
 import Icon from '@/components/Icon'
+import RollingDigits from '@/components/vendor/smoothui/RollingDigits'
 import { api } from '@/lib/client'
 import './focus.css'
 
 const LENGTHS = [15, 25, 50]
 const BREAK = 5
+const STEP = 5
+const MAX = 95 // the clock has two digits for minutes
+const MINUTES_KEY = 'chronicle-focus-minutes'
 const Context = createContext(null)
 export const useFocus = () => useContext(Context)
 
@@ -105,6 +109,17 @@ export function FocusProvider({ children }) {
     [run, setRun],
   )
   const stop = useCallback(() => setRun(null), [setRun])
+  const extend = useCallback(
+    (minutes) =>
+      run &&
+      setRun({
+        ...run,
+        minutes: run.minutes + minutes,
+        ends_at: run.ends_at + minutes * 60000,
+        paused_left: run.paused_left == null ? null : run.paused_left + minutes * 60000,
+      }),
+    [run, setRun],
+  )
   const loadToday = useCallback(
     () =>
       api('/api/focus')
@@ -186,118 +201,171 @@ export function FocusProvider({ children }) {
   }, [running, run, finish])
 
   const value = useMemo(
-    () => ({ run, now, today, start, pause, resume, stop, loadToday }),
-    [run, now, today, start, pause, resume, stop, loadToday],
+    () => ({ run, now, today, start, pause, resume, stop, extend, loadToday }),
+    [run, now, today, start, pause, resume, stop, extend, loadToday],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 
-/** The timer in the header: a clock when idle, the time left while it runs. */
+/**
+ * The timer in the header: the clock itself with one start / pause button, and a thin line along
+ * the header's edge for how far it has got. The clock opens a small panel with everything else.
+ */
 export default function FocusButton() {
   const { t } = useApp(),
-    { run, now, today, start, pause, resume, stop, loadToday } = useFocus(),
+    { run, now, today, start, pause, resume, stop, extend, loadToday } = useFocus(),
     [open, setOpen] = useState(false),
-    [minutes, setMinutes] = useState(25)
+    [minutes, setMinutesState] = useState(25),
+    root = useRef(null),
+    toggle = useRef(null)
   useEffect(() => {
-    if (open) loadToday()
+    try {
+      const saved = Number(localStorage.getItem(MINUTES_KEY))
+      if (Number.isInteger(saved) && saved >= STEP && saved <= MAX) setMinutesState(saved)
+    } catch {}
+  }, [])
+  const setMinutes = (value) => {
+    const next = Math.min(MAX, Math.max(STEP, value))
+    setMinutesState(next)
+    try {
+      localStorage.setItem(MINUTES_KEY, String(next))
+    } catch {}
+  }
+  useEffect(() => {
+    if (!open) return
+    loadToday()
+    const onDown = (event) => !root.current?.contains(event.target) && setOpen(false)
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      toggle.current?.focus()
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open, loadToday])
-  const left = run ? leftOf(run, now) : 0,
+
+  const left = run ? leftOf(run, now) : minutes * 60000,
     paused = run?.paused_left != null,
-    share = run ? 1 - Math.max(0, left) / (run.minutes * 60000) : 0
+    running = Boolean(run) && !paused,
+    share = run ? Math.min(1, Math.max(0, 1 - left / (run.minutes * 60000))) : 0
   const what = run?.kind === 'break' ? t('Перерыв', 'Break') : t('Фокус', 'Focus')
+  const action = running
+    ? t('Пауза', 'Pause')
+    : paused
+      ? t('Продолжить', 'Resume')
+      : t('Начать', 'Start')
+  const act = () => (running ? pause() : paused ? resume() : start({ minutes }))
   return (
     <>
-      <button
-        type="button"
-        className={`focus-button ${run ? 'is-running' : ''} ${paused ? 'is-paused' : ''}`}
-        aria-label={run ? `${what}: ${clock(left)}` : t('Таймер фокуса', 'Focus timer')}
-        title={run?.task?.title || t('Таймер фокуса', 'Focus timer')}
-        onClick={() => setOpen(true)}
+      {run && (
+        <span className="focus-line" aria-hidden="true">
+          <span style={{ transform: `scaleX(${share})` }} />
+        </span>
+      )}
+      <div
+        ref={root}
+        className={`focus-timer ${run ? 'is-active' : ''} ${paused ? 'is-paused' : ''}`}
       >
-        <Icon name={paused ? 'pause' : 'clock'} size={18} />
-        {run && <span>{clock(left)}</span>}
-      </button>
-      <Dialog open={open} title={what} onClose={() => setOpen(false)} className="focus-dialog">
-        {run ? (
-          <div className="focus-body">
-            <p className="focus-clock" role="timer">
-              {clock(left)}
-            </p>
-            <div className="focus-track" aria-hidden="true">
-              <span style={{ transform: `scaleX(${share})` }} />
+        <button
+          ref={toggle}
+          type="button"
+          className="focus-toggle"
+          aria-label={run ? `${what}: ${clock(left)}` : t('Таймер фокуса', 'Focus timer')}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          title={run?.task?.title || t('Таймер фокуса', 'Focus timer')}
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name="clock" size={18} />
+          <RollingDigits text={clock(left)} />
+        </button>
+        <button
+          type="button"
+          className="focus-act"
+          aria-label={`${action}: ${t('таймер', 'timer')}`}
+          title={action}
+          onClick={act}
+        >
+          <Icon name={running ? 'pause' : 'play'} size={14} />
+        </button>
+        {open && (
+          <div className="focus-panel" role="dialog" aria-label={what}>
+            <p className="focus-what">{run?.task?.title || what}</p>
+            <div className="focus-dial">
+              {!run && (
+                <button
+                  type="button"
+                  className="focus-step"
+                  aria-label={t('Меньше на 5 минут', '5 minutes less')}
+                  disabled={minutes <= STEP}
+                  onClick={() => setMinutes(minutes - STEP)}
+                >
+                  <Icon name="minus" size={18} />
+                </button>
+              )}
+              <p className="focus-clock" role="timer">
+                <span className="sr-only">{clock(left)}</span>
+                <RollingDigits text={clock(left)} />
+              </p>
+              {!run && (
+                <button
+                  type="button"
+                  className="focus-step"
+                  aria-label={t('Больше на 5 минут', '5 minutes more')}
+                  disabled={minutes >= MAX}
+                  onClick={() => setMinutes(minutes + STEP)}
+                >
+                  <Icon name="plus" size={18} />
+                </button>
+              )}
             </div>
-            {run.task && <p className="focus-task">{run.task.title}</p>}
-            <div className="focus-actions">
-              <Button variant="primary" onClick={paused ? resume : pause}>
-                <Icon name={paused ? 'play' : 'pause'} size={16} />
-                {paused ? t('Продолжить', 'Resume') : t('Пауза', 'Pause')}
-              </Button>
-              <Button
-                onClick={() => {
-                  stop()
-                  setOpen(false)
-                }}
+            {!run && (
+              <div
+                className="focus-lengths"
+                role="radiogroup"
+                aria-label={t('Сколько минут', 'How many minutes')}
               >
-                {t('Сбросить', 'Reset')}
+                {LENGTHS.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={minutes === value}
+                    onClick={() => setMinutes(value)}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="focus-actions">
+              <Button variant="primary" onClick={act}>
+                {action}
               </Button>
+              {run && (
+                <>
+                  <Button disabled={run.minutes + STEP > MAX} onClick={() => extend(STEP)}>
+                    {t('+5 мин', '+5 min')}
+                  </Button>
+                  <Button variant="ghost" onClick={stop}>
+                    {t('Сбросить', 'Reset')}
+                  </Button>
+                </>
+              )}
             </div>
-            {run.kind === 'focus' && (
-              <p className="muted focus-note">
-                {t(
-                  'Засчитывается, когда время дойдёт до конца',
-                  'Counts once the time runs all the way out',
-                )}
+            {today && (
+              <p className="focus-today">
+                {t('Сегодня', 'Today')}: {today.minutes} {t('мин', 'min')} ·{' '}
+                {t('подходов', 'sessions')}: {today.sessions}
               </p>
             )}
           </div>
-        ) : (
-          <div className="focus-body">
-            <div
-              className="segmented"
-              role="radiogroup"
-              aria-label={t('Сколько минут', 'How many minutes')}
-            >
-              {LENGTHS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={minutes === value}
-                  className={minutes === value ? 'selected' : ''}
-                  onClick={() => setMinutes(value)}
-                >
-                  {value} {t('мин', 'min')}
-                </button>
-              ))}
-            </div>
-            <Button
-              variant="primary"
-              onClick={() => {
-                start({ minutes })
-                setOpen(false)
-              }}
-            >
-              <Icon name="play" size={16} />
-              {t('Начать', 'Start')}
-            </Button>
-            <p className="muted focus-note">
-              {t(
-                'Таймер для конкретной задачи запускается из её меню',
-                'To time one task, start from the menu on its row',
-              )}
-            </p>
-          </div>
         )}
-        {today && (
-          <p className="focus-today">
-            {t('Сегодня', 'Today')}: {today.minutes} {t('мин', 'min')}
-            <span className="muted">
-              {' '}
-              · {t('подходов', 'sessions')}: {today.sessions}
-            </span>
-          </p>
-        )}
-      </Dialog>
+      </div>
     </>
   )
 }
