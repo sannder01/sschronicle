@@ -14,8 +14,10 @@ import { OPEN_ALL_SPACES } from './SiteDock'
 
 // each style loads only its own menu: GSAP comes only with the bubble menu (soft, terminal),
 // the vivid sheet is pure CSS, and the plain style's PlainMenu is the lightest of all
-const BubbleMenu = dynamic(() => import('../vendor/react-bits/BubbleMenu'))
-const VividMenu = dynamic(() => import('./VividMenu'))
+// `loading` keeps the wait inside the header: without it the whole page hides for that moment
+const loading = () => null
+const BubbleMenu = dynamic(() => import('../vendor/react-bits/BubbleMenu'), { loading })
+const VividMenu = dynamic(() => import('./VividMenu'), { loading })
 
 // a small alternating tilt keeps the pills playful without turning them into a mess
 const TILT = [-4, 3, -2, 4, -3, 2]

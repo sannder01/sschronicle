@@ -3031,3 +3031,9 @@ input[type='checkbox']:active {
   min-width: 0;
   flex: 0 0 120px;
 }
+
+/* holds the bell button's place while it loads */
+.push-bell-loading {
+  display: inline-block;
+  height: 44px;
+}

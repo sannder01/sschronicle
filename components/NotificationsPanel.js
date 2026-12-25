@@ -8,7 +8,10 @@ import { useApp } from './AppContext'
 import { api } from '@/lib/client'
 import { currentSubscription, pushSupported, subscribeHere, unsubscribeHere } from './push'
 // the bell brings the motion library with it: the plain style shows an ordinary button instead
-const BellToggle = dynamic(() => import('./vendor/react-bits/BellToggle'))
+// `loading` keeps the wait inside the button: without it the whole page hides until the bell is here
+const BellToggle = dynamic(() => import('./vendor/react-bits/BellToggle'), {
+  loading: () => <span className="push-bell-loading" aria-hidden="true" />,
+})
 
 const UNITS = { min: 1, h: 60, d: 1440 }
 const MAX_REMINDERS = 10
