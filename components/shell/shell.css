@@ -98,6 +98,12 @@
   --site-1: #8ea2ff;
   --site-2: #3fb8af;
 }
+[data-site='office'],
+.app-icon--office,
+.site-tile--office {
+  --site-1: #5bb8c9;
+  --site-2: #c98a5b;
+}
 [data-site='progress'],
 .app-icon--progress,
 .site-tile--progress {

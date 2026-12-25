@@ -3,6 +3,7 @@ import { transaction } from '@/lib/db'
 import { secretMatches, sendTelegramMessage } from '@/lib/telegram'
 import { sendDigests, sendDeadlineReminders } from '@/lib/digest'
 import { syncStaleFeeds } from '@/lib/calendar-feeds'
+import { dropOldStatuses } from '@/lib/office/server'
 import { isGithubCron } from '@/lib/github-oidc'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -23,6 +24,7 @@ export const GET = api(
     Object.assign(totals, await sendDeadlineReminders({ deadline }))
     // LMS calendars not read for 3 hours
     totals.feeds = await syncStaleFeeds({ deadline: started + 40000 })
+    totals.office = await dropOldStatuses()
     const attempted = []
     // Telegram reminders only when a bot is configured
     if (!process.env.TELEGRAM_BOT_TOKEN) return json({ ok: true, ...totals })
