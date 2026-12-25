@@ -46,7 +46,7 @@ export default function QuickAdd({ folderId = null, onAdded, autoFocus = false }
         <Icon name="plus" size={18} />
         <input
           value={text}
-          autoFocus={autoFocus}
+          data-autofocus={autoFocus || undefined}
           maxLength={400}
           onChange={(event) => {
             setText(event.target.value)
