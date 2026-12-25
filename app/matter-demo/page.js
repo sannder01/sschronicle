@@ -7,7 +7,8 @@ export const metadata = {
   description: 'Проверка 3D-сцены на выдуманных данных',
   robots: { index: false, follow: false, nocache: true },
 }
-export const dynamic = 'force-static'
+// not built in advance: the scripts of a page carry the nonce of its own answer (middleware.js)
+export const dynamic = 'force-dynamic'
 export default function Page() {
   return <Demo />
 }

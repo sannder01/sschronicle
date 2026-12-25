@@ -89,6 +89,12 @@ export async function unsubscribeHere(userId) {
 
 const DAY = 24 * 3600 * 1000
 
+/** Signing out takes this device off the server's list: compare again at the next opening. */
+export function forgetPushCheck() {
+  const choice = readChoice()
+  if (choice?.on) saveChoice({ ...choice, checked: 0 })
+}
+
 /**
  * Puts a lost subscription back. Never turns on what the user turned off, and never asks for
  * permission by itself. Returns 'ok' | 'restored' | 'ask' (the browser forgot the permission,
@@ -116,5 +122,6 @@ export async function restorePush(userId) {
   if (!choice && !known) return null
   // `fresh`: the server dropped this device because the push service said it is gone
   await subscribeHere(userId, state.public_key, { fresh: Boolean(sub) })
-  return 'restored'
+  // after a sign-in this is expected, there is nothing to tell the user
+  return choice?.checked === 0 ? 'ok' : 'restored'
 }

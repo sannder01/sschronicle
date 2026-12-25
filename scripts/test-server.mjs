@@ -40,14 +40,14 @@ try {
       reduce_transparency: false,
     })
     await client.query(
-      "INSERT INTO users(id,email,name,settings) VALUES('e2e-alex','alex@example.test','Александр',$1),('e2e-blair','blair@example.test','Blair',$1)",
+      "INSERT INTO users(id,email,name,settings) VALUES('e2e-alex','alex@example.test','Александр',$1),('e2e-blair','blair@example.test','Blair',$1),('e2e-casey','casey@example.test','Casey',$1)",
       [settings],
     )
     await client.query(
       "INSERT INTO accounts(user_id,type,provider,provider_account_id) VALUES('e2e-alex','oauth','google','isolated-google-a'),('e2e-blair','oauth','google','isolated-google-b')",
     )
     await client.query(
-      "INSERT INTO sessions(user_id,session_token,expires,authenticated_at) VALUES('e2e-alex','chronicle-test-session-a',NOW()+INTERVAL '1 day',NULL),('e2e-blair','chronicle-test-session-b',NOW()+INTERVAL '1 day',NULL),('e2e-alex','chronicle-test-session-a-secondary',NOW()+INTERVAL '1 day',NULL)",
+      "INSERT INTO sessions(user_id,session_token,expires,authenticated_at) VALUES('e2e-alex','chronicle-test-session-a',NOW()+INTERVAL '1 day',NULL),('e2e-blair','chronicle-test-session-b',NOW()+INTERVAL '1 day',NULL),('e2e-alex','chronicle-test-session-a-secondary',NOW()+INTERVAL '1 day',NULL),('e2e-casey','chronicle-test-session-c',NOW()+INTERVAL '1 day',NULL),('e2e-casey','chronicle-test-session-c-phone',NOW()+INTERVAL '1 day',NULL),('e2e-casey','chronicle-test-session-c-laptop',NOW()+INTERVAL '1 day',NULL)",
     )
   } finally {
     await client.end()

@@ -13,6 +13,7 @@ import {
   TIMETABLE_TOOL_NAMES,
   runTimetableTool,
 } from '@/lib/integrations/timetable-tools'
+import { access, toolAllowed } from '@/lib/sections.mjs'
 import { brainTools, BRAIN_TOOL_NAMES, runBrainTool } from '@/lib/integrations/brain-tools'
 
 export const runtime = 'nodejs'
@@ -30,7 +31,10 @@ const TOOLS = [
 const NAMES = new Set(TOOLS.map((t) => t.name))
 const READ_TOOLS = TOOLS.filter((t) => t.annotations?.readOnlyHint)
 const APP_TOOLS = TOOLS.filter((t) => t.name !== 'brain_write')
-const toolsFor = (user) => (user.scope === 'read' ? READ_TOOLS : user.can_sync ? TOOLS : APP_TOOLS)
+const toolsFor = (user) =>
+  (user.scope === 'read' ? READ_TOOLS : user.can_sync ? TOOLS : APP_TOOLS).filter((t) =>
+    toolAllowed(t.name, access(user.sections).may),
+  )
 
 const adapter = (client) => ({
   unsafe: async (sql, values) => (await client.query(sql, values)).rows,
@@ -76,6 +80,17 @@ async function handle(message, user, site, authorization) {
           isError: true,
         })
       if (!NAMES.has(name)) return failure(id, -32602, 'Unknown tool: ' + String(name).slice(0, 60))
+      const allow = access(user.sections)
+      if (!toolAllowed(name, allow.may))
+        return result(id, {
+          content: [
+            {
+              type: 'text',
+              text: 'SECTION_CLOSED: the user has not opened this section of Chronicle for you (Profile → AI apps)',
+            },
+          ],
+          isError: true,
+        })
       try {
         if (API_TOOL_NAMES.has(name)) {
           const value = await runApiTool(name, params?.arguments ?? {}, { site, authorization })
@@ -90,11 +105,13 @@ async function handle(message, user, site, authorization) {
           : BRAIN_TOOL_NAMES.has(name)
             ? await runBrainTool(user.user_id, name, params?.arguments ?? {}, {
                 canSync: user.can_sync,
+                allow,
               })
             : await execute(database, name, params?.arguments ?? {}, null, {
                 userId: user.user_id,
                 siteUrl: site,
                 canSync: user.can_sync,
+                may: allow.may,
               })
         return result(id, {
           content: [{ type: 'text', text: JSON.stringify(value) }],

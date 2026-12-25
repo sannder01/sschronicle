@@ -411,7 +411,14 @@ test('the approval screen says what an app gets, and the extra permission is off
         }),
     )
     const card = page.locator('.consent-card')
-    await expect(card).toContainText('дневник')
+    // the personal sections start closed
+    for (const [name, on] of [
+      ['Задачи', true],
+      ['«Мозг»', true],
+      ['Дневник', false],
+      ['Личная папка me в «Мозге»', false],
+    ])
+      await expect(card.getByRole('checkbox', { name, exact: true })).toBeChecked({ checked: on })
     await expect(card).toContainText('assistant.example.invalid')
     const box = page.getByRole('checkbox', { name: /CLAUDE\.md/ })
     await expect(box).not.toBeChecked()
@@ -441,4 +448,314 @@ test('the approval screen says what an app gets, and the extra permission is off
       await call(a, '/api/profile/ai-apps?id=' + one.grant_id, 'DELETE')
   await a.dispose()
   await anon.dispose()
+})
+
+const TOKEN_CLOSED = 'SECTION_CLOSED'
+
+test('an AI app sees only the sections the user opened for it', async ({ playwright }) => {
+  test.setTimeout(180000)
+  const a = await client(playwright)
+  const anon = await playwright.request.newContext({ baseURL })
+  const makeKey = (data) => call(a, '/api/profile/ai-apps', 'POST', data, 201)
+  const usual = await makeKey({ name: 'Usual' }),
+    tasks = await makeKey({ name: 'Tasks', sections: ['tasks'] }),
+    pc = await makeKey({ name: 'Computer', computer: true })
+  expect(usual.sections).not.toContain('diary')
+  expect(usual.sections).not.toContain('me')
+  expect(pc.sections).toContain('me')
+  await call(a, '/api/profile/ai-apps', 'POST', { name: 'X', sections: ['all'] }, 400)
+  const mark = 'about-me-' + Date.now()
+  const save = (path) =>
+    call(a, '/api/brain/files', 'PUT', { path, content: mark, base_version: 0 })
+  const personal = await save(`me/${mark}.md`),
+    shared = await save(`web-${mark}.md`)
+  const folder = await call(
+    a,
+    '/api/folders',
+    'POST',
+    { name: unique('Note folder'), entity_type: 'note' },
+    201,
+  )
+  const closed = async (one, method, route, data) => {
+    const response = await one.rest(method, route, data)
+    const text = await response.text()
+    expect(response.status(), `${method} ${route}: ${text}`).toBe(403)
+    expect(JSON.parse(text).code).toBe(TOKEN_CLOSED)
+    expect(text).not.toContain(mark)
+  }
+  try {
+    // the usual choice: everything but the diary and the personal folder
+    const app = agent(anon, usual.key)
+    await closed(app, 'GET', '/api/diary')
+    await closed(app, 'GET', '/api/diary/' + today)
+    await closed(app, 'GET', '/api/profile/export')
+    await closed(app, 'GET', `/api/brain/files/${personal.id}`)
+    const refused = await app.tool('brain_read', { path: `me/${mark}.md` })
+    expect(refused.isError).toBe(true)
+    expect(refused.content[0].text).toContain(TOKEN_CLOSED)
+    expect((await app.tool('api_get', { path: '/api/diary' })).isError).toBe(true)
+    expect((await app.tool('brain_read', { path: `web-${mark}.md` })).isError).toBeFalsy()
+    for (const answer of [
+      await app.tool('brain_list', {}),
+      await (await app.rest('GET', '/api/brain')).json(),
+      await (
+        await app.rest('POST', '/api/brain/sync', { device: 'x', agent: 'gpt', known: {} })
+      ).json(),
+    ]) {
+      const text = JSON.stringify(answer)
+      expect(text).toContain(`web-${mark}.md`)
+      expect(text).not.toContain(`me/${mark}.md`)
+    }
+    const hub = await (await app.rest('GET', '/api/hub')).json()
+    expect(hub).toHaveProperty('tasks')
+    expect(hub).not.toHaveProperty('diary')
+
+    // one section
+    const narrow = agent(anon, tasks.key)
+    const names = await narrow.names()
+    expect(names).toContain('list_tasks')
+    for (const name of ['list_notes', 'sync_claude_md', 'brain_read', 'list_timetable'])
+      expect(names).not.toContain(name)
+    expect((await narrow.rest('GET', '/api/tasks')).status()).toBe(200)
+    for (const route of [
+      '/api/notes',
+      '/api/brain',
+      '/api/brain/team',
+      '/api/brain/signatures',
+      '/api/habits',
+      '/api/challenges',
+      '/api/schedule?day=' + today,
+      '/api/timetable',
+      '/api/learning/tree',
+      '/api/experiments',
+      '/api/folders?entity_type=note',
+    ])
+      await closed(narrow, 'GET', route)
+    await closed(narrow, 'PATCH', `/api/folders/${folder.id}`, { name: 'x' })
+    await closed(narrow, 'DELETE', `/api/folders/${folder.id}`)
+    await closed(narrow, 'POST', '/api/folders', { name: 'x', entity_type: 'note' })
+    expect((await narrow.tool('list_notes', {})).content[0].text).toContain(TOKEN_CLOSED)
+    expect((await narrow.tool('sync_claude_md', { known_version: 0 })).isError).toBe(true)
+    expect(JSON.stringify(await narrow.tool('list_folders', {}))).not.toContain(folder.name)
+    expect((await narrow.tool('list_folders', { entity_type: 'note' })).isError).toBe(true)
+    expect((await narrow.tool('create_folder', { name: 'x', entity_type: 'note' })).isError).toBe(
+      true,
+    )
+    expect(Object.keys(await (await narrow.rest('GET', '/api/hub')).json()).sort()).toEqual([
+      'tasks',
+      'today',
+    ])
+
+    // the user's own computer keeps the whole folder
+    expect(
+      (await agent(anon, pc.key).tool('brain_read', { path: `me/${mark}.md` })).isError,
+    ).toBeFalsy()
+
+    // another choice applies to the very next request; the app cannot make it itself
+    const change = (id, sections, computer = false) =>
+      call(a, '/api/profile/ai-apps', 'PATCH', { id, sections, computer })
+    expect(
+      (
+        await app.rest('PATCH', '/api/profile/ai-apps', {
+          id: usual.id,
+          sections: ['diary'],
+          computer: true,
+        })
+      ).status(),
+    ).toBe(403)
+    await change(usual.id, ['diary'])
+    expect((await app.rest('GET', '/api/diary')).status()).toBe(200)
+    await closed(app, 'GET', '/api/tasks')
+    await change(pc.id, ['brain'])
+    await closed(agent(anon, pc.key), 'GET', `/api/brain/files/${personal.id}`)
+    expect(await agent(anon, pc.key).names()).not.toContain('brain_write')
+    const b = await client(playwright, 'b')
+    await call(
+      b,
+      '/api/profile/ai-apps',
+      'PATCH',
+      { id: usual.id, sections: ['tasks'], computer: false },
+      404,
+    )
+    await b.dispose()
+  } finally {
+    for (const one of [personal, shared])
+      await call(a, `/api/brain/files/${one.id}?version=${one.version}`, 'DELETE')
+    await call(a, `/api/folders/${folder.id}`, 'DELETE')
+    for (const one of [usual, tasks, pc])
+      await call(a, '/api/profile/ai-apps?id=' + one.id, 'DELETE')
+  }
+  await a.dispose()
+  await anon.dispose()
+})
+
+test('Profile: the sections of a connection are changed with ticks', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  test.setTimeout(180000)
+  await login(context)
+  const a = await client(playwright)
+  const name = unique('Gemini')
+  const { id } = await call(a, '/api/profile/ai-apps', 'POST', { name }, 201)
+  await page.goto('/app/profile')
+  const row = page.locator('.ai-apps-list li', { hasText: name })
+  await expect(row).toContainText('Видит: Задачи')
+  await row.getByRole('button', { name: 'Доступ' }).click()
+  await row.getByRole('checkbox', { name: 'Заметки', exact: true }).uncheck()
+  await row.getByRole('checkbox', { name: 'Личная папка me в «Мозге»' }).check()
+  // closing Brain closes the folder inside it
+  await row.getByRole('checkbox', { name: '«Мозг»', exact: true }).uncheck()
+  await expect(row.getByRole('checkbox', { name: 'Личная папка me в «Мозге»' })).not.toBeChecked()
+  await page.screenshot({ path: 'test-results/ai-apps-sections.png' })
+  await row.getByRole('button', { name: 'Сохранить доступ' }).click()
+  await expect(row.getByRole('button', { name: 'Сохранить доступ' })).toHaveCount(0)
+  await expect(row).not.toContainText('Заметки')
+  const saved = (await call(a, '/api/profile/ai-apps')).find((one) => one.grant_id === id)
+  for (const section of ['notes', 'brain', 'me', 'diary'])
+    expect(saved.sections).not.toContain(section)
+  await call(a, '/api/profile/ai-apps?id=' + id, 'DELETE')
+  await a.dispose()
+})
+
+test('signing out ends notifications on that device, and keys when asked', async ({
+  playwright,
+}) => {
+  // these sessions belong to this test alone; a second run needs a fresh test server
+  const main = await client(playwright, 'c'),
+    phone = await client(playwright, 'c-phone'),
+    laptop = await client(playwright, 'c-laptop'),
+    anon = await playwright.request.newContext({ baseURL })
+  const subscribe = (one, device) =>
+    call(
+      one,
+      '/api/push',
+      'POST',
+      {
+        device,
+        subscription: {
+          endpoint: `https://no-such-host.notify.windows.com/w/?token=${device}-${Date.now()}`,
+          keys: { p256dh: 'BNcR', auth: 'tBHI' },
+        },
+      },
+      201,
+    )
+  const devices = async () => (await call(main, '/api/push')).devices.map((one) => one.device)
+  await subscribe(main, 'Windows')
+  await subscribe(phone, 'iPhone')
+  await subscribe(laptop, 'Linux')
+  expect(await devices()).toEqual(['Windows', 'iPhone', 'Linux'])
+
+  const { csrfToken } = await (await phone.get('/api/auth/csrf')).json()
+  const cookies = (await phone.storageState()).cookies.map((one) => `${one.name}=${one.value}`)
+  await phone.post('/api/auth/signout', {
+    headers: {
+      Cookie: ['next-auth.session-token=chronicle-test-session-c-phone', ...cookies].join('; '),
+    },
+    form: { csrfToken, callbackUrl: baseURL + '/auth', json: 'true' },
+  })
+  expect((await phone.get('/api/profile')).status()).toBe(401)
+  expect(await devices()).toEqual(['Windows', 'Linux'])
+
+  const { key } = await call(main, '/api/profile/ai-apps', 'POST', { name: 'Key' }, 201)
+  const app = agent(anon, key)
+  // an app cannot sign up a device of its own for the user's reminders
+  expect((await app.rest('POST', '/api/push', {})).status()).toBe(403)
+  await call(main, '/api/profile/sessions', 'DELETE')
+  expect((await laptop.get('/api/profile')).status()).toBe(401)
+  expect(await devices()).toEqual(['Windows'])
+  expect((await app.rest('GET', '/api/tasks')).status()).toBe(200)
+
+  expect(await call(main, '/api/profile/sessions?ai_apps=1', 'DELETE')).toMatchObject({
+    ai_apps: 1,
+  })
+  expect((await app.rest('GET', '/api/tasks')).status()).toBe(401)
+  expect(await call(main, '/api/profile/ai-apps')).toEqual([])
+  expect(await devices()).toEqual(['Windows'])
+  for (const one of [main, phone, laptop, anon]) await one.dispose()
+})
+
+test('pages carry protective headers and run nothing but their own scripts', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(400000)
+  const blocked = []
+  await page.exposeFunction('reportBlocked', (text) => blocked.push(text))
+  await page.addInitScript(() =>
+    document.addEventListener('securitypolicyviolation', (event) =>
+      window.reportBlocked(`${location.pathname}: ${event.violatedDirective} ${event.blockedURI}`),
+    ),
+  )
+  const visit = async (route) => {
+    const response = await page.goto(route)
+    const headers = response.headers()
+    expect(headers['x-frame-options'], route).toBe('DENY')
+    expect(headers['x-content-type-options']).toBe('nosniff')
+    expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin')
+    expect(headers['permissions-policy']).toContain('camera=()')
+    expect(headers['x-powered-by']).toBeUndefined()
+    const policy = headers['content-security-policy']
+    expect(policy).toContain("frame-ancestors 'none'")
+    expect(policy).toContain("object-src 'none'")
+    // only a built site shows that the 3D models need it: `next dev` allows eval as a whole
+    expect(policy).toContain("'wasm-unsafe-eval'")
+    const nonce = /'nonce-([^']+)'/.exec(policy)[1]
+    // every script in the page has this answer's nonce
+    const html = await response.text()
+    const scripts = html.match(/<script\b[^>]*>/g) || []
+    expect(scripts.length).toBeGreaterThan(0)
+    expect(scripts.filter((tag) => !tag.includes(`nonce="${nonce}"`))).toEqual([])
+    return nonce
+  }
+  const first = await visit('/auth')
+  await expect(page.getByRole('button', { name: /Google/ }).first()).toBeVisible()
+  expect(await visit('/auth')).not.toBe(first)
+  await visit('/lab')
+  await visit('/matter-demo')
+  await expect(page.locator('.matter-canvas')).toHaveAttribute('data-ready', /webgl|still/)
+  await login(context)
+  for (const route of [
+    '/app',
+    '/app/tasks',
+    '/app/board',
+    '/app/habits',
+    '/app/schedule',
+    '/app/calendar',
+    '/app/notes',
+    '/app/diary',
+    '/app/learning',
+    '/app/lab',
+    '/app/brain',
+    '/app/office',
+    '/app/profile',
+    '/app/progress',
+  ]) {
+    await visit(route)
+    // the page came alive: React has taken over the markup
+    await page.waitForFunction(() =>
+      Object.keys(document.querySelector('main') ?? {}).some((key) => key.startsWith('__react')),
+    )
+  }
+  await expect(page.locator('model-viewer, .relic-poster').first()).toBeVisible()
+  await page.waitForTimeout(1500)
+  expect(blocked).toEqual([])
+
+  // a script that got into the page some other way does not run
+  await page.evaluate(() => {
+    const script = document.createElement('script')
+    script.textContent = 'window.injected = true'
+    document.body.append(script)
+    const image = document.createElement('div')
+    image.innerHTML = '<img src="data:," onerror="window.injected = true">'
+    document.body.append(image)
+  })
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => window.injected)).toBeUndefined()
+  expect(blocked.length).toBeGreaterThan(0)
+
+  const api = await page.request.get('/api/tasks')
+  expect(api.headers()['content-security-policy']).toContain("default-src 'none'")
+  expect(api.headers()['x-content-type-options']).toBe('nosniff')
 })

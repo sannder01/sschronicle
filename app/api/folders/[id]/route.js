@@ -3,7 +3,9 @@ import { transaction } from '@/lib/db'
 import { text, positiveId, hexColor } from '@/lib/validation'
 import { validateFolderParent } from '@/lib/folder-tree'
 
-export const PATCH = api(async (req, { params }, { user }) => {
+const sectionOf = (folder) => (folder.entity_type === 'note' ? 'notes' : 'tasks')
+
+export const PATCH = api(async (req, { params }, { user, need }) => {
   const body = await readJson(req, 8192)
   const id = positiveId(params.id)
   const changes = {}
@@ -17,6 +19,7 @@ export const PATCH = api(async (req, { params }, { user }) => {
       await client.query('SELECT * FROM folders WHERE id=$1 AND user_id=$2', [id, user.id])
     ).rows[0]
     if (!current) throw new ApiError(404, 'Folder not found.', 'NOT_FOUND')
+    need(sectionOf(current))
     if (body.parent_id !== undefined) {
       if (current.entity_type !== 'task')
         throw new ApiError(400, 'Only task folders can be nested.', 'VALIDATION_ERROR')
@@ -40,14 +43,15 @@ export const PATCH = api(async (req, { params }, { user }) => {
   })
   return json({ ...row, icon: row.emoji })
 })
-export const DELETE = api(async (req, { params }, { user }) => {
+export const DELETE = api(async (req, { params }, { user, need }) => {
   const id = positiveId(params.id)
   await transaction(async (client) => {
     const { rows } = await client.query(
-      'SELECT id,parent_id FROM folders WHERE id=$1 AND user_id=$2 FOR UPDATE',
+      'SELECT id,parent_id,entity_type FROM folders WHERE id=$1 AND user_id=$2 FOR UPDATE',
       [id, user.id],
     )
     if (!rows.length) throw new ApiError(404, 'Folder not found.', 'NOT_FOUND')
+    need(sectionOf(rows[0]))
     // Nothing inside is lost: tasks and subfolders move up to the deleted folder's parent.
     const parent = rows[0].parent_id
     await client.query(
