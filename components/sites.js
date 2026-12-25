@@ -131,6 +131,17 @@ export const SITES = [
     ],
   },
   {
+    key: 'office',
+    href: '/app/office',
+    icon: 'office',
+    name: ['Офис', 'Office'],
+    tagline: ['Кто сейчас работает', 'Who is working now'],
+    about: [
+      'Пиксельный офис: какие ИИ-агенты работают, ждут ответа или отдыхают',
+      'A pixel office: which AI agents work, wait for an answer or rest',
+    ],
+  },
+  {
     key: 'progress',
     href: '/app/progress',
     icon: 'progress',
