@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { login, client, call, unique } from './helpers'
+import { baseURL, login, client, call, unique } from './helpers'
 
 // Blair's account, like the other style specs, so nobody else sees the app change
 test.beforeEach(async ({ context, playwright }) => {
@@ -169,6 +169,130 @@ test('notes, diary and learning: the form stands beside the words', async ({
   await call(api, `/api/learning/maps/${map.id}`, 'DELETE')
   await api.dispose()
   expect(errors).toEqual([])
+})
+
+test('challenges, experiments, progress, board and profile keep what they could', async ({
+  page,
+  playwright,
+}) => {
+  const errors = watch(page)
+  const api = await client(playwright, 'b')
+  const canvas = page.locator('.matter-canvas')
+  const title = unique('Башня из дней')
+  const challenge = await call(
+    api,
+    '/api/challenges',
+    'POST',
+    { title, name: title, duration: 10 },
+    201,
+  )
+  await page.goto('/app/challenges')
+  await expect(canvas).toHaveAttribute('data-form', 'challenges')
+  const card = page.locator('.challenge-card').filter({ hasText: title })
+  await expect(card).toContainText('Осталось 10 дней')
+  await card.click()
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  await expect(page.locator('.towers-stage')).toBeVisible()
+  await page.getByRole('button', { name: 'Отметить сегодня' }).click()
+  await page.getByRole('button', { name: 'Выполнено' }).click()
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+  await expect(page.locator('.challenge-ring')).toContainText('10%')
+  await call(api, `/api/challenges/${challenge.id}`, 'DELETE')
+
+  await page.goto('/app/lab')
+  await expect(canvas).toHaveAttribute('data-form', 'lab')
+  await expect(page.locator('.lab-stage')).toBeVisible()
+  await expect(page.getByRole('tab', { name: /Черновики/ })).toBeVisible()
+
+  // a look at another rank and back
+  await page.goto('/app/progress')
+  await expect(canvas).toHaveAttribute('data-form', 'progress')
+  await page.locator('.relic-card').filter({ hasText: 'SSS' }).click()
+  await expect(page.locator('.hero-info')).toContainText('РАНГ SSS')
+  await page.getByRole('button', { name: 'Вернуться к своему рангу' }).click()
+
+  // the graph keeps its dots, names and keyboard under the atoms
+  const name = unique('Папка-атом')
+  const folder = await call(api, '/api/folders', 'POST', { name }, 201)
+  await page.goto('/app/board')
+  await expect(canvas).toHaveAttribute('data-form', 'board')
+  await page.getByRole('button', { name }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await call(api, `/api/folders/${folder.id}`, 'DELETE')
+  await noSideways(page)
+
+  // the old look comes back with one press
+  await page.goto('/app/profile')
+  await expect(canvas).toHaveAttribute('data-form', 'profile')
+  await page.locator('.style-card').filter({ hasText: 'Мягкий' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'soft')
+  await expect(canvas).toHaveCount(0)
+  await api.dispose()
+  expect(errors).toEqual([])
+})
+
+test('from “Brain” to a desk in “Office”: who waits is named first', async ({
+  page,
+  playwright,
+}) => {
+  const errors = watch(page)
+  const api = await client(playwright, 'b')
+  const device = await call(api, '/api/office/devices', 'POST', { name: 'Тестовый стол' }, 201)
+  const outside = await playwright.request.newContext({ baseURL })
+  const sent = await outside.post('/api/office/status', {
+    headers: { Authorization: 'Bearer ' + device.key },
+    data: {
+      agents: [
+        { id: '00000001-3333-4333-8333-333333333333', ai: 'claude', state: 'working' },
+        { id: '00000002-3333-4333-8333-333333333333', ai: 'codex', state: 'waiting' },
+      ],
+    },
+  })
+  expect(sent.status()).toBe(200)
+
+  await page.goto('/app/brain')
+  await expect(page.locator('.matter-canvas')).toHaveAttribute('data-form', 'brain')
+  await page
+    .getByRole('list', { name: 'ИИ', exact: true })
+    .getByRole('link', { name: /^Claude/ })
+    .click()
+  await expect(page).toHaveURL(/\/app\/office\?ai=claude$/)
+  await expect(page.locator('.matter-canvas')).toHaveAttribute('data-form', 'office')
+  await expect(page.getByRole('status')).toHaveText('Ждёт вас: Codex')
+  const rows = page.locator('.office-team button')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first()).toContainText('Ждёт ответа')
+  // the camera stands at the desk of the one that was asked for
+  await expect(rows.filter({ hasText: 'Claude' })).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  await expect(rows.filter({ hasText: 'Claude' })).toHaveAttribute('aria-pressed', 'false')
+  await rows.first().click()
+  await page.getByRole('button', { name: 'Вся комната' }).click()
+  await expect(rows.first()).toHaveAttribute('aria-pressed', 'false')
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1, name: 'Мозг' })).toBeVisible()
+
+  await call(api, '/api/office/devices?id=' + device.id, 'DELETE')
+  await outside.dispose()
+  await api.dispose()
+  expect(errors).toEqual([])
+})
+
+test('Home left alone turns into a sleeping cat and wakes at a touch', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/app')
+  const canvas = page.locator('.matter-canvas')
+  await expect(canvas).toHaveAttribute('data-ready', /webgl|still/)
+  await page.clock.fastForward(60_000)
+  await page.keyboard.press('Shift')
+  await page.clock.fastForward(60_000)
+  await expect(canvas).toHaveAttribute('data-form', 'home')
+  await page.clock.fastForward(40_000)
+  await expect(canvas).toHaveAttribute('data-form', 'cat')
+  await page.keyboard.press('Shift')
+  await expect(canvas).toHaveAttribute('data-form', 'home')
 })
 
 test('the focus timer takes the whole screen and keeps running behind the page', async ({

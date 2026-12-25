@@ -1,0 +1,71 @@
+/* ---------- Matter: Profile. A calm slab and the settings under it ---------- */
+:root[data-style='matter'] .profile-page {
+  position: relative;
+  max-width: none;
+}
+.slab-stage {
+  position: absolute;
+  top: -30px;
+  right: calc(var(--m-gap) * -0.4);
+  width: 56%;
+  height: clamp(260px, 44vh, 460px);
+}
+:root[data-style='matter'] .profile-page .page-header {
+  align-items: flex-start;
+  min-height: clamp(210px, 37vh, 390px);
+  margin-bottom: 0;
+}
+:root[data-style='matter'] .settings-grid {
+  gap: clamp(28px, 5vw, 96px);
+}
+:root[data-style='matter'] .settings-panel {
+  padding: 26px 0 44px;
+  border-top: 1px solid var(--m-line-strong);
+  border-radius: 0;
+}
+:root[data-style='matter'] .settings-panel h2 {
+  font-size: 24px;
+  font-weight: 340;
+  letter-spacing: -0.032em;
+}
+:root[data-style='matter'] .profile-identity .avatar {
+  border-radius: 6px;
+}
+:root[data-style='matter'] .profile-stats {
+  text-align: left;
+}
+:root[data-style='matter'] .profile-stats strong {
+  font-size: 34px;
+  font-weight: 280;
+  letter-spacing: -0.045em;
+}
+:root[data-style='matter'] .status-badge {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .status-badge.connected {
+  color: var(--accent);
+}
+:root[data-style='matter'] :is(.ai-choice, .style-card) {
+  border-radius: 6px;
+}
+
+@media (max-width: 860px) {
+  .slab-stage {
+    position: static;
+    width: auto;
+    height: clamp(150px, 24dvh, 230px);
+    margin: 0 0 10px;
+  }
+  :root[data-style='matter'] .profile-page {
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-style='matter'] .profile-page .page-header {
+    order: -1;
+    min-height: 0;
+  }
+}

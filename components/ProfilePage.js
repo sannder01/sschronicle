@@ -5,6 +5,7 @@ import { useApp } from './AppContext'
 import { Avatar } from './AppShell'
 import { Button, Input, Dialog, LoadingState, ErrorState, Select } from './ui'
 import Icon from './Icon'
+import { Stage } from './matter/store'
 import NotificationsPanel from './NotificationsPanel'
 import AiKeyPanel from './AiKeyPanel'
 import { ACCENTS } from './accents'
@@ -185,7 +186,8 @@ export default function ProfilePage() {
       <LoadingState />
     )
   return (
-    <div className="page">
+    <div className="page profile-page">
+      <Stage className="slab-stage" />
       <header className="page-header">
         <div>
           <h1>{t('Личный кабинет', 'Profile')}</h1>

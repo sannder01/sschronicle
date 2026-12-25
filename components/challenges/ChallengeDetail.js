@@ -7,6 +7,8 @@ import { Button, Dialog, Input, LoadingState, Select } from '@/components/ui'
 import { api } from '@/lib/client'
 import { addDays, displayDate, todayInZone, weekday } from '@/lib/dates'
 import { trackingErrorMessage } from '@/lib/tracking-client'
+import { towerDays } from '@/components/matter/numbers'
+import { Stage, useMatterData } from '@/components/matter/store'
 import ChallengeForm from './ChallengeForm'
 
 export default function ChallengeDetail({ id }) {
@@ -34,6 +36,12 @@ export default function ChallengeDetail({ id }) {
       if (version === request.current) setError(trackingErrorMessage(err, t))
     }
   }, [id, attemptId, t])
+  useMatterData(
+    'challenges',
+    data && {
+      towers: [{ id: data.challenge.id, days: towerDays(data.attempt, data.stats, data.entries) }],
+    },
+  )
   useEffect(() => {
     load()
     const timer = setInterval(load, 60000)
@@ -89,6 +97,7 @@ export default function ChallengeDetail({ id }) {
   )
   return (
     <div className="tracking-page challenge-detail" style={{ '--item-color': challenge.color }}>
+      <Stage className="towers-stage" />
       <Link className="tracking-back" href="/app/challenges">
         ‹ {t('Челленджи', 'Challenges')}
       </Link>

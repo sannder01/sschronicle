@@ -1,0 +1,325 @@
+/* ---------- Matter: Challenges. Towers at the side, a floor for every day ---------- */
+:root[data-style='matter'] :is(.challenges-page, .challenge-detail) {
+  --item-color: var(--mark) !important;
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  column-gap: clamp(24px, 4vw, 72px);
+}
+:root[data-style='matter'] :is(.challenges-page, .challenge-detail) > * {
+  grid-column: 1;
+  min-width: 0;
+}
+:root[data-style='matter'] .towers-stage {
+  grid-column: 2;
+  grid-row: 1 / span 12;
+  position: sticky;
+  top: calc(var(--header-h) + 8px);
+  height: min(78dvh, 820px);
+  margin-right: calc(var(--m-gap) * -0.6);
+}
+:root[data-style='matter'] .challenges-page .tracking-tabs {
+  justify-self: start;
+}
+:root[data-style='matter'] .challenge-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+:root[data-style='matter'] .challenge-card {
+  --item-color: var(--mark) !important;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 22px 0;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+  transition: padding 240ms var(--m-out);
+}
+:root[data-style='matter'] .challenge-card:last-child {
+  border-bottom: 1px solid var(--m-line);
+}
+:root[data-style='matter'] .challenge-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  :root[data-style='matter'] .challenge-card:hover {
+    padding-left: 10px;
+  }
+}
+:root[data-style='matter'] .challenge-card-top {
+  display: contents;
+}
+:root[data-style='matter'] .challenge-card .challenge-icon {
+  grid-row: 1;
+  justify-content: flex-start;
+  align-self: center;
+  width: auto;
+  height: auto;
+  background: none;
+  font-size: 22px;
+}
+:root[data-style='matter'] .challenge-card h2 {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 23px;
+  font-weight: 380;
+  letter-spacing: -0.028em;
+}
+:root[data-style='matter'] .challenge-card .tracking-badge {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  margin-top: 5px;
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .challenge-left {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 460;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+:root[data-style='matter'] .challenge-card .challenge-rule {
+  grid-column: 2 / -1;
+  grid-row: 3;
+  min-height: 0;
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+:root[data-style='matter'] .challenge-card-progress {
+  grid-column: 3;
+  grid-row: 2;
+  justify-content: flex-end;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+:root[data-style='matter'] .challenge-card-progress :is(strong, strong span, > span) {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:root[data-style='matter'] .challenge-card .tracking-progress {
+  grid-column: 2 / -1;
+  height: 3px;
+  margin-top: 16px;
+  border-radius: 0;
+  background: var(--m-line);
+}
+:root[data-style='matter'] .challenge-card .tracking-progress > span {
+  border-radius: 0;
+  background: var(--mark);
+}
+:root[data-style='matter'] .challenge-card-footer {
+  grid-column: 2 / -1;
+  margin-top: 10px;
+  font-size: 13.5px;
+}
+:root[data-style='matter'] .challenge-templates {
+  margin-top: 56px;
+}
+:root[data-style='matter'] .challenge-templates h2 {
+  font-size: 19px;
+  font-weight: 420;
+}
+:root[data-style='matter'] .challenge-template-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+:root[data-style='matter'] .challenge-template {
+  min-height: 60px;
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+  transition: padding 240ms var(--m-out);
+}
+:root[data-style='matter'] .challenge-template:hover {
+  padding-left: 10px;
+  color: var(--accent);
+}
+:root[data-style='matter'] .challenge-template > span:last-child {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+}
+:root[data-style='matter'] .challenge-template :is(strong, small) {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 420;
+}
+:root[data-style='matter'] .challenge-template small {
+  font-size: 14px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .challenge-template-icon {
+  width: 34px;
+  height: 34px;
+  background: none;
+  font-size: 20px;
+  justify-items: start;
+}
+
+/* ---------- one challenge: one tower ---------- */
+:root[data-style='matter'] .challenge-detail .panel {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root[data-style='matter'] .challenge-detail .tracking-back {
+  justify-self: start;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+:root[data-style='matter'] .challenge-detail .page-header {
+  margin-bottom: 26px;
+}
+:root[data-style='matter'] .challenge-icon.large {
+  width: auto;
+  height: auto;
+  background: none;
+  font-size: 34px;
+}
+:root[data-style='matter'] .challenge-detail .tracking-eyebrow {
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 460;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-style='matter'] .challenge-rule-content .tracking-eyebrow {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .challenge-rule-content > p {
+  margin: 6px 0 12px;
+  font-size: 19px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .challenge-overview {
+  align-items: flex-end;
+  margin-bottom: 34px;
+}
+/* the tower says it: the figure stays, the ring around it goes */
+:root[data-style='matter'] .challenge-ring {
+  width: auto;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+:root[data-style='matter'] .challenge-ring > div {
+  align-items: flex-end;
+  border-radius: 0;
+  background: none;
+}
+:root[data-style='matter'] .challenge-ring strong {
+  font-size: clamp(44px, 5vw, 72px);
+  font-weight: 230;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+:root[data-style='matter'] .challenge-ring span {
+  font-size: 14px;
+}
+:root[data-style='matter'] .challenge-detail .tracking-stat-grid {
+  margin-bottom: 30px;
+  gap: 24px;
+}
+:root[data-style='matter'] .tracking-stat {
+  display: flex;
+  flex-direction: column-reverse;
+}
+:root[data-style='matter'] .tracking-stat > span {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+}
+:root[data-style='matter'] .tracking-stat strong {
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+:root[data-style='matter'] .challenge-detail .challenge-today {
+  padding: 18px 0;
+  border-top: 1px solid var(--m-line);
+  border-bottom: 1px solid var(--m-line);
+}
+:root[data-style='matter'] .challenge-detail-columns {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+}
+:root[data-style='matter'] .challenge-detail h2 {
+  font-size: 19px;
+  font-weight: 420;
+}
+:root[data-style='matter'] .challenge-day {
+  border-radius: 4px;
+}
+:root[data-style='matter'] .challenge-day.success {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: #fff;
+}
+:root[data-style='matter'] .challenge-day.success :is(span, small) {
+  color: inherit;
+}
+:root[data-style='matter'] .challenge-day.today {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:root[data-style='matter'] .challenge-manage {
+  margin-top: 44px;
+}
+
+@media (max-width: 999px) {
+  :root[data-style='matter'] :is(.challenges-page, .challenge-detail) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-style='matter'] .towers-stage {
+    position: static;
+    grid-column: 1;
+    grid-row: auto;
+    height: clamp(220px, 36dvh, 380px);
+    margin: 0;
+    order: 1;
+  }
+  :root[data-style='matter'] :is(.challenges-page, .challenge-detail) > :not(.towers-stage) {
+    order: 2;
+  }
+  :root[data-style='matter']
+    :is(.challenges-page, .challenge-detail)
+    > :is(.page-header, .tracking-back) {
+    order: 0;
+  }
+}
+@media (max-width: 560px) {
+  :root[data-style='matter'] .challenge-card {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    column-gap: 10px;
+  }
+  :root[data-style='matter'] .challenge-card h2 {
+    font-size: 20px;
+  }
+  :root[data-style='matter'] .challenge-left {
+    font-size: 15px;
+  }
+  :root[data-style='matter'] .challenge-overview {
+    align-items: flex-start;
+  }
+}

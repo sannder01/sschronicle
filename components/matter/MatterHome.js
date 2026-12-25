@@ -15,6 +15,7 @@ import { todayInZone } from '@/lib/dates'
 import { isTodayTask } from '@/lib/today'
 import { highlight, Stage, useMatterData } from './store'
 import { useDay } from './useDay'
+import { useSleepingCat } from './useSleepingCat'
 
 const WEIGHT = { high: 0, medium: 1, low: 2 }
 const sum = (...values) => values.reduce((total, value) => total + (Number(value) || 0), 0)
@@ -72,6 +73,7 @@ export default function MatterHome() {
         hub.diary?.today_written,
       )
     : 0
+  useSleepingCat()
   useMatterData('home', records === null ? null : { records, today: added })
 
   const date = new Intl.DateTimeFormat(en ? 'en-US' : 'ru-RU', {

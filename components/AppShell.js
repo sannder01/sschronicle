@@ -18,6 +18,8 @@ const VividLayer = dynamic(() => import('./vivid/VividLayer'), { ssr: false })
 const TerminalBar = dynamic(() => import('./terminal/TerminalBar'), { ssr: false })
 const MatterScene = dynamic(() => import('./matter/MatterScene'), { ssr: false })
 const MatterHeader = dynamic(() => import('./matter/MatterHeader'), { loading: () => null })
+// matter draws the office its own way; the pixel office stays for the other styles
+const MatterOffice = dynamic(() => import('./matter/MatterOffice'), { loading: () => null })
 
 export const Avatar = AvatarComponent
 
@@ -62,7 +64,7 @@ export default function AppShell({ children }) {
         </div>
       )}
       <main id="main" className={site.key === 'notes' ? 'main-content notes-main' : 'main-content'}>
-        {children}
+        {matter && pathname === '/app/office' ? <MatterOffice /> : children}
       </main>
       {!matter && <SiteDock current={site.key} workspace={workspace} t={t} theme={theme} />}
       {style === 'terminal' && <TerminalBar />}

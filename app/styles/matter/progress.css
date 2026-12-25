@@ -1,0 +1,263 @@
+/* ---------- Matter: Progress. A medal puts itself together while experience grows ---------- */
+:root[data-style='matter'] .progress-page {
+  --glow: var(--mark) !important;
+  max-width: none;
+}
+:root[data-style='matter'] .progress-page .page-header {
+  margin-bottom: 0;
+}
+:root[data-style='matter'] .progress-page .progress-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 96px);
+  align-items: center;
+  margin-top: -40px;
+  padding: 0;
+  overflow: visible;
+}
+:root[data-style='matter'] .progress-page .progress-hero::before {
+  display: none;
+}
+.medal-stage {
+  width: 100%;
+  height: clamp(320px, 66vh, 680px);
+}
+:root[data-style='matter'] .hero-info .eyebrow {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 460;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+:root[data-style='matter'] .hero-info h2 {
+  margin: 4px 0 26px;
+  font-size: clamp(30px, 3.4vw, 50px);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+:root[data-style='matter'] .hero-xp {
+  margin: 0 0 18px;
+  font-size: 16px;
+}
+:root[data-style='matter'] .hero-xp strong {
+  margin-right: 6px;
+  font-size: clamp(54px, 7vw, 104px);
+  font-weight: 230;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+:root[data-style='matter'] .progress-page .progress-track {
+  height: 3px;
+  border-radius: 0;
+  background: var(--m-line-strong);
+}
+:root[data-style='matter'] .progress-page .progress-track > div {
+  border-radius: 0;
+  background: var(--mark);
+}
+:root[data-style='matter'] .hero-info > small {
+  display: block;
+  margin-top: 12px;
+  font-size: 14.5px;
+}
+:root[data-style='matter'] .hero-stats {
+  gap: 20px;
+  margin-top: 40px;
+}
+:root[data-style='matter'] .hero-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+:root[data-style='matter'] .hero-stats dt {
+  font-size: 13.5px;
+}
+:root[data-style='matter'] .hero-stats dd {
+  font-size: 23px;
+  font-weight: 340;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+:root[data-style='matter'] .progress-section {
+  margin-top: 64px;
+}
+:root[data-style='matter'] .progress-page :is(.section-head h2, h3) {
+  font-weight: 420;
+}
+:root[data-style='matter'] .section-head h2 {
+  font-size: 26px;
+  font-weight: 340;
+  letter-spacing: -0.035em;
+}
+:root[data-style='matter'] .progress-page :is(.custom-quests, .stats-panel, .days-panel) {
+  padding: 0;
+}
+:root[data-style='matter'] :is(.stat-chip, .quest-tag) {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 420;
+}
+:root[data-style='matter'] .quest-tag {
+  color: var(--accent);
+}
+:root[data-style='matter'] .quest-list {
+  gap: 0;
+}
+:root[data-style='matter'] .quest-list:not(.compact) {
+  column-gap: clamp(20px, 3vw, 48px);
+}
+:root[data-style='matter'] :is(.quest-list, .quest-list.compact) .quest-card {
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style='matter'] .quest-list.compact .quest-card:last-child {
+  border-bottom: 1px solid var(--m-line);
+}
+/* the name first, what it trains under it */
+:root[data-style='matter'] .quest-list.compact .quest-body {
+  display: flex;
+  flex-direction: column-reverse;
+}
+:root[data-style='matter'] :is(.quest-list, .quest-list.compact) .quest-body h3 {
+  font-size: 17px;
+  font-weight: 420;
+  letter-spacing: -0.015em;
+}
+:root[data-style='matter'] .input.stat-select {
+  width: auto;
+  min-width: 0;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .quest-xp {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+/* the check mark is a cube here too */
+:root[data-style='matter'] .quest-check {
+  width: 26px;
+  height: 26px;
+  border-color: var(--m-line-strong);
+  border-radius: 4px;
+}
+:root[data-style='matter'] .quest-check[aria-pressed='true'] {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: #fff;
+}
+:root[data-style='matter'] .combo-meter i {
+  width: 14px;
+  height: 14px;
+  border-color: var(--m-line-strong);
+  border-radius: 3px;
+  background: none;
+}
+:root[data-style='matter'] .combo-meter i.on {
+  border-color: var(--mark);
+  background: var(--mark);
+}
+:root[data-style='matter'] .stat-bar {
+  height: 3px;
+  border-radius: 0;
+  background: var(--m-line-strong);
+}
+:root[data-style='matter'] .stat-bar > div {
+  border-radius: 0;
+  background: var(--mark);
+}
+:root[data-style='matter'] :is(.heat-cell, .bar-fill) {
+  border-radius: 2px;
+}
+:root[data-style='matter'] .relic-grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--m-line);
+  border-bottom: 1px solid var(--m-line);
+}
+:root[data-style='matter'] .relic-card {
+  --glow: transparent !important;
+  align-items: flex-start;
+  min-height: 150px;
+  padding: 18px 10px 18px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+}
+:root[data-style='matter'] .relic-card::before {
+  display: none;
+}
+:root[data-style='matter'] .relic-card:hover {
+  transform: none;
+  color: var(--accent);
+}
+:root[data-style='matter'] .relic-card strong {
+  font-size: 40px;
+  font-weight: 260;
+  letter-spacing: -0.05em;
+}
+:root[data-style='matter'] .relic-card :is(.relic-name, small) {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .relic-card.locked strong {
+  opacity: 0.4;
+}
+:root[data-style='matter'] :is(.relic-card.current, .relic-card.previewing) strong {
+  color: var(--accent);
+}
+:root[data-style='matter'] .relic-card.current small {
+  color: var(--accent);
+}
+:root[data-style='matter'] :is(.season-list, .progress-learning, .progress-rules) {
+  padding: 0;
+}
+:root[data-style='matter'] .season-list {
+  margin-top: 40px;
+}
+
+@media (max-width: 1100px) {
+  :root[data-style='matter'] .relic-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  :root[data-style='matter'] .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  :root[data-style='matter'] .progress-page .progress-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 0;
+  }
+  .medal-stage {
+    height: clamp(230px, 38dvh, 360px);
+  }
+  :root[data-style='matter'] .hero-info {
+    width: 100%;
+    text-align: left;
+  }
+  :root[data-style='matter'] .hero-stats {
+    margin-top: 26px;
+  }
+  :root[data-style='matter'] .relic-card {
+    min-height: 128px;
+  }
+  :root[data-style='matter'] .relic-card strong {
+    font-size: 32px;
+  }
+}

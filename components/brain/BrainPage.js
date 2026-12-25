@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { api } from '@/lib/client'
 import { useApp } from '../AppContext'
+import MatterBrainHub from '../matter/MatterBrainHub'
 import { useIndicator } from '../motion'
 import { ErrorState, LoadingState } from '../ui'
 import BrainFiles from './BrainFiles'
@@ -17,7 +18,7 @@ const AgentFlow = dynamic(() => import('./AgentFlow'), {
 })
 
 export default function BrainPage() {
-  const { t } = useApp(),
+  const { t, style } = useApp(),
     [tab, setTab] = useState('files'),
     [data, setData] = useState(null),
     [error, setError] = useState(null),
@@ -45,8 +46,13 @@ export default function BrainPage() {
             )}
           </p>
         </div>
-        {data ? <BrainHub data={data} /> : <div className="brain-hub" />}
+        {style === 'matter' ? null : data ? (
+          <BrainHub data={data} />
+        ) : (
+          <div className="brain-hub" />
+        )}
       </header>
+      {style === 'matter' && <MatterBrainHub data={data} />}
       <div
         className="segmented has-indicator brain-tabs"
         ref={segmented}

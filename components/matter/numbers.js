@@ -115,3 +115,55 @@ export function skyStars(maps) {
   })
   return { stars, links }
 }
+
+/**
+ * Challenges: every day of an attempt is a floor. d kept, m missed, t today, "." still ahead.
+ * Without the marks of each day only an attempt with no misses can be drawn; otherwise null.
+ */
+export function towerDays(attempt, stats, entries) {
+  const { today, current_day: current, successful_days: kept } = stats,
+    marks = entries && new Map(entries.map((entry) => [entry.entry_date, entry.status]))
+  if (!marks && kept < current - 1) return null
+  return Array.from({ length: attempt.duration }, (_, i) => {
+    const day = addDays(attempt.start_date, i)
+    if (day > today) return '.'
+    const done = marks ? marks.get(day) === 'success' : i < kept
+    return done ? 'd' : day === today ? 't' : 'm'
+  }).join('')
+}
+
+/** Lab: the flask fills with what is published; every draft is still bubbling. */
+export function labFlask(published, drafts) {
+  const all = published + drafts
+  return {
+    level: all ? Math.round((0.2 + 0.7 * (published / all)) * 100) / 100 : 0.08,
+    bubbles: Math.min(9, drafts),
+  }
+}
+
+const TURN = { waiting: 0, working: 1, idle: 2 }
+/** Office: whoever waits for an answer comes first. */
+export const byNeed = (agents) => [...agents].sort((a, b) => TURN[a.state] - TURN[b.state])
+
+/**
+ * Office: agents get small numbers in the order they are met, so a figure keeps its place and
+ * colour. `seen` remembers them between visits: agent id -> { number, state }; it also counts
+ * the work that was finished while somebody watched.
+ */
+export function officeRoom(agents, seen) {
+  for (const { id, state } of agents) {
+    const known = seen.get(id)
+    if (!known) seen.set(id, { number: seen.size + 1, state, done: 0 })
+    else {
+      if (known.state === 'working' && state === 'idle') known.done++
+      known.state = state
+    }
+  }
+  return {
+    agents: agents.map(({ id, state }) => {
+      const { number } = seen.get(id)
+      return { id: number, state, colour: (number - 1) % 8 }
+    }),
+    done: [...seen.values()].reduce((sum, one) => sum + one.done, 0),
+  }
+}

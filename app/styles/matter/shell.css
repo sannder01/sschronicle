@@ -289,8 +289,31 @@
   .matter-nav {
     display: none;
   }
+  /* a strip under the header; it leaves with the first scroll */
   .matter-header .site-links {
-    order: 3;
+    position: absolute;
+    top: 100%;
+    left: calc(var(--m-gap) - 10px);
+    right: 0;
+    display: flex;
+    gap: 6px;
+    transition:
+      opacity 160ms,
+      visibility 160ms;
+  }
+  .matter-header .site-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  .matter-header.is-scrolled .site-links {
+    opacity: 0;
+    visibility: hidden;
+  }
+  :root[data-style='matter'] .app-shell:has(.site-links) .main-content {
+    padding-top: 52px;
   }
   .matter-plus {
     display: none;

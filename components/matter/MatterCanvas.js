@@ -43,6 +43,23 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
         ? { x: box.left, y: box.top, w: box.width, h: box.height }
         : null
     }
+    const cut = (place) => {
+      const { stage } = matterState(),
+        { edge } = stage.dataset
+      if (edge) {
+        // the place may itself lie in a window that shows only a part of it
+        const frame = stage.closest('[data-cut]')?.getBoundingClientRect(),
+          box = frame ? { x: frame.x, y: frame.y, w: frame.width, h: frame.height } : place
+        node.dataset.edge = edge
+        for (const [name, value] of [
+          ['top', box.y],
+          ['right', innerWidth - box.x - box.w],
+          ['bottom', innerHeight - box.y - box.h],
+          ['left', box.x],
+        ])
+          node.style.setProperty(`--cut-${name}`, `${Math.round(value)}px`)
+      } else delete node.dataset.edge
+    }
     const readStage = () => {
       frame = 0
       const box = stageBox()
@@ -50,6 +67,7 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
       if (box) delete node.dataset.away
       else node.dataset.away = ''
       if (!box) return
+      cut(box)
       if (matter) {
         // out of sight: leave the last picture where it is, the page has scrolled past it
         matter.setStage(box)
@@ -86,6 +104,7 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
     const leave = () => matter?.setPointer(innerWidth / 2, innerHeight / 2, false)
     const unlisten = listen((event) => {
       if (event.type === 'stage') watch()
+      else if (event.type === 'moved') soon()
       else if (event.type === 'highlight') matter?.highlight(matterState().highlight)
       else if (event.type === 'stir') matter?.stir(event.amount)
     })

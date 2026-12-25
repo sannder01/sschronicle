@@ -49,6 +49,11 @@ export function addStage(element) {
   }
 }
 
+/** The place has moved by itself, without a scroll or a resize. */
+export function moved() {
+  say({ type: 'moved' })
+}
+
 /** Keeps the scene in step with a page's numbers. `data` may be null while they load. */
 export function useMatterData(section, data) {
   const json = data ? JSON.stringify(data) : null
@@ -65,9 +70,11 @@ export function Stage(props) {
   const { style } = useApp() || {}
   return style === 'matter' ? <StageBox {...props} /> : null
 }
-export function StageBox({ className = '', children, ratioFor }) {
+/** edge: what is drawn past the place is cut ("hard") or melts away ("soft"). */
+export function StageBox({ className = '', children, ratioFor, edge }) {
   const ref = useRef(null)
   useEffect(() => addStage(ref.current), [])
+  useEffect(moved, [edge])
   // a form that must have the very shape of its place: the frame around a note
   useEffect(() => {
     if (!ratioFor) return
@@ -83,6 +90,7 @@ export function StageBox({ className = '', children, ratioFor }) {
     <div
       ref={ref}
       className={`matter-stage ${className}`}
+      data-edge={edge}
       aria-hidden={children ? undefined : true}
     >
       {children}
