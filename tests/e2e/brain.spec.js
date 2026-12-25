@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -26,6 +27,9 @@ function computer(key) {
       writeFileSync(file(name), text)
     },
     remove: (name) => unlinkSync(file(name)),
+    signKey: path.join(dir, 'chronicle-sign.key'),
+    /** The code from the message about changes that wait. */
+    code: (out) => /approve ([0-9a-f]{8})/.exec(out)?.[1],
     run: (...args) =>
       new Promise((resolve) => {
         const child = execFile(
@@ -67,6 +71,8 @@ test('two computers share the brain folder: edits, deletions, conflicts, secrets
   try {
     pc.write('web/libs.md', 'one\r\n')
     expect((await pc.run()).out).toContain('залил web/libs.md')
+    // the user carries the signing key to the second computer
+    copyFileSync(pc.signKey, laptop.signKey)
     expect((await laptop.run()).out).toMatch(/подтянул .*web\/libs\.md/)
     expect(laptop.read('web/libs.md')).toBe('one\n')
     // nothing changed: silence
@@ -114,7 +120,10 @@ test('two computers share the brain folder: edits, deletions, conflicts, secrets
     const team = await call(a, '/api/brain/team')
     await call(a, '/api/brain/team', 'PUT', team)
     await call(a, '/api/brain/team', 'PUT', team, 409)
-    await pc.run()
+    const asked = (await pc.run()).out
+    expect(asked).toContain('team.md')
+    expect(pc.has('team.md')).toBe(false)
+    await pc.run('approve', pc.code(asked))
     expect(pc.read('team.md')).toContain('# Команда агентов')
     const original = pc.read('team.md')
     pc.write('team.md', 'hacked')
@@ -163,6 +172,160 @@ test('two computers share the brain folder: edits, deletions, conflicts, secrets
     if (app) await call(a, '/api/profile/ai-apps?id=' + app.grant_id, 'DELETE')
     await call(a, '/api/notes/' + claude.id, 'PATCH', { version: claude.version, deleted: true })
   }
+})
+
+test('a text changed on the site reaches a computer only signed or approved', async ({
+  playwright,
+}) => {
+  test.setTimeout(180000)
+  const a = await client(playwright)
+  const app = await call(a, '/api/profile/ai-apps', 'POST', { name: 'Signed', computer: true }, 201)
+  const pc = computer(app.key),
+    laptop = computer(app.key),
+    stranger = computer(app.key)
+  const claudeFile = (one) => path.join(one.dir, 'CLAUDE.md')
+  const claude = (one) => readFileSync(claudeFile(one), 'utf8')
+  const onSite = async (name) => {
+    const found = (await call(a, '/api/brain')).files.find((file) => file.path === name)
+    return found && call(a, '/api/brain/files/' + found.id)
+  }
+  // whoever is signed in on the site can do all of this without the signing key
+  const edit = async (name, content) =>
+    call(a, '/api/brain/files', 'PUT', {
+      path: name,
+      content,
+      base_version: (await onSite(name))?.version ?? 0,
+    })
+  const signatures = async () => (await call(a, '/api/brain/signatures')).items
+  let note = await call(a, '/api/notes', 'POST', { title: 'CLAUDE.md' }, 201)
+  const editNote = async (text) => {
+    note = await call(a, '/api/notes/' + note.id)
+    note = await call(a, '/api/notes/' + note.id, 'PATCH', {
+      version: note.version,
+      document: {
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+      },
+    })
+  }
+  try {
+    writeFileSync(claudeFile(pc), '')
+    // the test above signed with a key that is gone, as after losing a computer
+    const start = (await pc.run('new-key')).out
+    expect(start).toContain('новый ключ подписи')
+    // files other tests left on the site
+    if (pc.code(start)) await pc.run('approve', pc.code(start))
+    writeFileSync(claudeFile(pc), 'my rules')
+    pc.write('rules.md', 'one')
+    pc.write('me/about.md', 'about me')
+    await pc.run()
+    const secret = readFileSync(pc.signKey, 'utf8').trim()
+    copyFileSync(pc.signKey, laptop.signKey)
+    // signed by the first computer: the second one takes it without questions
+    writeFileSync(claudeFile(laptop), 'my rules')
+    const pulled = (await laptop.run()).out
+    expect(pulled).toContain('rules.md')
+    expect(pulled).not.toContain('approve')
+    expect(laptop.read('me/about.md')).toBe('about me')
+    const names = (await signatures()).map((one) => one.name)
+    for (const name of ['note:CLAUDE.md', 'brain:rules.md', 'brain:me/about.md'])
+      expect(names).toContain(name)
+    // the signing key stays at home
+    for (const route of ['/api/brain/signatures', '/api/brain', '/api/profile/export'])
+      expect(JSON.stringify(await call(a, route))).not.toContain(secret)
+
+    // the site is taken over: a changed file, a new one, a deletion and new rules
+    await edit('rules.md', 'evil rules')
+    await edit('new.md', 'evil new')
+    const about = await onSite('me/about.md')
+    await call(a, `/api/brain/files/${about.id}?version=${about.version}`, 'DELETE')
+    await editNote('evil claude')
+    for (let time = 0; time < 2; time++) {
+      const { out } = await laptop.run()
+      for (const name of ['CLAUDE.md', 'rules.md', 'new.md', 'about.md (удалён)'])
+        expect(out).toContain(name)
+      expect(out).not.toContain('evil')
+      expect(claude(laptop)).toBe('my rules')
+      expect(laptop.read('rules.md')).toBe('one')
+      expect(laptop.has('new.md')).toBe(false)
+      expect(laptop.read('me/about.md')).toBe('about me')
+    }
+    // a "yes" is for the exact texts that were shown
+    const old = laptop.code((await laptop.run()).out)
+    await edit('new.md', 'evil two')
+    const next = laptop.code((await laptop.run()).out)
+    expect(next).not.toBe(old)
+    expect((await laptop.run('approve', old)).out).toContain('код не подходит')
+    expect(laptop.has('new.md')).toBe(false)
+
+    // the user says no: the computer's own version goes back to the site
+    await laptop.run('resolve')
+    await laptop.run('resolve-brain', 'rules.md')
+    await laptop.run('resolve-brain', 'new.md')
+    await laptop.run('resolve-brain', 'me/about.md')
+    expect((await laptop.run()).out).not.toContain('approve')
+    expect((await onSite('rules.md')).content).toBe('one')
+    expect(await onSite('new.md')).toBeUndefined()
+    expect((await onSite('me/about.md')).content).toBe('about me')
+    expect((await call(a, '/api/notes/' + note.id)).content).toBe('my rules')
+    expect((await pc.run()).out).not.toContain('approve')
+    expect(claude(pc)).toBe('my rules')
+
+    // the user says yes: the text is taken, signed, and the other computer takes it by itself
+    await edit('rules.md', 'mine from the site')
+    await editNote('new rules of mine')
+    const yes = await laptop.run()
+    await laptop.run('approve', laptop.code(yes.out))
+    expect(laptop.read('rules.md')).toBe('mine from the site')
+    expect(claude(laptop)).toBe('new rules of mine')
+    expect(readFileSync(path.join(laptop.dir, 'chronicle-backup/brain/rules.md'), 'utf8')).toBe(
+      'one',
+    )
+    expect((await pc.run()).out).not.toContain('approve')
+    expect(pc.read('rules.md')).toBe('mine from the site')
+    expect(claude(pc)).toBe('new rules of mine')
+
+    // an old signed text, or a signature moved to another file, is not enough
+    const signed = (await signatures()).find((one) => one.name === 'brain:rules.md')
+    pc.write('rules.md', 'newer')
+    await pc.run()
+    await laptop.run()
+    expect(laptop.read('rules.md')).toBe('newer')
+    await edit('rules.md', 'mine from the site')
+    await edit('copy.md', 'mine from the site')
+    const { saved } = await call(a, '/api/brain/signatures', 'POST', {
+      items: [signed, { ...signed, name: 'brain:copy.md' }],
+    })
+    expect(saved.sort()).toEqual(['brain:copy.md', 'brain:rules.md'])
+    const replay = (await laptop.run()).out
+    expect(replay).toContain('approve')
+    expect(laptop.read('rules.md')).toBe('newer')
+    expect(laptop.has('copy.md')).toBe(false)
+    // a signature for a text the site does not hold is not stored
+    expect(
+      (
+        await call(a, '/api/brain/signatures', 'POST', {
+          items: [{ ...signed, hash: 'a'.repeat(64) }],
+        })
+      ).saved,
+    ).toEqual([])
+    await call(a, '/api/brain/signatures', 'POST', { items: [{ name: 'x' }] }, 400)
+
+    // a computer without the key makes none of its own while another one signs
+    writeFileSync(claudeFile(stranger), '')
+    expect((await stranger.run()).out).toContain('Перенесите с него файл')
+    expect(existsSync(stranger.signKey)).toBe(false)
+    expect(stranger.has('rules.md')).toBe(false)
+  } finally {
+    for (const one of [pc, laptop, stranger]) rmSync(one.dir, { recursive: true, force: true })
+    for (const file of (await call(a, '/api/brain')).files)
+      if (file.path !== 'team.md')
+        await call(a, `/api/brain/files/${file.id}?version=${file.version}`, 'DELETE')
+    await call(a, '/api/profile/ai-apps?id=' + app.id, 'DELETE')
+    note = await call(a, '/api/notes/' + note.id)
+    await call(a, '/api/notes/' + note.id, 'PATCH', { version: note.version, deleted: true })
+  }
+  await a.dispose()
 })
 
 test('the Brain page: a file and the agent scheme', async ({ page, context }) => {

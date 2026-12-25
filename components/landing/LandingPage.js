@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { signIn, useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useMotionOff } from '../motion'
+import { forgetPushCheck } from '../push'
 import Aurora from '../vendor/react-bits/Aurora'
 import BlurText from '../vendor/react-bits/BlurText'
 import Dock from '../vendor/react-bits/Dock'
@@ -100,6 +101,8 @@ export default function LandingPage() {
   const next = params.get('next')
   const target = next && /^\/oauth\/authorize\?[^\\]*$/.test(next) ? next : '/app'
 
+  // whoever sees this page has signed out here
+  useEffect(forgetPushCheck, [])
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])

@@ -96,7 +96,7 @@
 :root[data-style='plain'] .consent-logo {
   border-radius: 10px;
 }
-:root[data-style='plain'] .consent-list {
+:root[data-style='plain'] .section-checks {
   border-radius: 10px;
 }
 :root[data-style='plain'] .ai-apps-list li {
