@@ -39,6 +39,7 @@ test('a path or a tool nobody described needs every section', () => {
   assert.deepEqual(sectionsForPath('/api/tasks/12'), ['tasks'])
   assert.deepEqual(sectionsForPath('/api/folders/links/1'), ['tasks'])
   assert.deepEqual(sectionsForPath('/api/profile'), [])
+  assert.deepEqual(sectionsForPath('/api/brain/files'), ['brain'])
   assert.deepEqual(sectionsForPath('/api/profile/export'), SECTIONS)
   assert.deepEqual(sectionsForPath('/api/tasksomething'), SECTIONS)
   assert.deepEqual(sectionsForPath('/api/new-section'), SECTIONS)

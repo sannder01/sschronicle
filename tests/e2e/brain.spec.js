@@ -310,6 +310,20 @@ test('a text changed on the site reaches a computer only signed or approved', as
       ).saved,
     ).toEqual([])
     await call(a, '/api/brain/signatures', 'POST', { items: [{ name: 'x' }] }, 400)
+    // a connection with the notes alone reaches the signature of CLAUDE.md and no other
+    const notes = await call(
+      a,
+      '/api/profile/ai-apps',
+      'POST',
+      { name: 'Notes', computer: true, sections: ['notes'] },
+      201,
+    )
+    const headers = { Authorization: 'Bearer ' + notes.key }
+    const seen = await a.get('/api/brain/signatures', { headers })
+    expect((await seen.json()).items.map((one) => one.name)).toEqual(['note:CLAUDE.md'])
+    const stored = await a.post('/api/brain/signatures', { headers, data: { items: [signed] } })
+    expect((await stored.json()).saved).toEqual([])
+    await call(a, '/api/profile/ai-apps?id=' + notes.id, 'DELETE')
 
     // a computer without the key makes none of its own while another one signs
     writeFileSync(claudeFile(stranger), '')
