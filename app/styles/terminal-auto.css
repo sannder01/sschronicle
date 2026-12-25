@@ -900,6 +900,18 @@
     border-radius: 0;
   }
 }
+:root[data-style='terminal'] .office-stage canvas {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .office-tip {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .office-people button {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .office-logo {
+  border-radius: 0;
+}
 :root[data-style='terminal'] .relic-glow {
   border-radius: 0;
 }

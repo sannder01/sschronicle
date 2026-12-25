@@ -387,6 +387,15 @@
     border-radius: 10px;
   }
 }
+:root[data-style='plain'] .office-stage canvas {
+  border-radius: 10px;
+}
+:root[data-style='plain'] .office-tip {
+  border-radius: 10px;
+}
+:root[data-style='plain'] .office-people button {
+  border-radius: 10px;
+}
 :root[data-style='plain'] .relic-stage model-viewer:focus-visible {
   border-radius: 10px;
 }

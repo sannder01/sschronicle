@@ -26,6 +26,7 @@ Free components used in Chronicle's interface. All of them are free to use; noth
 | `@fontsource-variable/geologica` (npm) | [Geologica](https://github.com/googlefonts/geologica) by Monokrom Skriftforlag via Fontsource | SIL Open Font License 1.1 | none; the matter style's font |
 | `three` (npm) | [three.js](https://threejs.org) | MIT | none; draws the matter style's scene, `RoundedBoxGeometry` comes from its examples |
 | `@google/model-viewer` (npm) | [model-viewer](https://modelviewer.dev) by Google, with [three.js](https://threejs.org) (MIT) | Apache-2.0 | none; shows the rank relics on the progress page. The relics themselves are made in Blender by `scripts/blender/rank_relics.py` |
+| `public/office/atlas.png` | [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents) by Pablo De Lucca: furniture, floors, walls and the cat (`main`), six people (`v1.3.0`). The people are based on [MetroCity](https://jik-a-4.itch.io/metrocity-free-topdown-character-pack) by JIK-A-4 (CC0) | MIT | packed into one file by `scripts/office-atlas.mjs`, floors and walls are tinted for the theme; the office's own code is written for Chronicle |
 
 ## React Bits — MIT + Commons Clause
 
@@ -56,3 +57,25 @@ Copyright (c) Lucide Contributors. https://lucide.dev/license
 Copyright (c) Daniel Petho. https://github.com/danielpetho/fancy/blob/main/LICENSE.md
 
 The MIT license: permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to including the copyright notice and this permission notice in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+## Pixel Agents - MIT
+
+Copyright (c) 2026 Pablo De Lucca
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
