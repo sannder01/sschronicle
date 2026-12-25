@@ -687,6 +687,7 @@ function AIAppsPanel({ t }) {
     [keyForm, setKeyForm] = useState(false),
     [keyName, setKeyName] = useState(''),
     [readOnly, setReadOnly] = useState(false),
+    [computer, setComputer] = useState(false),
     [made, setMade] = useState(null),
     [error, setError] = useState(''),
     [origin, setOrigin] = useState('')
@@ -719,7 +720,11 @@ function AIAppsPanel({ t }) {
     try {
       const r = await api('/api/profile/ai-apps', {
         method: 'POST',
-        body: { name: keyName || t('ИИ-агент', 'AI agent'), read_only: readOnly },
+        body: {
+          name: keyName || t('ИИ-агент', 'AI agent'),
+          read_only: readOnly,
+          computer: computer && !readOnly,
+        },
       })
       setMade({ ...r, prompt: agentPrompt(url, r.key) })
       setKeyForm(false)
@@ -748,8 +753,8 @@ function AIAppsPanel({ t }) {
       <h2>{t('ИИ-приложения', 'AI apps')}</h2>
       <p>
         {t(
-          'Скопируйте промпт и вставьте своему ИИ-агенту (Claude Code, Codex и др.): он подключит Chronicle сам и сможет работать с задачами, заметками и папками.',
-          'Copy a prompt and paste it to your AI agent (Claude Code, Codex…): it connects Chronicle by itself and can work with your tasks, notes and folders.',
+          'Скопируйте промпт и вставьте своему ИИ-агенту (Claude Code, Codex и др.): он подключит Chronicle сам и получит доступ ко всем разделам: задачи, заметки, дневник, учёба, «Мозг».',
+          'Copy a prompt and paste it to your AI agent (Claude Code, Codex…): it connects Chronicle by itself and gets access to every section: tasks, notes, diary, learning, Brain.',
         )}
       </p>
       <div className="ai-choices">
@@ -806,6 +811,18 @@ function AIAppsPanel({ t }) {
             {t(
               'Только чтение (агент ничего не сможет изменить)',
               'Read only (the agent cannot change anything)',
+            )}
+          </label>
+          <label className="ai-check">
+            <input
+              type="checkbox"
+              checked={computer && !readOnly}
+              disabled={readOnly}
+              onChange={(e) => setComputer(e.target.checked)}
+            />
+            {t(
+              'Ключ для моего компьютера (может менять CLAUDE.md и «Мозг»)',
+              'Key for my own computer (can change CLAUDE.md and Brain)',
             )}
           </label>
           <Button variant="primary" disabled={busy} onClick={makeKey}>
@@ -872,6 +889,9 @@ function AIAppsPanel({ t }) {
                 <strong>
                   {a.client_name}
                   {a.read_only && <em className="ai-badge">{t('чтение', 'read')}</em>}
+                  {a.computer && (
+                    <em className="ai-badge">{t('CLAUDE.md и «Мозг»', 'CLAUDE.md and Brain')}</em>
+                  )}
                 </strong>
                 <small>
                   {a.last_used_at

@@ -2,6 +2,7 @@ import { api, json, readJson, assertOwnerFolder, ApiError } from '@/lib/api'
 import { query, transaction } from '@/lib/db'
 import { positiveId } from '@/lib/validation'
 import { validateDocument, documentText } from '@/lib/notes/format.mjs'
+import { assertCanSync, isComputerNote } from '@/lib/brain/format.mjs'
 
 export const GET = api(async (_req, { params }, { user }) => {
   const result = await query('SELECT * FROM notes WHERE id=$1 AND user_id=$2', [
@@ -12,7 +13,7 @@ export const GET = api(async (_req, { params }, { user }) => {
   return json(result.rows[0])
 })
 
-export const PATCH = api(async (req, { params }, { user }) => {
+export const PATCH = api(async (req, { params }, { user, canSync }) => {
   const body = await readJson(req, 400000)
   if (!Number.isInteger(body.version) || body.version < 1)
     throw new ApiError(400, 'A note version is required', 'VERSION_REQUIRED')
@@ -23,6 +24,7 @@ export const PATCH = api(async (req, { params }, { user }) => {
     ])
     const current = result.rows[0]
     if (!current) throw new ApiError(404, 'Note not found', 'NOT_FOUND')
+    if (isComputerNote(current.title) || isComputerNote(body.title)) assertCanSync(canSync)
     if (current.version !== body.version)
       throw new ApiError(409, 'This note changed on another device', 'VERSION_CONFLICT', {
         current,
@@ -69,7 +71,7 @@ export const PATCH = api(async (req, { params }, { user }) => {
 // Unguarded writes from old clients deliberately fail instead of losing text.
 export const PUT = PATCH
 
-export const DELETE = api(async (req, { params }, { user }) => {
+export const DELETE = api(async (req, { params }, { user, canSync }) => {
   const body = await readJson(req)
   if (!Number.isInteger(body.version) || body.version < 1)
     throw new ApiError(400, 'A note version is required', 'VERSION_REQUIRED')
@@ -80,6 +82,7 @@ export const DELETE = api(async (req, { params }, { user }) => {
     ])
     const current = result.rows[0]
     if (!current) throw new ApiError(404, 'Note not found', 'NOT_FOUND')
+    if (isComputerNote(current.title)) assertCanSync(canSync)
     if (current.version !== body.version)
       throw new ApiError(409, 'This note changed on another device', 'VERSION_CONFLICT', {
         current,

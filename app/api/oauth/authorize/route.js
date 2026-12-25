@@ -31,6 +31,6 @@ export const POST = api(async (req, _ctx, { user }) => {
     return json({
       redirect: redirectWith(p.redirect_uri, { error: 'access_denied', state: p.state }),
     })
-  const code = await issueCode(user.id, p)
+  const code = await issueCode(user.id, p, body.computer === true)
   return json({ redirect: redirectWith(p.redirect_uri, { code, state: p.state }) })
 })

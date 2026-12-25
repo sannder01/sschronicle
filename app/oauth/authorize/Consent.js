@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 export default function Consent({ params, app, host, user }) {
   const [busy, setBusy] = useState(false),
+    [computer, setComputer] = useState(false),
     [error, setError] = useState('')
   async function answer(allow) {
     setBusy(true)
@@ -11,7 +12,7 @@ export default function Consent({ params, app, host, user }) {
       const res = await fetch('/api/oauth/authorize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ params, allow }),
+        body: JSON.stringify({ params, allow, computer }),
       })
       const body = await res.json()
       if (!res.ok || !body.redirect) throw new Error(body.error || 'failed')
@@ -34,13 +35,28 @@ export default function Consent({ params, app, host, user }) {
         {user.name && user.email ? <small>{user.email}</small> : null}
       </p>
       <ul className="consent-list">
-        <li>Читать, создавать и изменять задачи</li>
-        <li>Читать, создавать и изменять заметки (удалять только в корзину)</li>
-        <li>Видеть и создавать папки</li>
+        <li>Читать всё: задачи, заметки, дневник, учёбу, «Мозг» и выгрузку данных</li>
+        <li>Создавать, изменять и удалять записи во всех разделах</li>
+        <li>Не сможет создавать ключи, завершать сеансы и удалить аккаунт</li>
       </ul>
+      <label className="consent-check">
+        <input
+          type="checkbox"
+          checked={computer}
+          onChange={(event) => setComputer(event.target.checked)}
+        />
+        <span>
+          Разрешить менять CLAUDE.md и «Мозг»
+          <small>
+            По этим файлам работают ИИ-агенты на ваших компьютерах. Включайте только для своего
+            помощника.
+          </small>
+        </span>
+      </label>
       <p className="muted consent-note">
-        Вернём вас на <b>{host}</b>. Отключить доступ можно в любой момент: Профиль →
-        «ИИ-приложения».
+        Название приложение придумало себе само, поэтому проверьте адрес: доступ получит{' '}
+        <b>{host}</b>. Если вы не начинали подключение, нажмите «Отказать». Отключить доступ можно в
+        любой момент: Профиль → «ИИ-приложения».
       </p>
       {error && (
         <p className="form-error" role="alert">

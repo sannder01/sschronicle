@@ -2,6 +2,7 @@ import { api, json, readJson, assertOwnerFolder, ApiError } from '@/lib/api'
 import { query } from '@/lib/db'
 import { positiveId } from '@/lib/validation'
 import { validateDocument, legacyDocument, documentText } from '@/lib/notes/format.mjs'
+import { assertCanSync, isComputerNote } from '@/lib/brain/format.mjs'
 
 export const GET = api(async (req, _context, { user }) => {
   // ?fields=title: just the titles, for quick search (no note bodies)
@@ -13,11 +14,12 @@ export const GET = api(async (req, _context, { user }) => {
   return json(result.rows)
 })
 
-export const POST = api(async (req, _context, { user }) => {
+export const POST = api(async (req, _context, { user, canSync }) => {
   const body = await readJson(req, 400000)
   const title = body.title ?? ''
   if (typeof title !== 'string' || title.length > 500)
     throw new ApiError(400, 'Title must be at most 500 characters', 'INVALID_TITLE')
+  if (isComputerNote(title)) assertCanSync(canSync)
   let document
   try {
     document = validateDocument(body.document ?? legacyDocument(body.content ?? ''))

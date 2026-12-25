@@ -179,3 +179,28 @@ test('unchanged deadline keeps reminder flags', async () => {
   )
   assert.ok(calls.at(-1).sql.includes('notified_1h'))
 })
+test('CLAUDE.md is changed only by a connection that may do it', async () => {
+  const saved = { id: 7, version: 3, title: 'CLAUDE.md', document: {} }
+  const { db, calls } = mock((sql) => (sql.startsWith('SELECT *') ? [saved] : [saved]))
+  const refused = [
+    ['create_note', { title: 'CLAUDE.md', content: 'x' }],
+    ['create_note', { title: ' claude.md ', content: 'x' }],
+    ['update_note', { id: 7, version: 3, content: 'x' }],
+    ['update_note', { id: 7, version: 3, title: 'Renamed' }],
+    ['update_note', { id: 7, version: 3, deleted: true }],
+  ]
+  for (const [name, args] of refused)
+    await assert.rejects(execute(db, name, args, user.email), { code: 'SYNC_NOT_ALLOWED' })
+  assert.ok(!calls.some(({ sql }) => /^(INSERT|UPDATE)/.test(sql)))
+  await execute(db, 'update_note', { id: 7, version: 3, content: 'x' }, user.email, {
+    canSync: true,
+  })
+  assert.match(calls.at(-1).sql, /^UPDATE notes/)
+  // another note cannot be renamed into it either
+  const other = mock(() => [{ id: 8, version: 1, title: 'Ideas', document: {} }]).db
+  await assert.rejects(
+    execute(other, 'update_note', { id: 8, version: 1, title: 'CLAUDE.md' }, user.email),
+    { code: 'SYNC_NOT_ALLOWED' },
+  )
+  await execute(other, 'update_note', { id: 8, version: 1, title: 'Plans' }, user.email)
+})

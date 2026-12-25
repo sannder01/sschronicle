@@ -30,6 +30,11 @@ without a browser step. Shown once, hashed, 1 year, optional read-only scope (on
 `readOnlyHint`), max 20 per user, disconnected like any app (migration 020). The other button
 copies a prompt without a key: the agent adds the server and the user approves via OAuth.
 
+CLAUDE.md (the note) and Brain are pulled by the user's computers, so changing them is a separate
+permission (`oauth_tokens.can_sync`, migration 031): the box «Ключ для моего компьютера» when a key
+is made, or the box on the approval screen. Without it these are readable, and writes answer 403
+`SYNC_NOT_ALLOWED`. The sync script (scripts/chronicle-sync.mjs) needs a key with that box ticked.
+
 ### Full control
 
 Besides tasks/notes/folders, the MCP server offers the timetable tools (`list_timetable`,

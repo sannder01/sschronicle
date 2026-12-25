@@ -29,6 +29,8 @@ const TOOLS = [
 ]
 const NAMES = new Set(TOOLS.map((t) => t.name))
 const READ_TOOLS = TOOLS.filter((t) => t.annotations?.readOnlyHint)
+const APP_TOOLS = TOOLS.filter((t) => t.name !== 'brain_write')
+const toolsFor = (user) => (user.scope === 'read' ? READ_TOOLS : user.can_sync ? TOOLS : APP_TOOLS)
 
 const adapter = (client) => ({
   unsafe: async (sql, values) => (await client.query(sql, values)).rows,
@@ -65,7 +67,7 @@ async function handle(message, user, site, authorization) {
     case 'ping':
       return result(id, {})
     case 'tools/list':
-      return result(id, { tools: user.scope === 'read' ? READ_TOOLS : TOOLS })
+      return result(id, { tools: toolsFor(user) })
     case 'tools/call': {
       const name = params?.name
       if (user.scope === 'read' && !READ_TOOLS.some((t) => t.name === name))
@@ -86,10 +88,13 @@ async function handle(message, user, site, authorization) {
         const value = TIMETABLE_TOOL_NAMES.has(name)
           ? await runTimetableTool(user.user_id, name, params?.arguments ?? {})
           : BRAIN_TOOL_NAMES.has(name)
-            ? await runBrainTool(user.user_id, name, params?.arguments ?? {})
+            ? await runBrainTool(user.user_id, name, params?.arguments ?? {}, {
+                canSync: user.can_sync,
+              })
             : await execute(database, name, params?.arguments ?? {}, null, {
                 userId: user.user_id,
                 siteUrl: site,
+                canSync: user.can_sync,
               })
         return result(id, {
           content: [{ type: 'text', text: JSON.stringify(value) }],

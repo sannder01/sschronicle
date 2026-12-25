@@ -52,7 +52,13 @@ test('two computers share the brain folder: edits, deletions, conflicts, secrets
   test.setTimeout(180000)
   const a = await client(playwright),
     b = await client(playwright, 'b')
-  const { key } = await call(a, '/api/profile/ai-apps', 'POST', { name: 'Brain test' }, 201)
+  const { key } = await call(
+    a,
+    '/api/profile/ai-apps',
+    'POST',
+    { name: 'Brain test', computer: true },
+    201,
+  )
   // CLAUDE.md itself is a note
   const claude = await call(a, '/api/notes', 'POST', { title: 'CLAUDE.md' }, 201)
   const pc = computer(key),
