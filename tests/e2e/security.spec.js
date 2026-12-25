@@ -726,6 +726,7 @@ test('pages carry protective headers and run nothing but their own scripts', asy
     '/app/learning',
     '/app/lab',
     '/app/brain',
+    '/app/office',
     '/app/profile',
     '/app/progress',
   ]) {
@@ -745,7 +746,7 @@ test('pages carry protective headers and run nothing but their own scripts', asy
     script.textContent = 'window.injected = true'
     document.body.append(script)
     const image = document.createElement('div')
-    image.innerHTML = '<img src="x" onerror="window.injected = true">'
+    image.innerHTML = '<img src="data:," onerror="window.injected = true">'
     document.body.append(image)
   })
   await page.waitForTimeout(500)
