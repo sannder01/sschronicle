@@ -204,9 +204,11 @@ export function guessLevel() {
 export class Matter {
   constructor(canvas, { level = guessLevel(), fixed = false, still = () => false, onLevel } = {}) {
     this.canvas = canvas
-    this.level = level
+    this.level = Math.max(0, level)
     this.fixed = fixed // the count never adapts: tests and screenshots
-    this.still = still // true when Chronicle's own setting switched motion off
+    // drawing in software: one frame for each change, or the page itself would stutter
+    this.calm = level < 0
+    this.still = () => this.calm || still() // or Chronicle's own setting switched motion off
     this.onLevel = onLevel
     const renderer = new WebGLRenderer({
       canvas,
@@ -328,6 +330,8 @@ export class Matter {
     this.frames = []
     this.fps = 0
     this.slow = 0
+    this.fresh = 4 // frames that still compile shaders and say nothing about speed
+    this.heavy = 0
     this.raf = 0
     this.last = 0
     this.width = 1
@@ -859,6 +863,8 @@ export class Matter {
     this.last = now
     let busy = this.step(dt, now)
     this.render()
+    if (this.fresh > 0) this.fresh--
+    else if (real > 180 && !this.fixed && !this.calm) this.weigh()
     if (real) this.measure(real)
     if (busy || this.dirty) {
       this.dirty = false
@@ -960,6 +966,30 @@ export class Matter {
     this.drawn = (this.drawn || 0) + 1
   }
 
+  /**
+   * A long gap between frames is either the page thinking or the scene itself. One more frame,
+   * waited for to its end, tells which; a scene this heavy goes straight to the lightest one,
+   * and if even that is heavy it stops moving.
+   */
+  weigh() {
+    const gl = this.renderer.getContext(),
+      from = performance.now()
+    this.render()
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+    if (performance.now() - from < 110) return (this.heavy = 0)
+    if (++this.heavy < 2) return
+    this.heavy = 0
+    if (this.level > 0) this.setLevel(0)
+    else this.rest()
+  }
+  /** Too slow even for the lightest scene: from now on every change is shown at once, still. */
+  rest() {
+    this.calm = true
+    this.energy = 0
+    this.u.uT.value = 1
+    this.onLevel?.(-1)
+  }
+
   /** Counts frames while something moves and steps the cost down when they come too slowly. */
   measure(ms) {
     // a long gap is the page thinking, not the scene being slow
@@ -969,11 +999,13 @@ export class Matter {
     if (list.length > 40) list.shift()
     const mean = list.reduce((sum, value) => sum + value, 0) / list.length
     this.fps = Math.round(1000 / mean)
-    if (this.fixed || list.length < 24) return
+    if (this.fixed || this.calm || list.length < 24) return
     // below about 40 a second for this long: take a step down
-    if (mean > 25 && this.level > 0) this.slow += ms
+    if (mean > (this.level > 0 ? 25 : 70)) this.slow += ms
     else this.slow = 0
-    if (this.slow > 700) {
+    if (this.level === 0) {
+      if (this.slow > 1600) this.rest()
+    } else if (this.slow > 700) {
       this.slow = 0
       this.setLevel(mean > 60 ? Math.max(0, this.level - 2) : this.level - 1)
     }
@@ -983,6 +1015,7 @@ export class Matter {
     const { form } = this
     this.level = level
     this.frames = []
+    this.fresh = 3
     this.makeMesh()
     if (form) this.setForm(form.name, form.build, { motion: form.motion, instant: true })
     this.onLevel?.(level)
