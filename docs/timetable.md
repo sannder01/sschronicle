@@ -72,3 +72,17 @@ Export adds `timetable_done`.
 `checkable = false` (for example university classes) show no tick: PUT
 `/api/timetable/:id/done` with `done: true` answers 400 `VALIDATION_ERROR` (unmarking is always
 allowed), and the dashboard's "done today" counts only checkable items.
+
+## One-off items (migration `migrations/029_day_plans.sql`)
+
+`day_plans` holds items for one date; they never repeat and past ones stay as history. The page
+shows them as a film strip above the week (`components/schedule/FilmSchedule.js`).
+
+| Method | Body | Answer |
+| --- | --- | --- |
+| GET `/api/day-plans?from=YYYY-MM-DD` | — | `{items, earlier}`: items from that date on, ordered by day, start_min, id; `earlier` is the newest older date or null |
+| POST `/api/day-plans` | `{day, start_min, end_min, title, kind?, room?, note?, color?, done?}` | item, 201; at most 30 a day |
+| PATCH `/api/day-plans/:id` | any of the same fields | item |
+| DELETE `/api/day-plans/:id` | — | `{ok:true}` |
+
+Export adds `day_plans`; the morning digest lists today's items that are not done.

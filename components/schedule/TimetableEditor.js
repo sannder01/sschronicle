@@ -1,17 +1,19 @@
 'use client'
 // Add or edit a class in the weekly timetable. A new class can go on several days at once;
 // an existing one can be copied to other days. Overlaps are allowed but pointed out.
+// A value with a `day` is a one-off item for that date: it has a date in place of weekdays.
 import { useEffect, useMemo, useState } from 'react'
 import { useApp } from '@/components/AppContext'
 import { Button, Dialog, Input } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { ACCENTS } from '@/components/accents'
 import { api } from '@/lib/client'
+import { addDays, validDate, weekday } from '@/lib/dates'
 import { DAYS, KINDS, fmt, parseTime, breakLabel, overlaps } from './timetable-shape'
 
 const LENGTHS = [15, 30, 50, 60, 90, 120]
 
-export default function TimetableEditor({ value, entries = [], onClose, onSaved }) {
+export default function TimetableEditor({ value, today, entries = [], onClose, onSaved }) {
   const { t, notify } = useApp()
   const [draft, setDraft] = useState(null),
     [copyTo, setCopyTo] = useState([]),
@@ -21,16 +23,18 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
     [tickTouched, setTickTouched] = useState(false)
   useEffect(() => {
     if (!value) return setDraft(null)
-    setDraft(
-      value.id
-        ? { ...value, weekdays: [value.weekday], checkable: value.checkable !== false }
-        : {
-            ...value,
-            weekdays: value.weekdays || [1],
-            // classes usually need no tick; other items do
-            checkable: value.checkable ?? value.kind !== 'study',
-          },
-    )
+    if (value.day) setDraft({ ...value, weekdays: [weekday(value.day) + 1] })
+    else
+      setDraft(
+        value.id
+          ? { ...value, weekdays: [value.weekday], checkable: value.checkable !== false }
+          : {
+              ...value,
+              weekdays: value.weekdays || [1],
+              // classes usually need no tick; other items do
+              checkable: value.checkable ?? value.kind !== 'study',
+            },
+      )
     setTickTouched(false)
     setCopyTo([])
     setError('')
@@ -38,15 +42,19 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
   }, [value])
 
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }))
-  const editingId = draft?.id
+  const editingId = draft?.id,
+    once = Boolean(draft?.day)
   const length = draft ? draft.end_min - draft.start_min : 0
   const clash = useMemo(
     () =>
       draft && length > 0
-        ? overlaps(entries, draft.weekdays, draft.start_min, draft.end_min, editingId)
+        ? overlaps(entries, draft.weekdays, draft.start_min, draft.end_min, editingId).filter(
+            (entry) => !entry.day || entry.day === draft.day,
+          )
         : [],
     [entries, draft, length, editingId],
   )
+  const setDay = (day) => set({ day, weekdays: [weekday(day) + 1] })
   const toggleDay = (n) => {
     if (editingId) return set({ weekdays: [n] })
     const has = draft.weekdays.includes(n)
@@ -72,6 +80,16 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
     setBusy(true)
     setError('')
     try {
+      if (once) {
+        const { teacher: _teacher, checkable: _checkable, ...plan } = body()
+        const saved = await api('/api/day-plans' + (editingId ? '/' + editingId : ''), {
+          method: editingId ? 'PATCH' : 'POST',
+          body: { ...plan, day: draft.day },
+        })
+        notify(t('Кадр сохранён', 'Frame saved'))
+        onSaved?.(saved)
+        return onClose()
+      }
       if (editingId) {
         await api('/api/timetable/' + editingId, {
           method: 'PATCH',
@@ -101,9 +119,9 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
   async function remove() {
     setBusy(true)
     try {
-      await api('/api/timetable/' + editingId, { method: 'DELETE' })
+      await api((once ? '/api/day-plans/' : '/api/timetable/') + editingId, { method: 'DELETE' })
       notify(t('Дело удалено', 'Item removed'))
-      onSaved?.()
+      onSaved?.(null, editingId)
       onClose()
     } catch {
       setError(t('Не удалось удалить', 'Could not delete'))
@@ -136,7 +154,15 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
   return (
     <Dialog
       open={!!value}
-      title={editingId ? t('Изменить дело', 'Edit item') : t('Новое дело', 'New item')}
+      title={
+        value?.day
+          ? editingId
+            ? t('Изменить разовое дело', 'Edit one-off item')
+            : t('Разовое дело', 'One-off item')
+          : editingId
+            ? t('Изменить дело', 'Edit item')
+            : t('Новое дело', 'New item')
+      }
       onClose={() => !busy && onClose()}
     >
       {draft && (
@@ -178,25 +204,55 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
             </div>
           </fieldset>
 
-          <fieldset className="field tt-fieldset">
-            <legend>
-              {editingId ? t('День', 'Day') : t('Дни (можно несколько)', 'Days (pick several)')}
-            </legend>
-            <div className="tt-chips tt-day-chips">
-              {DAYS.map((d) => (
-                <button
-                  key={d.n}
-                  type="button"
-                  aria-pressed={draft.weekdays.includes(d.n)}
-                  aria-label={t(d.ruFull, d.enFull)}
-                  className={`chip ${draft.weekdays.includes(d.n) ? 'selected' : ''}`}
-                  onClick={() => toggleDay(d.n)}
-                >
-                  {t(d.ru, d.en)}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          {once ? (
+            <fieldset className="field tt-fieldset">
+              <legend>{t('День', 'Day')}</legend>
+              <div className="tt-chips">
+                {[
+                  [t('Сегодня', 'Today'), today],
+                  [t('Завтра', 'Tomorrow'), addDays(today, 1)],
+                  [t('Послезавтра', 'In two days'), addDays(today, 2)],
+                ].map(([name, day]) => (
+                  <button
+                    key={day}
+                    type="button"
+                    aria-pressed={draft.day === day}
+                    className={`chip ${draft.day === day ? 'selected' : ''}`}
+                    onClick={() => setDay(day)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <Input
+                type="date"
+                required
+                aria-label={t('Дата', 'Date')}
+                value={draft.day}
+                onChange={(e) => validDate(e.target.value) && setDay(e.target.value)}
+              />
+            </fieldset>
+          ) : (
+            <fieldset className="field tt-fieldset">
+              <legend>
+                {editingId ? t('День', 'Day') : t('Дни (можно несколько)', 'Days (pick several)')}
+              </legend>
+              <div className="tt-chips tt-day-chips">
+                {DAYS.map((d) => (
+                  <button
+                    key={d.n}
+                    type="button"
+                    aria-pressed={draft.weekdays.includes(d.n)}
+                    aria-label={t(d.ruFull, d.enFull)}
+                    className={`chip ${draft.weekdays.includes(d.n) ? 'selected' : ''}`}
+                    onClick={() => toggleDay(d.n)}
+                  >
+                    {t(d.ru, d.en)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           <div className="form-grid tt-times">
             {timeInput('start_min', t('Начало', 'Start'))}
@@ -229,27 +285,29 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
             </p>
           )}
 
-          <label className="tt-switch-row">
-            <span>
-              {t('Отмечать выполнение', 'Track as done')}
-              <small>
-                {t(
-                  'Галочка на сегодня и счётчик «сделано». Для пар обычно не нужна',
-                  'A tick for today and the done counter. Classes usually go without',
-                )}
-              </small>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
-              className="tt-switch"
-              checked={draft.checkable}
-              onChange={(e) => {
-                setTickTouched(true)
-                set({ checkable: e.target.checked })
-              }}
-            />
-          </label>
+          {!once && (
+            <label className="tt-switch-row">
+              <span>
+                {t('Отмечать выполнение', 'Track as done')}
+                <small>
+                  {t(
+                    'Галочка на сегодня и счётчик «сделано». Для пар обычно не нужна',
+                    'A tick for today and the done counter. Classes usually go without',
+                  )}
+                </small>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                className="tt-switch"
+                checked={draft.checkable}
+                onChange={(e) => {
+                  setTickTouched(true)
+                  set({ checkable: e.target.checked })
+                }}
+              />
+            </label>
+          )}
 
           <label className="field">
             {t('Место', 'Place')}
@@ -299,7 +357,7 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
             />
           </label>
 
-          {editingId && (
+          {editingId && !once && (
             <fieldset className="field tt-fieldset">
               <legend>{t('Скопировать на другие дни', 'Copy to other days')}</legend>
               <div className="tt-chips tt-day-chips">
@@ -341,10 +399,12 @@ export default function TimetableEditor({ value, entries = [], onClose, onSaved 
           {confirming && (
             <div className="delete-confirm" role="alertdialog">
               <p>
-                {t(
-                  'Дело исчезнет из расписания на каждой неделе. Удалить?',
-                  'The item disappears from every week. Delete it?',
-                )}
+                {once
+                  ? t('Кадр исчезнет с плёнки. Удалить?', 'The frame disappears. Delete it?')
+                  : t(
+                      'Дело исчезнет из расписания на каждой неделе. Удалить?',
+                      'The item disappears from every week. Delete it?',
+                    )}
               </p>
               <div className="dialog-actions">
                 <Button onClick={() => setConfirming(false)}>{t('Отмена', 'Cancel')}</Button>

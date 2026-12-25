@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { validateDoneDate, validateTimetableEntry } from '../lib/timetable.js'
+import { validateDayPlan } from '../lib/day-plans.js'
 
 const validEntry = {
   weekday: 1,
@@ -123,4 +124,22 @@ test('timetable checkable flag defaults to true, is optional on update and must 
   assert.equal(validateTimetableEntry({ checkable: false }, true).checkable, false)
   for (const checkable of ['false', 0, null])
     assert.throws(() => validateTimetableEntry({ ...validEntry, checkable }), { status: 400 })
+})
+
+test('one-off items need a real date and keep the weekly limits', () => {
+  const plan = { day: '2026-12-25', start_min: 540, end_min: 600, title: ' Кино ' }
+  assert.deepEqual(validateDayPlan(plan), {
+    day: '2026-12-25',
+    start_min: 540,
+    end_min: 600,
+    title: 'Кино',
+    kind: 'other',
+    room: '',
+    note: '',
+    color: 'accent',
+  })
+  assert.deepEqual(validateDayPlan({ done: true }, true), { done: true })
+  for (const bad of [{ day: '2026-02-30' }, { day: undefined }, { end_min: 540 }, { title: '' }])
+    assert.throws(() => validateDayPlan({ ...plan, ...bad }), { status: 400 })
+  assert.throws(() => validateDayPlan({}, true), { status: 400 })
 })

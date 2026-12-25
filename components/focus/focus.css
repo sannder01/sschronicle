@@ -22,8 +22,7 @@
   opacity: 0.55;
 }
 .focus-toggle,
-.focus-act,
-.focus-step {
+.focus-act {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -51,8 +50,7 @@
 .focus-toggle[aria-expanded='true'] {
   color: var(--text);
 }
-.focus-act:hover,
-.focus-step:hover:not(:disabled) {
+.focus-act:hover {
   color: var(--text);
   background: color-mix(in srgb, var(--text) 7%, transparent);
 }
@@ -94,11 +92,8 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.focus-dial {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
+.focus-ruler-loading {
+  height: 58px;
 }
 .focus-clock {
   margin: 0 auto;
@@ -106,14 +101,6 @@
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
-}
-.focus-step {
-  width: 40px;
-  height: 40px;
-  color: var(--muted);
-}
-.focus-step:disabled {
-  opacity: 0.35;
 }
 .focus-lengths {
   display: flex;

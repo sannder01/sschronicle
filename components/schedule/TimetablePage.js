@@ -11,6 +11,7 @@ import Icon from '@/components/Icon'
 import { api } from '@/lib/client'
 import { todayInZone as dateInZone } from '@/lib/dates'
 import TimetableEditor from './TimetableEditor'
+import FilmSchedule from './FilmSchedule'
 import { DAYS, KINDS, entryLanes, fmt, kindLabel, todayInZone, breakLabel } from './timetable-shape'
 import './timetable.css'
 
@@ -696,6 +697,8 @@ export default function TimetablePage() {
           {t('Добавить дело', 'Add item')}
         </Button>
       </header>
+
+      <FilmSchedule today={date} minutes={now.minutes} entries={entries} />
 
       {!entries.length ? (
         <EmptyState

@@ -22,6 +22,26 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test:db
+      - run: npm run build
+
+  # every browser test, split between three machines so the laptop does not have to run them
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
       # Prefer the Chrome that ships with the runner image: no browser download and
       # no apt step (a runner image can ship without the Ubuntu apt sources).
       - name: Browser for e2e
@@ -32,12 +52,11 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-      - run: npx playwright test tests/e2e/diary.spec.js tests/e2e/experiments-api.spec.js tests/e2e/lab.spec.js
-      - run: npm run build
+      - run: npx playwright test --shard=${{ matrix.shard }}/3 --timeout=240000
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: diary-browser-results
+          name: browser-results-${{ matrix.shard }}
           path: |
             test-results/
             playwright-report/

@@ -423,8 +423,7 @@
   border-radius: 0;
 }
 :root[data-style='terminal'] .focus-toggle,
-:root[data-style='terminal'] .focus-act,
-:root[data-style='terminal'] .focus-step {
+:root[data-style='terminal'] .focus-act {
   border-radius: 0;
 }
 :root[data-style='terminal'] .focus-panel {
@@ -1114,6 +1113,15 @@
 }
 :root[data-style='terminal'] .tty-bar.is-open {
   box-shadow: none;
+}
+:root[data-style='terminal'] .film-frame {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .ruler {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .ruler-needle {
+  border-radius: 0;
 }
 :root[data-style='terminal'] .bell-toggle__button {
   border-radius: 0;

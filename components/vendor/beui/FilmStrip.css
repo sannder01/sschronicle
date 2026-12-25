@@ -1,0 +1,114 @@
+.film {
+  --film-base: #141416;
+  --film-print: #a9a9b2;
+  --film-band: 24px;
+  --film-body: 206px;
+  position: relative;
+  height: calc(var(--film-body) + var(--film-band) * 2);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-theme='dark'] .film {
+  --film-base: #0b0b0c;
+  background: #44444c; /* light behind the holes: on a dark page they would not show */
+}
+.film:active {
+  cursor: grabbing;
+}
+.film-strip {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 0;
+  will-change: transform;
+}
+/* the film itself runs far past the first and the last frame */
+.film-holes,
+.film-base {
+  position: absolute;
+  left: calc(var(--film-pitch) * -100);
+  width: 100000px;
+  background: var(--film-base);
+}
+.film-base {
+  top: var(--film-band);
+  height: var(--film-body);
+}
+/* real holes: the page shows through them */
+.film-holes {
+  top: 0;
+  height: calc(var(--film-band) + 0.5px);
+  --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0h30v24H0zM11 7h8a2.500 2.500 0 0 1 2.500 2.500v7a2.500 2.500 0 0 1-2.500 2.500h-8a2.500 2.500 0 0 1-2.500-2.500v-7A2.500 2.500 0 0 1 11 7z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--hole) 0 0 / var(--film-pitch) 100% repeat-x;
+  mask: var(--hole) 0 0 / var(--film-pitch) 100% repeat-x;
+}
+.film-holes.is-bottom {
+  top: auto;
+  bottom: 0;
+  transform: scaleY(-1);
+}
+.film ul {
+  position: absolute;
+  top: var(--film-band);
+  left: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.film-cell {
+  position: absolute;
+  top: 0;
+  display: grid;
+  grid-template-rows: 24px minmax(0, 1fr);
+  width: var(--film-frame);
+  height: var(--film-body);
+  padding-bottom: 6px;
+}
+.film-edge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  color: var(--film-print);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.film-frame {
+  position: relative;
+  min-height: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+  opacity: 0.76;
+  transition: opacity 260ms ease;
+}
+.film-cell:hover .film-frame {
+  opacity: 0.88;
+}
+.film-cell[data-active] .film-frame {
+  opacity: 1;
+}
+.film-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: inherit;
+}
+.film-cell[data-active] .film-open {
+  cursor: pointer;
+}
+.film-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}

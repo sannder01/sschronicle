@@ -1,0 +1,67 @@
+.ruler {
+  position: relative;
+  width: 100%;
+  height: 58px;
+  border-radius: 12px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ruler:active {
+  cursor: grabbing;
+}
+.ruler.is-read-only {
+  cursor: default;
+}
+.ruler:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* masked, so the fade works on any surface */
+.ruler-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+}
+.ruler-scale {
+  position: absolute;
+  inset: 0 auto 0 50%;
+}
+.ruler-tick {
+  position: absolute;
+  bottom: 22px;
+  width: 1px;
+  height: 14px;
+  background: color-mix(in srgb, var(--text) 38%, transparent);
+}
+.ruler-tick.is-major {
+  height: 26px;
+  background: color-mix(in srgb, var(--text) 70%, transparent);
+}
+.ruler-tick small {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ruler-needle {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  width: 3px;
+  height: 36px;
+  margin-left: -1.5px;
+  border-radius: 999px;
+  background: var(--accent);
+  pointer-events: none;
+}

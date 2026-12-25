@@ -1,5 +1,6 @@
 'use client'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
 import { useApp } from '@/components/AppContext'
 import { useTasks } from '@/components/tasks/TasksContext'
@@ -9,6 +10,11 @@ import RollingDigits from '@/components/vendor/smoothui/RollingDigits'
 import { api } from '@/lib/client'
 import './focus.css'
 
+// read only when the panel opens, so the header stays light
+const RulerSlider = dynamic(() => import('@/components/vendor/beui/RulerSlider'), {
+  ssr: false,
+  loading: () => <div className="focus-ruler-loading" />,
+})
 const LENGTHS = [15, 25, 50]
 const BREAK = 5
 const STEP = 5
@@ -295,39 +301,25 @@ export default function FocusButton() {
         {open && (
           <div className="focus-panel" role="dialog" aria-label={what}>
             <p className="focus-what">{run?.task?.title || what}</p>
-            <div className="focus-dial">
-              {!run && (
-                <button
-                  type="button"
-                  className="focus-step"
-                  aria-label={t('Меньше на 5 минут', '5 minutes less')}
-                  disabled={minutes <= STEP}
-                  onClick={() => setMinutes(minutes - STEP)}
-                >
-                  <Icon name="minus" size={18} />
-                </button>
-              )}
-              <p className="focus-clock" role="timer">
-                <span className="sr-only">{clock(left)}</span>
-                <RollingDigits text={clock(left)} />
-              </p>
-              {!run && (
-                <button
-                  type="button"
-                  className="focus-step"
-                  aria-label={t('Больше на 5 минут', '5 minutes more')}
-                  disabled={minutes >= MAX}
-                  onClick={() => setMinutes(minutes + STEP)}
-                >
-                  <Icon name="plus" size={18} />
-                </button>
-              )}
-            </div>
+            <p className="focus-clock" role="timer">
+              <span className="sr-only">{clock(left)}</span>
+              <RollingDigits text={clock(left)} />
+            </p>
+            {/* wound by hand before the start, then it runs back to zero by itself */}
+            <RulerSlider
+              value={left / 60000}
+              onValueChange={setMinutes}
+              min={run ? 0 : STEP}
+              max={MAX}
+              readOnly={Boolean(run)}
+              label={t('Сколько минут', 'How many minutes')}
+              valueText={`${minutes} ${t('мин', 'min')}`}
+            />
             {!run && (
               <div
                 className="focus-lengths"
                 role="radiogroup"
-                aria-label={t('Сколько минут', 'How many minutes')}
+                aria-label={t('Готовая длина', 'Usual lengths')}
               >
                 {LENGTHS.map((value) => (
                   <button

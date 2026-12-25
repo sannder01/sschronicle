@@ -37,6 +37,7 @@ export const GET = api(async (req, context, { user }) => {
       'schedule_links',
       'timetable_entries',
       'timetable_done',
+      'day_plans',
       'task_links',
       'folder_links',
       'learning_maps',

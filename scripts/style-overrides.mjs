@@ -7,9 +7,10 @@
 // Run after changing component CSS: node scripts/style-overrides.mjs
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 
-const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([a-z]:)/i, '$1')
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SKIP = ['components/landing/', 'app/styles/']
 
 function cssFiles(dir) {

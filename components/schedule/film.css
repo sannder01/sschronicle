@@ -1,0 +1,110 @@
+/* ---------- One-off items: the film strip ---------- */
+.film-section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin-bottom: 28px;
+}
+.film-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.film-header > div {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.film-header h2 {
+  font-size: 20px;
+}
+.film-header p {
+  margin-top: 2px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.film-loading {
+  height: 254px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.film-item {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 4px;
+  height: 100%;
+  padding: 13px 14px 12px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+.film-kind {
+  min-height: 20px;
+  padding-right: 34px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.film-kind b {
+  color: var(--accent);
+  font-weight: 650;
+}
+.film-item strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.film-place {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.film-time {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.film-time small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.film-cell .film-check {
+  top: 11px;
+  right: 11px;
+  width: 24px;
+  height: 24px;
+}
+.film-cell.film-done strong {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.film-cell.film-past .film-item {
+  background: var(--surface);
+}
+/* a frame that has not been shot yet */
+.film-cell.film-blank .film-frame {
+  color: #d6d6dc;
+  background: #232326;
+}
+.film-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  font-size: 14px;
+}
+/* phones: the film runs from edge to edge */
+@media (max-width: 899px) {
+  .film-header h2 {
+    font-size: 18px;
+  }
+}

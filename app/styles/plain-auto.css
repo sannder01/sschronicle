@@ -467,6 +467,9 @@
 :root[data-style='plain'] .tty-bar.is-open {
   box-shadow: none;
 }
+:root[data-style='plain'] .ruler {
+  border-radius: 10px;
+}
 :root[data-style='plain'] .bell-toggle__button {
   box-shadow:
     inset 0 0 0 1px light-dark(color-mix(in srgb, currentColor 8%, transparent), transparent),

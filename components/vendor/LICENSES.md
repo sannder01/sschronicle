@@ -17,6 +17,8 @@ Free components used in Chronicle's interface. All of them are free to use; noth
 | `magicui/BorderBeam.jsx` | [Magic UI](https://magicui.design) — Border Beam | MIT | ported from Tailwind + motion to CSS |
 | `magicui/Marquee.jsx` | Magic UI — Marquee | MIT | ported from Tailwind to CSS |
 | `smoothui/RollingDigits.jsx` | [SmoothUI](https://smoothui.dev) - Number Flow | MIT | only the rolling digit is kept, ported from TS + Tailwind to JSX + CSS; takes text such as `24:59`; follows the app's own motion setting instead of the device's |
+| `beui/FilmStrip.jsx`, `.css` | [beUI](https://beui.dev) - Timeline | MIT | redrawn as a film strip: equal frames on one moving film with sprocket holes, no years, ruler or cables; ported from TS + Tailwind to JSX + CSS; follows the app's own motion setting |
+| `beui/RulerSlider.jsx`, `.css` | beUI - Range Slider, ruler | MIT | ported from TS + Tailwind to JSX + CSS, whole steps only, a `readOnly` mode that shows a running value, no sound or readout |
 | `@fontsource/jetbrains-mono` (npm) | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) via [Fontsource](https://fontsource.org) | SIL Open Font License 1.1 | none; the terminal style's font |
 | `@google/model-viewer` (npm) | [model-viewer](https://modelviewer.dev) by Google, with [three.js](https://threejs.org) (MIT) | Apache-2.0 | none; shows the rank relics on the progress page. The relics themselves are made in Blender by `scripts/blender/rank_relics.py` |
 
@@ -31,6 +33,10 @@ Copyright (c) 2023 Magic UI. https://github.com/magicuidesign/magicui/blob/main/
 ## SmoothUI - MIT
 
 Copyright (c) 2024 Eduardo Calvo. https://github.com/educlopez/smoothui/blob/main/LICENSE
+
+## beUI - MIT
+
+Copyright (c) starc007. https://github.com/starc007/ui-components
 
 ## Fancy Components — MIT
 
