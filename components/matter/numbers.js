@@ -54,3 +54,64 @@ export function monthRelief(days, { month, today, tasksOn, entriesOn }) {
     })),
   }
 }
+
+/** Diary: how far into the year the open day is, and whether it has anything written. */
+export function diaryBook(day, written) {
+  const year = Number(day.slice(0, 4)),
+    from = Date.UTC(year, 0, 1),
+    gone = Math.round((Date.parse(`${day}T00:00:00Z`) - from) / 864e5)
+  return { share: Math.round((gone / 365) * 100) / 100, written, turn: gone % 2 }
+}
+
+const STAR = { mastered: 'done', learning: 'now', review: 'now' }
+/**
+ * Learning, one map: its topics where the map puts them, and what leads to what. A topic is
+ * "next" when everything before it is mastered.
+ */
+export function mapStars(nodes, edges, places) {
+  const state = new Map(nodes.map((node) => [node.id, node.status])),
+    links = edges.map((edge) => [edge.from_id, edge.to_id])
+  for (const node of nodes)
+    if (node.parent_id != null && state.has(node.parent_id)) links.push([node.parent_id, node.id])
+  const ready = (id) =>
+    edges.every((edge) => edge.to_id !== id || state.get(edge.from_id) === 'mastered')
+  const at = nodes.map((node) => places.get(node.id) || { x: 0, y: 0 }),
+    span = (axis) => Math.max(...at.map((p) => p[axis])) - Math.min(...at.map((p) => p[axis])),
+    // topics without links stand in one column on the map; a sky needs them side by side
+    pillar = nodes.length > 2 && span('x') * 3 < span('y')
+  return {
+    stars: nodes.map((node, i) => ({
+      id: node.id,
+      x: pillar ? at[i].y : at[i].x,
+      y: pillar ? wander(i) * 190 : at[i].y * 1.4,
+      state: STAR[node.status] || (ready(node.id) ? 'next' : 'wait'),
+    })),
+    links,
+  }
+}
+const wander = (i, m = 0) => Math.sin(i * 1.9 + m * 2.3) * 0.42 + Math.sin(i * 0.7 + m) * 0.2
+
+/** Learning, all maps: every map is a row of stars, as many shine as topics are mastered. */
+export function skyStars(maps) {
+  const stars = [],
+    links = []
+  let id = 0
+  maps.slice(0, 9).forEach((map, m) => {
+    const total = Math.min(16, map.stats?.nodes || 0),
+      scale = total / Math.max(1, map.stats?.nodes || 0),
+      done = Math.round((map.stats?.mastered || 0) * scale)
+    let before = 0
+    for (let i = 0; i < total; i++) {
+      id++
+      stars.push({
+        id,
+        x: i + (m % 2) * 0.5 + Math.sin(i * 5.1 + m) * 0.25,
+        y: m * 1.35 + wander(i, m),
+        state: i < done ? 'done' : i === done ? 'next' : 'wait',
+      })
+      if (before) links.push([before, id])
+      before = id
+    }
+  })
+  return { stars, links }
+}

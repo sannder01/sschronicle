@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { useApp } from '@/components/AppContext'
 import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui'
 import Icon from '@/components/Icon'
+import { Stage, useMatterData } from '@/components/matter/store'
+import { skyStars } from '@/components/matter/numbers'
 import MapEditor from './MapEditor'
 import { learningApi, ProgressBar, ProgressRing, statusLabel } from './shared'
 import './learning.css'
@@ -68,6 +70,8 @@ export default function LearningHome() {
     archived = roots.filter((m) => m.archived_at)
   const childCount = (id) => (maps || []).filter((m) => m.parent_id === id).length
 
+  useMatterData('learning', maps && skyStars(active))
+
   if (error) return <ErrorState error={error} onRetry={load} t={t} />
   if (!maps || !summary) return <LoadingState />
 
@@ -82,6 +86,8 @@ export default function LearningHome() {
           {t('Новая карта', 'New map')}
         </Button>
       </header>
+
+      <Stage className="lm-stage" />
 
       {maps.length > 0 && (
         <section className="panel lm-summary" aria-label={t('Общий прогресс', 'Overall progress')}>

@@ -134,6 +134,43 @@ test('habits, schedule and calendar work under their forms', async ({ page, play
   expect(errors).toEqual([])
 })
 
+test('notes, diary and learning: the form stands beside the words', async ({
+  page,
+  playwright,
+}) => {
+  const errors = watch(page)
+  const api = await client(playwright, 'b')
+  const title = unique('Тема среди звёзд')
+  const map = await call(api, '/api/learning/maps', 'POST', { title }, 201)
+  const form = () => page.locator('.matter-canvas').evaluate((node) => node.matter?.form?.name)
+
+  // the frame goes around the sheet; the menu of the note opens over the text
+  await page.goto('/app/notes')
+  await page.getByRole('button', { name: 'Новая заметка' }).first().click()
+  const field = page.getByRole('textbox', { name: 'Заголовок заметки' })
+  await field.fill(unique('Заметка в рамке'))
+  const [frame, box] = [await page.locator('.notes-frame').boundingBox(), await field.boundingBox()]
+  expect(frame.x).toBeLessThan(box.x)
+  expect(frame.x + frame.width).toBeGreaterThan(box.x + box.width)
+  await expect.poll(form).toBe('notes')
+
+  await page.goto('/app/diary')
+  await expect(page.locator('.diary-stage')).toBeVisible()
+  await page.getByRole('button', { name: 'Предыдущий день' }).click()
+  await expect(page).toHaveURL(/day=\d{4}-\d\d-\d\d$/)
+  await expect.poll(form).toBe('diary')
+
+  await page.goto('/app/learning')
+  await page.locator('.lm-grid').getByRole('link', { name: title }).click()
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  await expect(page.locator('.lm-stage')).toBeVisible()
+  await expect.poll(form).toBe('learning')
+
+  await call(api, `/api/learning/maps/${map.id}`, 'DELETE')
+  await api.dispose()
+  expect(errors).toEqual([])
+})
+
 test('the focus timer takes the whole screen and keeps running behind the page', async ({
   page,
 }) => {

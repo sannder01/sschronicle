@@ -2,7 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { FORMS } from '../components/matter/forms/index.js'
 import { SAMPLES as SHOWN } from '../components/matter/forms/samples.js'
-import { boardRows, habitWave, monthRelief } from '../components/matter/numbers.js'
+import {
+  boardRows,
+  diaryBook,
+  habitWave,
+  mapStars,
+  monthRelief,
+  skyStars,
+} from '../components/matter/numbers.js'
 import { LOOKS, lookFor } from '../components/matter/looks.js'
 
 // invented numbers, the kind each space passes to the scene
@@ -32,6 +39,18 @@ export const SAMPLES = {
   ],
   calendar: [
     { days: Array.from({ length: 42 }, (_, i) => ({ load: i * 3, today: i === 9, out: i > 36 })) },
+  ],
+  notes: [{ ratio: 0.4 }, { ratio: 3.9 }],
+  diary: [
+    { share: 0, written: false },
+    { share: 1, written: true, turn: 1 },
+  ],
+  learning: [
+    { stars: [{ id: 1, x: 0, y: 0, state: 'done' }], links: [[1, 2]] },
+    {
+      stars: Array.from({ length: 300 }, (_, i) => ({ id: i + 1, x: i % 20, y: i / 20 })),
+      links: Array.from({ length: 299 }, (_, i) => [i + 1, i + 2]),
+    },
   ],
   focus: [{}, { total: 1500, left: 0 }, { total: 5700, left: 5700 }, { total: 300, left: 12 }],
 }
@@ -109,6 +128,43 @@ test('matter: the relief gets loads and dates only, no titles', () => {
     { load: 0, out: true, today: false },
     { load: 1.3, out: false, today: true },
   ])
+})
+
+test('matter: the diary book is as thick as the year behind', () => {
+  assert.deepEqual(diaryBook('2026-01-01', false), { share: 0, written: false, turn: 0 })
+  assert.equal(diaryBook('2026-12-31', true).share, 1)
+  assert.notEqual(diaryBook('2026-05-05').turn, diaryBook('2026-05-06').turn)
+})
+
+test('matter: a topic is next when all before it is mastered, and titles stay home', () => {
+  const nodes = [
+      { id: 1, status: 'mastered', title: 'x' },
+      { id: 2, status: 'not_started', title: 'y' },
+      { id: 3, status: 'not_started', title: 'z', parent_id: 2 },
+      { id: 4, status: 'review', title: 'w' },
+    ],
+    edges = [
+      { from_id: 1, to_id: 2 },
+      { from_id: 2, to_id: 3 },
+    ]
+  const { stars, links } = mapStars(nodes, edges, new Map([[1, { x: 5, y: 10 }]]))
+  assert.deepEqual(
+    stars.map((star) => star.state),
+    ['done', 'next', 'wait', 'now'],
+  )
+  assert.deepEqual(stars[0], { id: 1, x: 5, y: 14, state: 'done' })
+  assert.deepEqual(links, [
+    [1, 2],
+    [2, 3],
+    [2, 3],
+  ])
+  const sky = skyStars([
+    { title: 'x', stats: { nodes: 40, mastered: 20 } },
+    { stats: { nodes: 2 } },
+  ])
+  assert.equal(sky.stars.length, 18)
+  assert.equal(sky.stars.filter((star) => star.state === 'done').length, 8)
+  assert.ok(!JSON.stringify([stars, sky]).includes('title'))
 })
 
 // WCAG contrast of the words on every space's paper

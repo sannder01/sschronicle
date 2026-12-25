@@ -1,0 +1,151 @@
+/* ---------- Matter: Notes. A thin frame around a clean sheet; everything else steps back ---------- */
+:root[data-style='matter'] .notes-workspace {
+  --note-accent: var(--accent);
+  --note-yellow: var(--accent);
+  --note-selection: color-mix(in srgb, var(--text) 9%, transparent);
+  grid-template-columns: 210px 300px minmax(0, 1fr);
+  padding-left: calc(var(--m-gap) - 12px);
+  background: none;
+}
+:root[data-style='matter'] .notes-workspace ::selection {
+  background: color-mix(in srgb, var(--mark) 22%, transparent);
+}
+:root[data-style='matter'] :is(.notes-folders, .notes-list, .notes-editor) {
+  border: 0;
+  background: none;
+}
+:root[data-style='matter'] .app-shell .notes-large-title {
+  padding: 8px 12px 22px;
+  font-size: 34px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+:root[data-style='matter'] .app-shell .notes-list .notes-large-title {
+  padding: 8px 18px 14px;
+  font-size: 22px;
+  font-weight: 420;
+  letter-spacing: -0.025em;
+}
+:root[data-style='matter'] .notes-folder-content {
+  padding: 0 0 18px;
+}
+:root[data-style='matter'] .notes-folder-group {
+  border-radius: 0;
+  background: none;
+}
+:root[data-style='matter'] .notes-folder-row {
+  border-radius: 4px;
+  padding-left: 12px;
+}
+:root[data-style='matter'] .notes-folder-row::after,
+:root[data-style='matter'] .notes-list-item::after {
+  background: var(--m-line);
+}
+:root[data-style='matter'] :is(.notes-folder-row, .notes-list-item):hover {
+  background: var(--m-hover);
+}
+:root[data-style='matter'] .notes-search {
+  border-bottom: 1px solid var(--m-line-strong);
+  border-radius: 0;
+  background: none;
+}
+:root[data-style='matter'] .notes-list-group > div {
+  border-radius: 0;
+  background: none;
+}
+:root[data-style='matter'] .notes-list-group h3 {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:root[data-style='matter'] .notes-list-item {
+  border-radius: 4px;
+  background: none;
+}
+:root[data-style='matter'] .notes-list-item.selected {
+  background: var(--note-selection);
+}
+:root[data-style='matter'] .notes-list-item > strong {
+  font-weight: 500;
+}
+/* the frame itself is cubes, drawn exactly where this box stands */
+.notes-frame {
+  position: absolute;
+  inset: 14px var(--m-gap) 26px 26px;
+}
+:root[data-style='matter'] .notes-editor {
+  padding: 26px calc(var(--m-gap) + 12px) 38px 38px;
+}
+:root[data-style='matter'] .notes-editor-header {
+  border: 0;
+}
+:root[data-style='matter'] .notes-title-input {
+  font-weight: 320;
+  letter-spacing: -0.035em;
+}
+:root[data-style='matter'] .notes-prose {
+  font-weight: 350;
+}
+:root[data-style='matter'] .notes-editing-tools {
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style='matter'] :is(.notes-icon-button, .notes-format-button) {
+  border-radius: 4px;
+}
+:root[data-style='matter'] .notes-editor-empty svg {
+  display: none;
+}
+:root[data-style='matter'] .notes-editor-empty :is(h2, h3) {
+  font-size: 26px;
+  font-weight: 320;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 1200px) and (min-width: 801px) {
+  :root[data-style='matter'] .notes-workspace {
+    grid-template-columns: 178px 250px minmax(0, 1fr);
+    padding-left: 12px;
+  }
+}
+@media (max-width: 1050px) and (min-width: 801px) {
+  :root[data-style='matter'] .notes-workspace {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  :root[data-style='matter'] .notes-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+  :root[data-style='matter'] .app-shell .notes-large-title,
+  :root[data-style='matter'] .app-shell .notes-list .notes-large-title {
+    padding: 4px 20px 18px;
+    font-size: 36px;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+  }
+  :root[data-style='matter'] .notes-folder-content {
+    padding: 0 8px 18px;
+  }
+  :root[data-style='matter'] .notes-list-item.selected {
+    background: none;
+  }
+  .notes-frame {
+    inset: 6px 10px 10px;
+  }
+  :root[data-style='matter'] .notes-editor {
+    padding: 10px 14px 16px;
+  }
+}
+:root[data-style='matter'] .main-content.notes-main {
+  background: none;
+}
+/* nothing floats over the text */
+.app-shell:has(.notes-screen-editor) .matter-thumb {
+  display: none;
+}

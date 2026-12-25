@@ -46,6 +46,9 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
     const readStage = () => {
       frame = 0
       const box = stageBox()
+      // a page without a place for the form, or with a folded one, shows only its paper
+      if (box) delete node.dataset.away
+      else node.dataset.away = ''
       if (!box) return
       if (matter) {
         // out of sight: leave the last picture where it is, the page has scrolled past it
@@ -59,9 +62,6 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
     let watched = null
     const watch = () => {
       const { stage } = matterState()
-      // a page without a place for the form shows only its paper
-      if (stage) delete node.dataset.away
-      else node.dataset.away = ''
       if (watched === stage) return
       if (watched) watcher.unobserve(watched)
       watched = stage
@@ -91,6 +91,9 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
     })
     addEventListener('resize', resize)
     addEventListener('scroll', soon, { passive: true })
+    // a page that slides in carries its place along
+    addEventListener('animationend', soon)
+    addEventListener('transitionend', soon)
     addEventListener('pointermove', pointer, { passive: true })
     addEventListener('pointerdown', pointer, { passive: true })
     document.addEventListener('pointerleave', leave)
@@ -154,6 +157,8 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
       unlisten()
       removeEventListener('resize', resize)
       removeEventListener('scroll', soon)
+      removeEventListener('animationend', soon)
+      removeEventListener('transitionend', soon)
       removeEventListener('pointermove', pointer)
       removeEventListener('pointerdown', pointer)
       document.removeEventListener('pointerleave', leave)

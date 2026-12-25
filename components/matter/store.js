@@ -65,9 +65,20 @@ export function Stage(props) {
   const { style } = useApp() || {}
   return style === 'matter' ? <StageBox {...props} /> : null
 }
-export function StageBox({ className = '', children }) {
+export function StageBox({ className = '', children, ratioFor }) {
   const ref = useRef(null)
   useEffect(() => addStage(ref.current), [])
+  // a form that must have the very shape of its place: the frame around a note
+  useEffect(() => {
+    if (!ratioFor) return
+    const watcher = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect,
+        ratio = Math.round((width / height) * 50) / 50
+      if (width && height && state.data[ratioFor]?.ratio !== ratio) tell(ratioFor, { ratio })
+    })
+    watcher.observe(ref.current)
+    return () => watcher.disconnect()
+  }, [ratioFor])
   return (
     <div
       ref={ref}
