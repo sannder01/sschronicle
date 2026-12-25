@@ -699,6 +699,8 @@ test('pages carry protective headers and run nothing but their own scripts', asy
     const policy = headers['content-security-policy']
     expect(policy).toContain("frame-ancestors 'none'")
     expect(policy).toContain("object-src 'none'")
+    // only a built site shows that the 3D models need it: `next dev` allows eval as a whole
+    expect(policy).toContain("'wasm-unsafe-eval'")
     const nonce = /'nonce-([^']+)'/.exec(policy)[1]
     // every script in the page has this answer's nonce
     const html = await response.text()
