@@ -147,7 +147,7 @@ test('notes, diary and learning: the form stands beside the words', async ({
   // the frame goes around the sheet; the menu of the note opens over the text
   await page.goto('/app/notes')
   await page.getByRole('button', { name: 'Новая заметка' }).first().click()
-  const field = page.getByRole('textbox', { name: 'Заголовок заметки' })
+  const field = page.locator('.notes-title-input')
   await field.fill(unique('Заметка в рамке'))
   const [frame, box] = [await page.locator('.notes-frame').boundingBox(), await field.boundingBox()]
   expect(frame.x).toBeLessThan(box.x)
