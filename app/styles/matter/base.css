@@ -1,0 +1,186 @@
+/* ---------- Matter ----------
+   The whole site is one substance: a few thousand small cubes standing behind the page
+   (components/matter). The page itself is plain type on a coloured studio backdrop: no
+   cards, no glass, no glow. Every space has its own paper, light and one accent; they come
+   from components/matter/looks.js as --ml-* (light theme) and --md-* (dark theme). */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #dfe1e4;
+}
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2540bd;
+}
+:root[data-style='matter'] {
+  --radius: 4px;
+  --shadow: none;
+  --shadow-hover: none;
+  --glass: transparent;
+  --glass-border: transparent;
+  --m-font: 'Geologica Variable', 'Segoe UI', system-ui, sans-serif;
+  --m-line: color-mix(in srgb, var(--text) 16%, transparent);
+  --m-line-strong: color-mix(in srgb, var(--text) 42%, transparent);
+  --m-hover: color-mix(in srgb, var(--text) 6%, transparent);
+  --m-gap: clamp(20px, 3.4vw, 56px);
+  --m-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --m-snap: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --header-h: 68px;
+  font-family: var(--m-font);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+/* the two themes read their half of the pair on the element that carries the look */
+:root[data-style='matter'] .matter-look {
+  --bg: var(--ml-bg);
+  --text: #17181b;
+  --muted: #55585f;
+  --surface: color-mix(in srgb, var(--ml-bg) 55%, #fff);
+  --surface-2: color-mix(in srgb, var(--ml-bg) 88%, #000);
+  --border: color-mix(in srgb, var(--text) 16%, transparent);
+  --mark: var(--ml-mark);
+  --accent: var(--ml-text);
+  --on-accent: #fff;
+  --site-1: var(--ml-mark);
+  --site-2: var(--ml-mark);
+  --site: var(--ml-mark);
+  --danger: #b3261e;
+  color: var(--text);
+  background: var(--bg);
+  transition:
+    --bg 800ms var(--m-out),
+    --accent 800ms var(--m-out);
+}
+:root[data-style='matter'][data-theme='dark'] .matter-look {
+  --bg: var(--md-bg);
+  --text: #f0efec;
+  --muted: #a5a5a6;
+  --surface: color-mix(in srgb, var(--md-bg) 88%, #fff);
+  --surface-2: color-mix(in srgb, var(--md-bg) 80%, #fff);
+  --mark: var(--md-mark);
+  --accent: var(--md-text);
+  --on-accent: #101012;
+  --site-1: var(--md-mark);
+  --site-2: var(--md-mark);
+  --site: var(--md-mark);
+  --danger: #ff8a80;
+}
+
+/* the canvas: fixed behind the page, never in the way of a click */
+.matter-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 0;
+  pointer-events: none;
+}
+.matter-stage {
+  pointer-events: none;
+}
+
+/* ---------- Type ---------- */
+.m-display {
+  margin: 0;
+  font-size: clamp(40px, 6.1vw, 92px);
+  font-weight: 260;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.m-title {
+  margin: 0;
+  font-size: clamp(34px, 4.4vw, 64px);
+  font-weight: 280;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.m-number {
+  font-weight: 230;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  line-height: 0.86;
+}
+.m-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ---------- The same controls everywhere ---------- */
+.m-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--m-line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: 500 14.5px/1 var(--m-font);
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    border-color 160ms,
+    transform 160ms var(--m-out);
+}
+.m-button:hover {
+  background: var(--m-hover);
+  border-color: var(--text);
+}
+.m-button:active {
+  transform: translateY(1px);
+}
+.m-button--main {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+.m-button--main:hover {
+  background: color-mix(in srgb, var(--text) 86%, var(--bg));
+}
+/* the check mark is a cube seen from above: empty, then filled with the space's colour */
+.m-check {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--m-line-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  transition:
+    background-color 140ms,
+    border-color 140ms,
+    transform 260ms var(--m-snap);
+}
+.m-check::after {
+  /* a finger needs 44px */
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+.m-check:hover {
+  border-color: var(--accent);
+}
+.m-check.is-on {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: #fff;
+  transform: scale(0.92);
+}
+:root[data-style='matter'] :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: none;
+}

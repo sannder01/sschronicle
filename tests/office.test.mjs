@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { deviceName, officeReport, shownState } from '../lib/office/format.mjs'
+import { deviceName, officeReport, shownState, stillHere } from '../lib/office/format.mjs'
 import { findPath, officePlan, walkable } from '../components/office/engine/plan.js'
 import { Life } from '../components/office/engine/life.js'
 
@@ -68,6 +68,17 @@ test('an agent nobody answers goes to rest after five minutes', () => {
   assert.equal(shownState('waiting', now - 4 * 60000, now), 'waiting')
   assert.equal(shownState('waiting', now - 6 * 60000, now), 'idle')
   assert.equal(shownState('working', now - 60 * 60000, now), 'working')
+})
+
+test('a silent agent leaves, one busy with a long command stays', () => {
+  const now = Date.now(),
+    ago = (minutes) => new Date(now - minutes * 60000)
+  for (const state of ['waiting', 'idle']) {
+    assert.equal(stillHere(state, ago(29), now), true)
+    assert.equal(stillHere(state, ago(31), now), false)
+  }
+  assert.equal(stillHere('working', ago(170), now), true)
+  assert.equal(stillHere('working', ago(181), now), false)
 })
 
 for (const kind of ['wide', 'tall'])
