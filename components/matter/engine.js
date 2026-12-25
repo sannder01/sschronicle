@@ -182,10 +182,14 @@ function spread(rot, scl, k, right, up) {
   return [side, high]
 }
 
-export function supported() {
+/**
+ * Is there a video card to draw with? Drawing in software would take the processor from the
+ * page itself, so it counts as "no" unless it was asked for (the trial page, tests).
+ */
+export function supported(software = false) {
   try {
     const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2'))
+    return Boolean(canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: !software }))
   } catch {
     return false
   }

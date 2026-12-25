@@ -101,9 +101,9 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
     async function start() {
       const { Matter, supported } = await import('./engine')
       if (dead) return
-      if (supported()) {
+      const { level: fixedLevel } = latest.current
+      if (supported((fixedLevel ?? savedLevel()) !== undefined)) {
         try {
-          const { level: fixedLevel } = latest.current
           matter = new Matter(node, {
             level: fixedLevel ?? savedLevel(),
             fixed: fixedLevel !== undefined,
@@ -147,8 +147,10 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
         node.dataset.ready = 'still'
       }
       apply(engine.current, latest.current, null)
+      node.dataset.form = latest.current.form
     }
     watch()
+    soon()
     start()
     return () => {
       dead = true
@@ -173,7 +175,10 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
   const before = useRef(null)
   useEffect(() => {
     const now = { section, form, data, theme }
-    if (engine.current) apply(engine.current, latest.current, before.current)
+    if (engine.current) {
+      apply(engine.current, latest.current, before.current)
+      canvas.current.dataset.form = form
+    }
     before.current = now
   }, [section, form, data, theme])
 
