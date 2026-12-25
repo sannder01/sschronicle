@@ -33,6 +33,7 @@
     "@tiptap/pm": "3.31.4",
     "@tiptap/react": "3.31.4",
     "@tiptap/starter-kit": "3.31.4",
+    "@xyflow/react": "^13.1.0",
     "d3-force": "^3.0.1",
     "gsap": "^3.15.1",
     "jose": "4.15.9",

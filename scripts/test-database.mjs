@@ -54,6 +54,9 @@ try {
     'learning_nodes',
     'timetable_entries',
     'experiments',
+    'brain_files',
+    'brain_devices',
+    'brain_teams',
   ]
   for (const table of expected)
     assert.equal(

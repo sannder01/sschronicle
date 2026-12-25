@@ -15,6 +15,9 @@ Free components used in Chronicle's interface. All of them are free to use; noth
 | `react-bits/BellToggle.jsx`, `.css` | React Bits — Bell Toggle | MIT + Commons Clause | the drawn bell with a clapper is the default, so the Hugeicons packages are not needed |
 | `fancy/TextRotate.jsx` | [Fancy Components](https://fancycomponents.dev) — Text Rotate | MIT | ported from TS + Tailwind to JSX + CSS, reduced-motion cross-fade |
 | `magicui/BorderBeam.jsx` | [Magic UI](https://magicui.design) — Border Beam | MIT | ported from Tailwind + motion to CSS |
+| `magicui/AnimatedBeam.jsx` | Magic UI - Animated Beam | MIT | ported from TS + Tailwind to JSX + CSS; follows the app's own motion setting instead of the device's; dashed and still variants |
+| `react-flow-ui/AnimatedSvgEdge.jsx` | [React Flow UI](https://reactflow.dev/ui) - Animated SVG Edge | MIT | ported from TS to JSX, one dot shape, the label is an HTML pill |
+| `public/ai/*.svg` | [LobeHub Icons](https://github.com/lobehub/lobe-icons) | MIT; the logos are trademarks of their owners | none |
 | `magicui/Marquee.jsx` | Magic UI — Marquee | MIT | ported from Tailwind to CSS |
 | `smoothui/RollingDigits.jsx` | [SmoothUI](https://smoothui.dev) - Number Flow | MIT | only the rolling digit is kept, ported from TS + Tailwind to JSX + CSS; takes text such as `24:59`; follows the app's own motion setting instead of the device's |
 | `beui/FilmStrip.jsx`, `.css` | [beUI](https://beui.dev) - Timeline | MIT | redrawn as a film strip: equal frames on one moving film with sprocket holes, no years, ruler or cables; ported from TS + Tailwind to JSX + CSS; follows the app's own motion setting |
@@ -37,6 +40,14 @@ Copyright (c) 2024 Eduardo Calvo. https://github.com/educlopez/smoothui/blob/mai
 ## beUI - MIT
 
 Copyright (c) starc007. https://github.com/starc007/ui-components
+
+## React Flow (`@xyflow/react`, npm) - MIT
+
+Copyright (c) webkid GmbH. https://github.com/xyflow/xyflow/blob/main/LICENSE
+
+## Lucide ("brain" icon) - ISC
+
+Copyright (c) Lucide Contributors. https://lucide.dev/license
 
 ## Fancy Components — MIT
 

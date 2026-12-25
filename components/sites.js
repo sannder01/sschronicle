@@ -120,6 +120,17 @@ export const SITES = [
     ],
   },
   {
+    key: 'brain',
+    href: '/app/brain',
+    icon: 'brain',
+    name: ['Мозг', 'Brain'],
+    tagline: ['Что помнят ИИ', 'What the AIs remember'],
+    about: [
+      'Общие файлы ИИ-агентов на всех устройствах и схема, кто за что отвечает',
+      'Files shared by AI agents on every device and a map of who does what',
+    ],
+  },
+  {
     key: 'progress',
     href: '/app/progress',
     icon: 'progress',

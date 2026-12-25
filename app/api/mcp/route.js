@@ -13,6 +13,7 @@ import {
   TIMETABLE_TOOL_NAMES,
   runTimetableTool,
 } from '@/lib/integrations/timetable-tools'
+import { brainTools, BRAIN_TOOL_NAMES, runBrainTool } from '@/lib/integrations/brain-tools'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -20,7 +21,12 @@ export const maxDuration = 30
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05']
 // link codes are for the old ChatGPT bridge; OAuth already says who the user is
-const TOOLS = [...tools.filter((t) => t.name !== 'link_account'), ...timetableTools, ...apiTools]
+const TOOLS = [
+  ...tools.filter((t) => t.name !== 'link_account'),
+  ...timetableTools,
+  ...brainTools,
+  ...apiTools,
+]
 const NAMES = new Set(TOOLS.map((t) => t.name))
 const READ_TOOLS = TOOLS.filter((t) => t.annotations?.readOnlyHint)
 
@@ -54,7 +60,7 @@ async function handle(message, user, site, authorization) {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'chronicle', title: 'Chronicle', version: '1.0.0' },
         instructions:
-          'Chronicle is the user’s personal planner: tasks, notes, folders, habits, challenges, diary, learning, experiments, schedule and the weekly class timetable. For anything without its own tool read api_guide and use api_get / api_call. Dates are in the user’s timezone (see get_connection). Before updating a task read it and pass its updated_at; for notes pass the current version. Never repeat a write after an uncertain timeout.',
+          'Chronicle is the user’s personal planner: tasks, notes, folders, habits, challenges, diary, learning, experiments, schedule, the weekly class timetable and Brain (memory files shared between the user’s AI agents: brain_list, brain_read, brain_write; team.md says who does what). For anything without its own tool read api_guide and use api_get / api_call. Dates are in the user’s timezone (see get_connection). Before updating a task read it and pass its updated_at; for notes pass the current version. Never repeat a write after an uncertain timeout.',
       })
     case 'ping':
       return result(id, {})
@@ -79,10 +85,12 @@ async function handle(message, user, site, authorization) {
         }
         const value = TIMETABLE_TOOL_NAMES.has(name)
           ? await runTimetableTool(user.user_id, name, params?.arguments ?? {})
-          : await execute(database, name, params?.arguments ?? {}, null, {
-              userId: user.user_id,
-              siteUrl: site,
-            })
+          : BRAIN_TOOL_NAMES.has(name)
+            ? await runBrainTool(user.user_id, name, params?.arguments ?? {})
+            : await execute(database, name, params?.arguments ?? {}, null, {
+                userId: user.user_id,
+                siteUrl: site,
+              })
         return result(id, {
           content: [{ type: 'text', text: JSON.stringify(value) }],
           structuredContent: Array.isArray(value) ? { items: value } : value,

@@ -45,11 +45,17 @@ export const GET = api(async (req, context, { user }) => {
       'learning_edges',
       'learning_materials',
       'experiments',
+      'brain_files',
+      'brain_devices',
+      'brain_teams',
       'focus_sessions',
       'exams',
       'study_cards',
     ]) {
-      const order = table === 'timetable_done' ? 'entry_id,day' : 'id'
+      const order =
+        { timetable_done: 'entry_id,day', brain_devices: 'name,agent', brain_teams: 'user_id' }[
+          table
+        ] || 'id'
       result[table] = (
         await client.query('SELECT * FROM ' + table + ' WHERE user_id=$1 ORDER BY ' + order, [
           user.id,

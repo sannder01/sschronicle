@@ -271,6 +271,44 @@
 :root[data-style='terminal'] .graph-reheat {
   border-radius: 0;
 }
+:root[data-style='terminal'] .hub-tile {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .hub-core {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .brain-row {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .brain-editor,
+:root[data-style='terminal'] .brain-empty,
+:root[data-style='terminal'] .agent-canvas,
+:root[data-style='terminal'] .agent-panel {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .agent-canvas .edge-label {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .agent-canvas .react-flow__controls {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .agent-canvas .react-flow__controls-button {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .agent-canvas .react-flow__handle {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .agent-node {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .agent-logo {
+  border-radius: 0;
+}
+@media (max-width: 560px) {
+  :root[data-style='terminal'] .hub-core {
+    border-radius: 0;
+  }
+}
 :root[data-style='terminal'] .tracking-tabs {
   border-radius: 0;
 }

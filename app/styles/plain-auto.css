@@ -124,6 +124,26 @@
 :root[data-style='plain'] .graph-settings {
   border-radius: 10px;
 }
+:root[data-style='plain'] .hub-tile {
+  border-radius: 10px;
+}
+:root[data-style='plain'] .hub-core {
+  border-radius: 10px;
+}
+:root[data-style='plain'] .agent-canvas .react-flow__controls {
+  border-radius: 10px;
+}
+:root[data-style='plain'] .agent-node {
+  border-radius: 10px;
+}
+:root[data-style='plain'] .agent-logo {
+  border-radius: 10px;
+}
+@media (max-width: 560px) {
+  :root[data-style='plain'] .hub-core {
+    border-radius: 10px;
+  }
+}
 :root[data-style='plain'] .tracking-tabs {
   border-radius: 10px;
 }
