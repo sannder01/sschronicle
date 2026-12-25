@@ -188,8 +188,14 @@ function spread(rot, scl, k, right, up) {
  */
 export function supported(software = false) {
   try {
-    const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: !software }))
+    const canvas = document.createElement('canvas'),
+      gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: !software })
+    if (!gl) return false
+    // some browsers draw in software and don't mention it
+    const info = gl.getExtension('WEBGL_debug_renderer_info'),
+      card = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return software || !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(card)
   } catch {
     return false
   }
@@ -741,8 +747,9 @@ export class Matter {
       centre = view.at || form.centre,
       { pos, scl, rot } = form,
       upTo = form.fitTo || Math.min(form.used, form.count)
-    let distance = 1
-    for (let i = 0; i < upTo; i++) {
+    // a window shows exactly so many units from top to bottom, whatever stands there
+    let distance = view.window ? view.window / 2 / (tan * shareH) : 1
+    for (let i = 0; i < upTo && !view.window; i++) {
       const k = i * 4
       if (scl[k] <= 0) continue
       const [rx, ry] = spread(rot, scl, k, right, up),

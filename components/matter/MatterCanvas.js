@@ -131,14 +131,20 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
       } else {
         const { drawStill } = await import('./still')
         if (dead) return
+        let drawn = ''
         still = () => {
           const now = latest.current,
-            shape = FORMS[now.form] || FORMS.home
+            shape = FORMS[now.form] || FORMS.home,
+            box = stageBox(),
+            picture = JSON.stringify([now.form, now.section, now.theme, now.data, box, innerWidth])
+          // every scroll and transition asks again, most of them change nothing
+          if (picture === drawn) return
+          drawn = picture
           drawStill(
             node,
             shape.build(1400, now.data || {}),
             lookFor(now.section, now.theme),
-            stageBox() || { x: 0, y: 0, w: innerWidth, h: innerHeight },
+            box || { x: 0, y: 0, w: innerWidth, h: innerHeight },
             innerWidth,
             innerHeight,
           )
