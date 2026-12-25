@@ -68,6 +68,7 @@ test('“+” adds a task from anywhere, Home shows it and marks it done', async
   await page.goto('/app/progress')
   await page.getByRole('button', { name: 'Новое' }).click()
   const dialog = page.getByRole('dialog', { name: 'Новое' })
+  await expect(dialog.getByRole('textbox')).toBeFocused()
   await page.keyboard.type(`${title} сегодня 00:01`)
   await page.keyboard.press('Enter')
   await expect(dialog).toBeHidden()
