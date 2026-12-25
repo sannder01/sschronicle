@@ -1,6 +1,11 @@
 // Interface styles, picked in Profile. Must match the allowed values in lib/profile.js (settings.style)
 export const STYLES = [
   {
+    key: 'matter',
+    name: ['Материя', 'Matter'],
+    about: ['Всё собрано из живых кубиков', 'Everything is built of living cubes'],
+  },
+  {
     key: 'vivid',
     name: ['Живой', 'Vivid'],
     about: ['Сияние, частицы и анимации везде', 'Glow, particles and motion everywhere'],

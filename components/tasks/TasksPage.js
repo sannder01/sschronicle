@@ -14,6 +14,7 @@ import { OPEN_TASK } from '@/components/search'
 import { folderTree, descendantIds, folderOptions } from '@/lib/folder-shape.mjs'
 import { isOverdueTask, isTodayTask } from '@/lib/today'
 import QuickAdd from './QuickAdd'
+import { Stage, useMatterData } from '@/components/matter/store'
 
 const dueOn = (task, day) => task.due_date?.slice(0, 10) === day
 const isLms = (task) => task.source === 'lms'
@@ -121,6 +122,39 @@ export default function TasksPage() {
         .sort(filter === 'active' ? newest : filter === 'completed' ? finished : byDay),
     }
   }, [visible, filter, today])
+  // the matter style's plates: days and weights only, never titles
+  useMatterData(
+    'tasks',
+    loading
+      ? null
+      : {
+          tasks: visible
+            .filter((task) => !task.completed)
+            .map((task) => {
+              const due = task.due_date?.slice(0, 10) || task.plan_date?.slice(0, 10)
+              return {
+                id: task.id,
+                column: !due
+                  ? 4
+                  : due < today
+                    ? 0
+                    : due === today
+                      ? 1
+                      : due === addDays(today, 1)
+                        ? 2
+                        : 3,
+                weight: 3 - (WEIGHT[task.priority] ?? 1),
+                hot: isTodayTask(task, today),
+              }
+            })
+            .sort((a, b) => a.column - b.column || b.weight - a.weight),
+          done: tasks.filter(
+            (task) =>
+              task.completed_at &&
+              todayInZone(settings.timezone, new Date(task.completed_at)) === today,
+          ).length,
+        },
+  )
   // the full lists put what can still be done first
   const lateLast = filter === 'active' || filter === 'lms'
   const folderId = !['all', 'none'].includes(folder) ? Number(folder) : null
@@ -191,6 +225,7 @@ export default function TasksPage() {
           {t('Новая задача', 'New task')}
         </Button>
       </header>
+      <Stage className="tasks-stage" />
       <div className="workspace-grid">
         <section className="task-panel panel">
           <QuickAdd

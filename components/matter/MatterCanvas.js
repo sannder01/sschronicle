@@ -59,6 +59,9 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
     let watched = null
     const watch = () => {
       const { stage } = matterState()
+      // a page without a place for the form shows only its paper
+      if (stage) delete node.dataset.away
+      else node.dataset.away = ''
       if (watched === stage) return
       if (watched) watcher.unobserve(watched)
       watched = stage
@@ -119,6 +122,7 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
         matter.resize(innerWidth, innerHeight)
         matter.setStage(stageBox() || { x: 0, y: 0, w: innerWidth, h: innerHeight })
         api.engine = matter
+        node.matter = matter // for tests and drawing scripts
         onEngine?.(matter)
         node.dataset.ready = 'webgl'
       } else {

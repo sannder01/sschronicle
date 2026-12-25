@@ -11,7 +11,7 @@ import { describeQuickAdd } from './quick'
  * One line makes a task: "лаба завтра 18:00 #Универ". What was understood shows as chips
  * under the field; pressing a chip leaves those words in the title instead.
  */
-export default function QuickAdd({ folderId = null, onAdded }) {
+export default function QuickAdd({ folderId = null, onAdded, autoFocus = false }) {
   const { t, language, settings, notify } = useApp(),
     { folders, saveTask } = useTasks(),
     [text, setText] = useState(''),
@@ -46,6 +46,7 @@ export default function QuickAdd({ folderId = null, onAdded }) {
         <Icon name="plus" size={18} />
         <input
           value={text}
+          autoFocus={autoFocus}
           maxLength={400}
           onChange={(event) => {
             setText(event.target.value)

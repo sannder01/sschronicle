@@ -128,3 +128,9 @@ export function lookVars(key) {
     '--md-text': d.text,
   }
 }
+
+/** Plain script for the first paint, so the page never flashes another space's paper. */
+export function rootLookScript() {
+  const all = Object.fromEntries(Object.keys(LOOKS).map((key) => [key, lookVars(key)]))
+  return `try{var L=${JSON.stringify(all)},r=document.documentElement,v=L[location.pathname.split('/')[2]]||L.home;for(var k in v)r.style.setProperty(k,v[k])}catch(e){}`
+}

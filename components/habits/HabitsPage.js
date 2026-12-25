@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useApp } from '@/components/AppContext'
+import { useOpenNew } from '@/components/search'
 import { Button, Dialog, EmptyState, Input, LoadingState, Menu } from '@/components/ui'
 import { api } from '@/lib/client'
 import { addDays, displayDate, weekday } from '@/lib/dates'
@@ -241,6 +242,7 @@ export default function HabitsPage() {
     [historyOf, setHistoryOf] = useState(null),
     [remove, setRemove] = useState(null),
     [busy, setBusy] = useState(false)
+  useOpenNew(() => setForm({}))
   const request = useRef(0),
     mutation = useRef(false)
   const load = useCallback(async () => {

@@ -25,7 +25,7 @@ test('cd finds a space by key, Russian or English name, and goes home on ~ or ..
 })
 
 test('unknown interface styles fall back to soft', () => {
-  assert.deepEqual(STYLE_KEYS, ['vivid', 'soft', 'plain', 'terminal'])
+  assert.deepEqual(STYLE_KEYS, ['matter', 'vivid', 'soft', 'plain', 'terminal'])
   assert.equal(styleOf('terminal'), 'terminal')
   assert.equal(styleOf('neon'), 'soft')
   assert.equal(styleOf(undefined), 'soft')

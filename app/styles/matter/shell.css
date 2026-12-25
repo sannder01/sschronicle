@@ -1,0 +1,379 @@
+/* ---------- Matter: the frame around every space ---------- */
+:root[data-style='matter'] .app-shell {
+  overflow-x: clip;
+}
+:root[data-style='matter'] .site-aura {
+  display: none;
+}
+:root[data-style='matter'] :is(.app-shell > .site-header, .connection-warning, .main-content) {
+  z-index: 1;
+}
+:root[data-style='matter'] .main-content {
+  position: relative;
+  max-width: none;
+  padding: clamp(12px, 3vh, 36px) var(--m-gap) 120px;
+}
+:root[data-style='matter'] .route-transition {
+  animation: none;
+}
+
+.matter-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.4vw, 36px);
+  padding: 0 var(--m-gap);
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.matter-header::after {
+  display: none;
+}
+:root[data-style='matter'] .site-header.matter-header {
+  position: sticky;
+  z-index: 40;
+}
+.matter-header.is-scrolled {
+  background: var(--bg) !important;
+  box-shadow: 0 1px 0 var(--m-line) !important;
+}
+.matter-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+/* one cube, lit from above: the same material as the scene */
+.matter-mark {
+  position: relative;
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mark) 78%, #fff),
+    var(--mark) 46%,
+    color-mix(in srgb, var(--mark) 72%, #000)
+  );
+  transform: rotate(45deg) scale(0.86);
+  transition: transform 500ms var(--m-snap);
+}
+.matter-brand:hover .matter-mark {
+  transform: rotate(135deg) scale(0.86);
+}
+.matter-nav {
+  display: flex;
+  align-self: stretch;
+  gap: 2px;
+}
+.matter-space {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0 13px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 450 15px/1 var(--m-font);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.matter-space:hover,
+.matter-space[aria-current],
+.matter-all[data-here] {
+  color: var(--text);
+}
+.matter-space[aria-current]::after,
+.matter-all[data-here]::after {
+  content: '';
+  position: absolute;
+  inset: auto 13px 16px;
+  height: 2px;
+  background: var(--mark);
+}
+.matter-nav .matter-space:not(.matter-all) > svg {
+  display: none;
+}
+.matter-nav .matter-all {
+  gap: 8px;
+}
+.matter-header .site-links {
+  margin: 0;
+}
+.matter-header .site-links a {
+  background: none;
+  font-weight: 450;
+}
+.matter-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.matter-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: 450 15px/1 var(--m-font);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+.matter-tool:hover {
+  background: var(--m-hover);
+}
+.matter-tools .site-account {
+  margin-left: 8px;
+}
+.matter-tools .site-account .avatar {
+  width: 32px;
+  height: 32px;
+  box-shadow: none;
+}
+.matter-tools .site-account[aria-current] .avatar {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--mark);
+}
+/* the timer in the header is plain digits */
+:root[data-style='matter'] .focus-timer {
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  box-shadow: none;
+}
+:root[data-style='matter'] .focus-timer:hover {
+  background: var(--m-hover);
+}
+:root[data-style='matter'] :is(.focus-toggle, .focus-act) {
+  min-height: 44px;
+  background: none;
+  color: inherit;
+  font-weight: 450;
+}
+:root[data-style='matter'] .focus-line > span {
+  background: var(--mark);
+}
+.matter-bar,
+.matter-thumb {
+  display: none;
+}
+
+/* ---------- Something over the whole screen: every space, the timer ---------- */
+.matter-over {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+:root[data-matter-over] {
+  overflow: hidden;
+}
+:root[data-matter-over] .app-shell > :is(.site-header, .main-content, .matter-bar, .matter-thumb) {
+  visibility: hidden;
+}
+.matter-over-stage {
+  position: fixed;
+  z-index: -1;
+}
+.matter-over-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  height: var(--header-h);
+  align-items: center;
+  padding: 0 var(--m-gap);
+}
+.matter-over--menu .matter-over-stage {
+  top: 9vh;
+  right: 2vw;
+  width: 46vw;
+  height: 82vh;
+}
+.matter-spaces {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(8, auto);
+  justify-content: start;
+  gap: clamp(2px, 1vh, 14px) clamp(28px, 4vw, 76px);
+  margin: 0;
+  padding: clamp(0px, 3vh, 40px) var(--m-gap) 40px;
+  list-style: none;
+}
+.matter-spaces a {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 6px 0;
+}
+.matter-spaces-name {
+  font-size: clamp(26px, 2.9vw, 44px);
+  font-weight: 280;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.matter-spaces-count {
+  align-self: start;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.matter-spaces small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.matter-spaces a[aria-current] .matter-spaces-name {
+  color: var(--accent);
+}
+@media (hover: hover) {
+  .matter-spaces:has(a:hover) a:not(:hover) .matter-spaces-name {
+    opacity: 0.42;
+  }
+  .matter-spaces-name {
+    transition: opacity 200ms;
+  }
+}
+:root[data-style='matter'] .matter-create .quick-add {
+  margin: 0 0 24px;
+}
+.matter-create-others {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.matter-create-others .m-button {
+  justify-content: flex-start;
+}
+
+@media (max-width: 1180px) {
+  .matter-tools .matter-tool > span {
+    display: none;
+  }
+  .matter-tool {
+    justify-content: center;
+    padding: 0;
+  }
+}
+@media (max-width: 860px) {
+  :root[data-style='matter'] {
+    --header-h: 56px;
+  }
+  .matter-nav {
+    display: none;
+  }
+  .matter-header .site-links {
+    order: 3;
+  }
+  .matter-plus {
+    display: none;
+  }
+  :root[data-style='matter'] .main-content {
+    padding: 4px var(--m-gap) calc(150px + env(safe-area-inset-bottom));
+  }
+  .matter-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--bg);
+    box-shadow: 0 -1px 0 var(--m-line);
+  }
+  .matter-bar .matter-space {
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    height: 58px;
+    padding: 0 2px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .matter-bar .matter-space > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+  .matter-bar .matter-space[aria-current]::after,
+  .matter-bar .matter-all[data-here]::after {
+    inset: 0 30% auto;
+  }
+  .matter-thumb {
+    position: fixed;
+    right: 16px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--text);
+    color: var(--bg);
+    cursor: pointer;
+  }
+  .matter-over--menu {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .matter-over--menu .matter-over-stage {
+    display: none;
+  }
+  /* everything within the thumb's reach: the names at the bottom, search and close under them */
+  .matter-over--menu .matter-over-head {
+    top: auto;
+    bottom: 0;
+    flex: none;
+    justify-content: space-between;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--bg);
+    box-shadow: 0 -1px 0 var(--m-line);
+  }
+  .matter-over--menu .matter-tool > span {
+    display: inline;
+  }
+  .matter-over--menu .matter-tool {
+    padding: 0 10px;
+  }
+  .matter-spaces {
+    grid-template-columns: 1fr 1fr;
+    justify-content: stretch;
+    margin-top: auto;
+    padding-bottom: 20px;
+  }
+  .matter-spaces small {
+    display: none;
+  }
+  .matter-spaces a {
+    padding: 9px 0;
+  }
+  .matter-spaces-name {
+    font-size: clamp(20px, 6.1vw, 30px);
+  }
+  .matter-over--menu {
+    background: var(--bg);
+  }
+}

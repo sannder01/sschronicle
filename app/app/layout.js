@@ -8,6 +8,7 @@ import { FocusProvider } from '@/components/focus/FocusTimer'
 import { profileFor } from '@/lib/profile'
 import { withDeviceStyle } from '@/lib/device-style'
 import { styleOf, PC_ONLY, TOUCH_QUERY } from '@/components/styles'
+import { rootLookScript } from '@/components/matter/looks'
 export const dynamic = 'force-dynamic'
 export default async function PrivateLayout({ children }) {
   const session = await getServerSession(authOptions)
@@ -19,7 +20,7 @@ export default async function PrivateLayout({ children }) {
     <AppProvider initialUser={session.user} initialProfile={initialProfile}>
       <script
         dangerouslySetInnerHTML={{
-          __html: `var s=${JSON.stringify(style)};if(${JSON.stringify(PC_ONLY)}.includes(s)&&matchMedia(${JSON.stringify(TOUCH_QUERY)}).matches)s='soft';document.documentElement.dataset.style=s`,
+          __html: `var s=${JSON.stringify(style)};if(${JSON.stringify(PC_ONLY)}.includes(s)&&matchMedia(${JSON.stringify(TOUCH_QUERY)}).matches)s='soft';document.documentElement.dataset.style=s;${style === 'matter' ? rootLookScript() : ''}`,
         }}
       />
       <TasksProvider>

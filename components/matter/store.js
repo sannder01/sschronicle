@@ -5,7 +5,7 @@
 import { useEffect, useRef } from 'react'
 import { useApp } from '../AppContext'
 
-const state = { data: {}, stage: null, section: null, highlight: 0 }
+const state = { data: {}, stage: null, stages: [], highlight: 0, overlay: null }
 const listeners = new Set()
 const say = (event) => listeners.forEach((listener) => listener(event))
 
@@ -25,7 +25,7 @@ export function highlight(group) {
   state.highlight = group || 0
   say({ type: 'highlight' })
 }
-/** The scene turns to another space before its page has even arrived. */
+/** The scene turns to another space before its page has even arrived; null turns it back. */
 export function headFor(section) {
   say({ type: 'head', section })
 }
@@ -37,9 +37,16 @@ export function overlay(name, data) {
   state.overlay = name ? { name, data } : null
   say({ type: 'overlay' })
 }
-export function setStage(element) {
+/** The newest box wins: an opened menu takes the scene over and gives it back when it closes. */
+export function addStage(element) {
+  state.stages.push(element)
   state.stage = element
   say({ type: 'stage' })
+  return () => {
+    state.stages = state.stages.filter((other) => other !== element)
+    state.stage = state.stages[state.stages.length - 1] || null
+    say({ type: 'stage' })
+  }
 }
 
 /** Keeps the scene in step with a page's numbers. `data` may be null while they load. */
@@ -60,13 +67,7 @@ export function Stage(props) {
 }
 export function StageBox({ className = '', children }) {
   const ref = useRef(null)
-  useEffect(() => {
-    const element = ref.current
-    setStage(element)
-    return () => {
-      if (state.stage === element) setStage(null)
-    }
-  }, [])
+  useEffect(() => addStage(ref.current), [])
   return (
     <div
       ref={ref}

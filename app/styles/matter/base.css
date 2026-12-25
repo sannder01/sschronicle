@@ -3,16 +3,6 @@
    (components/matter). The page itself is plain type on a coloured studio backdrop: no
    cards, no glass, no glow. Every space has its own paper, light and one accent; they come
    from components/matter/looks.js as --ml-* (light theme) and --md-* (dark theme). */
-@property --bg {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #dfe1e4;
-}
-@property --accent {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #2540bd;
-}
 :root[data-style='matter'] {
   --radius: 4px;
   --shadow: none;
@@ -31,7 +21,8 @@
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
 }
-/* the two themes read their half of the pair on the element that carries the look */
+/* each theme reads its half of the pair where the pair is set: on <html>, or on the trial page */
+:root[data-style='matter'],
 :root[data-style='matter'] .matter-look {
   --bg: var(--ml-bg);
   --text: #17181b;
@@ -47,11 +38,10 @@
   --site: var(--ml-mark);
   --danger: #b3261e;
   color: var(--text);
-  background: var(--bg);
-  transition:
-    --bg 800ms var(--m-out),
-    --accent 800ms var(--m-out);
+  background-color: var(--bg);
+  transition: background-color 700ms var(--m-out);
 }
+:root[data-style='matter'][data-theme='dark'],
 :root[data-style='matter'][data-theme='dark'] .matter-look {
   --bg: var(--md-bg);
   --text: #f0efec;
@@ -75,6 +65,11 @@
   height: 100dvh;
   z-index: 0;
   pointer-events: none;
+  transition: opacity 260ms;
+}
+.matter-canvas[data-away] {
+  opacity: 0;
+  transition-delay: 240ms;
 }
 .matter-stage {
   pointer-events: none;

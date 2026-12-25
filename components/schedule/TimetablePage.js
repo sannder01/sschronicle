@@ -6,6 +6,7 @@
 // with long free windows drawn as hatched blocks. Today's items can be ticked off per date.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/components/AppContext'
+import { useOpenNew } from '@/components/search'
 import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { api } from '@/lib/client'
@@ -255,6 +256,7 @@ export default function TimetablePage() {
       color: 'accent',
     })
   }
+  useOpenNew(() => newEntry())
 
   if (error) return <ErrorState error={error} onRetry={load} t={t} />
   if (!entries) return <LoadingState />
