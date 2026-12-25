@@ -8,6 +8,7 @@ import { ago } from '../brain/BrainHub'
 import { Button, Input } from '../ui'
 
 const SCRIPT = '/office/office-sync.mjs'
+const PLUGIN = '/office/chronicle-office.zip'
 
 export default function OfficeDevices({ devices, reload }) {
   const { t, language, notify } = useApp(),
@@ -192,16 +193,24 @@ function Steps({ t }) {
         <ol>
           <li>
             {t(
-              'В настройках облачной среды откройте Network secrets и добавьте ключ для адреса ',
-              'In the cloud environment settings open Network secrets and add the key for ',
+              'В настройках облачной среды откройте Network secrets и нажмите Add secret. Адрес: ',
+              'In the cloud environment settings open Network secrets and press Add secret. Website: ',
             )}
             <code>schronicle.vercel.app</code>
+            {t(', тип Bearer, в Value вставьте ключ', ', type Bearer, paste the key into Value')}
           </li>
           <li>
-            {t(
-              'Добавьте плагин Chronicle Office в аккаунт Claude',
-              'Add the Chronicle Office plugin to your Claude account',
-            )}
+            {t('Скачайте плагин ', 'Download the plugin ')}
+            <a href={PLUGIN} download>
+              chronicle-office.zip
+            </a>
+          </li>
+          <li>
+            {t('Загрузите его на странице ', 'Upload it on the ')}
+            <a href="https://claude.ai/customize/plugins" target="_blank" rel="noreferrer">
+              {t('плагинов Claude', 'Claude plugins page')}
+            </a>
+            {t(': Add, затем Upload plugin', ': Add, then Upload plugin')}
           </li>
         </ol>
       </div>

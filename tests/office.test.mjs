@@ -230,3 +230,12 @@ test('the cloud plugin looks only at the event and the tool name', async () => {
   for (const name of await readdir(base))
     assert.ok(!(name + (await readFile(join(base, name), 'utf8'))).includes('SECRET'))
 })
+
+test('the plugin offered on the page is the one in the repository', async () => {
+  const packed = await readFile('public/office/chronicle-office.zip')
+  for (const name of ['.claude-plugin/plugin.json', 'hooks/hooks.json', 'hooks/report.mjs'])
+    assert.ok(
+      packed.includes(await readFile('integrations/chronicle-office/' + name)),
+      name + ' changed: run python scripts/office-plugin.py',
+    )
+})
