@@ -1,6 +1,7 @@
 // The approval screen's answer. Same-origin only (session cookie + Origin check), returns the
 // address to send the browser back to the app.
 import { api, json, readJson } from '@/lib/api'
+import { sectionList } from '@/lib/sections.mjs'
 import { checkAuthorizeRequest, issueCode, redirectWith, OAuthError } from '@/lib/oauth'
 export const dynamic = 'force-dynamic'
 const FIELDS = [
@@ -31,6 +32,9 @@ export const POST = api(async (req, _ctx, { user }) => {
     return json({
       redirect: redirectWith(p.redirect_uri, { error: 'access_denied', state: p.state }),
     })
-  const code = await issueCode(user.id, p, body.computer === true)
+  const code = await issueCode(user.id, p, {
+    canSync: body.computer === true,
+    sections: sectionList(body.sections),
+  })
   return json({ redirect: redirectWith(p.redirect_uri, { code, state: p.state }) })
 })

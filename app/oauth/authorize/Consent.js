@@ -1,9 +1,12 @@
 'use client'
 import { useState } from 'react'
+import SectionChecks from '@/components/SectionChecks'
+import { DEFAULT_SECTIONS } from '@/lib/sections.mjs'
 
 export default function Consent({ params, app, host, user }) {
   const [busy, setBusy] = useState(false),
     [computer, setComputer] = useState(false),
+    [sections, setSections] = useState(DEFAULT_SECTIONS),
     [error, setError] = useState('')
   async function answer(allow) {
     setBusy(true)
@@ -12,7 +15,7 @@ export default function Consent({ params, app, host, user }) {
       const res = await fetch('/api/oauth/authorize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ params, allow, computer }),
+        body: JSON.stringify({ params, allow, computer, sections }),
       })
       const body = await res.json()
       if (!res.ok || !body.redirect) throw new Error(body.error || 'failed')
@@ -34,11 +37,15 @@ export default function Consent({ params, app, host, user }) {
         Аккаунт: <b>{user.name || user.email}</b>
         {user.name && user.email ? <small>{user.email}</small> : null}
       </p>
-      <ul className="consent-list">
-        <li>Читать всё: задачи, заметки, дневник, учёбу, «Мозг» и выгрузку данных</li>
-        <li>Создавать, изменять и удалять записи во всех разделах</li>
-        <li>Не сможет создавать ключи, завершать сеансы и удалить аккаунт</li>
-      </ul>
+      <SectionChecks
+        value={sections}
+        onChange={setSections}
+        legend="Что приложение сможет читать, менять и удалять"
+      />
+      <p className="muted consent-note">
+        Дневник и личная папка закрыты, пока вы сами их не откроете. Создавать ключи, завершать
+        сеансы и удалить аккаунт приложение не сможет.
+      </p>
       <label className="consent-check">
         <input
           type="checkbox"
@@ -70,7 +77,7 @@ export default function Consent({ params, app, host, user }) {
         <button
           type="button"
           className="button button-primary"
-          disabled={busy}
+          disabled={busy || !sections.length}
           onClick={() => answer(true)}
         >
           Разрешить

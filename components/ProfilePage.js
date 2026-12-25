@@ -12,6 +12,9 @@ import { STYLES, PC_ONLY, styleOf } from './styles'
 import { SITES, MOBILE_KEYS } from './sites'
 import { useTasks } from './tasks/TasksContext'
 import { api, clearPrivateCache } from '@/lib/client'
+import { forgetPushCheck, restorePush } from '@/components/push'
+import SectionChecks, { sectionsText } from '@/components/SectionChecks'
+import { DEFAULT_SECTIONS, SECTIONS } from '@/lib/sections.mjs'
 
 export default function ProfilePage() {
   const {
@@ -33,6 +36,9 @@ export default function ProfilePage() {
     [confirm, setConfirm] = useState(null),
     [confirmation, setConfirmation] = useState(''),
     [reauth, setReauth] = useState(false),
+    [dropApps, setDropApps] = useState(false),
+    // a new key reads the lists of connections again
+    [appsKey, setAppsKey] = useState(0),
     [telegramLink, setTelegramLink] = useState(null)
   useEffect(() => {
     setName(user.name || '')
@@ -94,9 +100,13 @@ export default function ProfilePage() {
     setError('')
     try {
       if (confirm === 'sessions') {
-        await api('/api/profile/sessions', { method: 'DELETE' })
+        await api('/api/profile/sessions' + (dropApps ? '?ai_apps=1' : ''), { method: 'DELETE' })
         notify(t('Другие сеансы завершены', 'Other sessions signed out'))
         setConfirm(null)
+        if (dropApps) setAppsKey((n) => n + 1)
+        // reminders stay on here even if this device was saved without its session
+        forgetPushCheck()
+        restorePush(user.id).catch(() => {})
       } else if (confirm === 'account') {
         await api('/api/profile/account', { method: 'DELETE', body: { confirmation } })
         await logout()
@@ -166,6 +176,7 @@ export default function ProfilePage() {
     setConfirmation('')
     setError('')
     setReauth(false)
+    setDropApps(false)
   }
   if (!profile)
     return profileError ? (
@@ -525,8 +536,8 @@ export default function ProfilePage() {
               </p>
             )}
           </section>
-          <AIAppsPanel t={t} />
-          <ChatGPTPanel t={t} />
+          <AIAppsPanel key={'apps' + appsKey} t={t} />
+          <ChatGPTPanel key={'gpt' + appsKey} t={t} />
           <AiKeyPanel t={t} />
           <section className="panel settings-panel">
             <h2>{t('Вход и безопасность', 'Sign-in & security')}</h2>
@@ -591,14 +602,29 @@ export default function ProfilePage() {
                 )
               : confirm === 'sessions'
                 ? t(
-                    'Этот сеанс останется активным. Остальные устройства потребуют повторного входа.',
-                    'This session will stay active. Your other devices will require sign-in again.',
+                    'Этот сеанс останется активным. Остальные устройства потребуют повторного входа, напоминания на них перестанут приходить.',
+                    'This session will stay active. Your other devices will require sign-in again, and reminders will stop on them.',
                   )
                 : t(
-                    'Приватные кэши и несинхронизированные черновики на этом устройстве будут очищены. Убедитесь, что заметки сохранены.',
-                    'Private caches and unsynced drafts on this device will be cleared. Make sure your notes have been saved.',
+                    'Приватные кэши и несинхронизированные черновики на этом устройстве будут очищены, напоминания на нём перестанут приходить. Убедитесь, что заметки сохранены.',
+                    'Private caches and unsynced drafts on this device will be cleared, and reminders will stop here. Make sure your notes have been saved.',
                   )}
           </p>
+          {confirm === 'sessions' && (
+            <label className="ai-check">
+              <input
+                type="checkbox"
+                checked={dropApps}
+                onChange={(e) => setDropApps(e.target.checked)}
+              />
+              <span>
+                {t(
+                  'Отключить и все ИИ-приложения с ключами. Отметьте, если в аккаунт мог зайти чужой: потом их нужно подключить заново, и синхронизацию на компьютере тоже',
+                  'Disconnect all AI apps and keys too. Tick this if someone else may have been in your account: you will have to connect them again, the sync on your computer included',
+                )}
+              </span>
+            </label>
+          )}
           {confirm === 'account' && (
             <label className="field">
               {t('Подтверждение', 'Confirmation')}
@@ -688,6 +714,9 @@ function AIAppsPanel({ t }) {
     [keyName, setKeyName] = useState(''),
     [readOnly, setReadOnly] = useState(false),
     [computer, setComputer] = useState(false),
+    [sections, setSections] = useState(DEFAULT_SECTIONS),
+    // the connection being changed: { id, sections, computer }
+    [editing, setEditing] = useState(null),
     [made, setMade] = useState(null),
     [error, setError] = useState(''),
     [origin, setOrigin] = useState('')
@@ -724,6 +753,7 @@ function AIAppsPanel({ t }) {
           name: keyName || t('ИИ-агент', 'AI agent'),
           read_only: readOnly,
           computer: computer && !readOnly,
+          sections,
         },
       })
       setMade({ ...r, prompt: agentPrompt(url, r.key) })
@@ -735,6 +765,18 @@ function AIAppsPanel({ t }) {
           ? t('Слишком много ключей: отключите ненужные', 'Too many keys: disconnect unused ones')
           : t('Не удалось создать ключ', 'Could not create a key'),
       )
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function saveSections() {
+    setBusy(true)
+    setError('')
+    try {
+      setApps(await api('/api/profile/ai-apps', { method: 'PATCH', body: editing }))
+      setEditing(null)
+    } catch {
+      setError(t('Не удалось сохранить доступ', 'Could not save the access'))
     } finally {
       setBusy(false)
     }
@@ -753,8 +795,8 @@ function AIAppsPanel({ t }) {
       <h2>{t('ИИ-приложения', 'AI apps')}</h2>
       <p>
         {t(
-          'Скопируйте промпт и вставьте своему ИИ-агенту (Claude Code, Codex и др.): он подключит Chronicle сам и получит доступ ко всем разделам: задачи, заметки, дневник, учёба, «Мозг».',
-          'Copy a prompt and paste it to your AI agent (Claude Code, Codex…): it connects Chronicle by itself and gets access to every section: tasks, notes, diary, learning, Brain.',
+          'Скопируйте промпт и вставьте своему ИИ-агенту (Claude Code, Codex и др.): он подключит Chronicle сам. Какие разделы ему видны, выбираете вы: дневник и личная папка me сначала закрыты.',
+          'Copy a prompt and paste it to your AI agent (Claude Code, Codex…): it connects Chronicle by itself. You choose the sections it sees: the diary and the personal folder me start closed.',
         )}
       </p>
       <div className="ai-choices">
@@ -818,14 +860,24 @@ function AIAppsPanel({ t }) {
               type="checkbox"
               checked={computer && !readOnly}
               disabled={readOnly}
-              onChange={(e) => setComputer(e.target.checked)}
+              onChange={(e) => {
+                setComputer(e.target.checked)
+                // the sync script keeps these files whole, the personal folder too
+                setSections(e.target.checked ? SECTIONS : DEFAULT_SECTIONS)
+              }}
             />
             {t(
               'Ключ для моего компьютера (может менять CLAUDE.md и «Мозг»)',
               'Key for my own computer (can change CLAUDE.md and Brain)',
             )}
           </label>
-          <Button variant="primary" disabled={busy} onClick={makeKey}>
+          <SectionChecks
+            value={sections}
+            onChange={setSections}
+            legend={t('Какие разделы откроет ключ', 'Sections this key opens')}
+            language={t(0, 1)}
+          />
+          <Button variant="primary" disabled={busy || !sections.length} onClick={makeKey}>
             {t('Создать и показать промпт', 'Create and show the prompt')}
           </Button>
         </div>
@@ -898,10 +950,55 @@ function AIAppsPanel({ t }) {
                     ? t('Был активен ', 'Last used ') + new Date(a.last_used_at).toLocaleString()
                     : t('Ещё не использовался', 'Not used yet')}
                 </small>
+                <small>
+                  {t('Видит: ', 'Sees: ')}
+                  {sectionsText(a.sections, t(0, 1))}
+                </small>
               </span>
-              <Button disabled={busy} onClick={() => revoke(a.grant_id)}>
-                {t('Отключить', 'Disconnect')}
-              </Button>
+              <span className="ai-app-actions">
+                <Button
+                  disabled={busy}
+                  aria-expanded={editing?.id === a.grant_id}
+                  onClick={() =>
+                    setEditing(
+                      editing?.id === a.grant_id
+                        ? null
+                        : { id: a.grant_id, sections: a.sections, computer: Boolean(a.computer) },
+                    )
+                  }
+                >
+                  {t('Доступ', 'Access')}
+                </Button>
+                <Button disabled={busy} onClick={() => revoke(a.grant_id)}>
+                  {t('Отключить', 'Disconnect')}
+                </Button>
+              </span>
+              {editing?.id === a.grant_id && (
+                <div className="ai-app-edit">
+                  <SectionChecks
+                    value={editing.sections}
+                    onChange={(next) => setEditing({ ...editing, sections: next })}
+                    legend={t('Что видно этому подключению', 'What this connection sees')}
+                    language={t(0, 1)}
+                  />
+                  {!a.read_only && (
+                    <label className="ai-check">
+                      <input
+                        type="checkbox"
+                        checked={editing.computer}
+                        onChange={(e) => setEditing({ ...editing, computer: e.target.checked })}
+                      />
+                      {t(
+                        'Может менять CLAUDE.md и «Мозг» (нужно только вашему компьютеру)',
+                        'Can change CLAUDE.md and Brain (only your own computer needs it)',
+                      )}
+                    </label>
+                  )}
+                  <Button variant="primary" disabled={busy} onClick={saveSections}>
+                    {t('Сохранить доступ', 'Save access')}
+                  </Button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -5,7 +5,7 @@ test.beforeEach(async ({ context }) => login(context))
 
 const fakeSub = (n) => ({
   subscription: {
-    endpoint: `https://push.example.invalid/${n}-${Date.now()}`,
+    endpoint: `https://no-such-host-${n}.notify.windows.com/w/?token=${Date.now()}`,
     keys: {
       // a valid P-256 public key and a 16-byte auth secret, both base64url
       p256dh:
@@ -33,7 +33,13 @@ test('push API: subscribe, prefs, test send, privacy, cron', async ({ playwright
   after = await call(api, '/api/push', 'POST', sub, 201)
   expect(after.devices.length).toBe(count)
 
-  await call(api, '/api/push', 'POST', { subscription: { endpoint: 'http://x', keys: {} } }, 400)
+  for (const endpoint of [
+    'http://x',
+    'https://push.example.invalid/a',
+    'https://169.254.169.254/latest',
+    'https://fcm.googleapis.com.example.invalid/a',
+  ])
+    await call(api, '/api/push', 'POST', { subscription: { ...sub.subscription, endpoint } }, 400)
   await call(api, '/api/push', 'PATCH', { digest_time: '25:00' }, 400)
   const prefs = await call(api, '/api/push', 'PATCH', { digest_time: '06:45', deadline_1h: false })
   expect(prefs.prefs).toMatchObject({
@@ -247,7 +253,7 @@ test('a push subscription the browser dropped comes back, one turned off does no
           return endpoint ? make(endpoint) : null
         },
         subscribe: async () => {
-          const endpoint = `https://push.example.invalid/${Math.random()}`
+          const endpoint = `https://no-such-host.notify.windows.com/w/?token=${Math.random()}`
           localStorage.setItem('push-fake', endpoint)
           return make(endpoint)
         },

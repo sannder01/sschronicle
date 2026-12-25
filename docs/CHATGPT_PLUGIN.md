@@ -35,6 +35,24 @@ permission (`oauth_tokens.can_sync`, migration 031): the box «Ключ для �
 is made, or the box on the approval screen. Without it these are readable, and writes answer 403
 `SYNC_NOT_ALLOWED`. The sync script (scripts/chronicle-sync.mjs) needs a key with that box ticked.
 
+### Sections
+
+Every connection has a list of sections (`oauth_tokens.sections`, migration 032, `lib/sections.mjs`):
+tasks, schedule, habits, notes, learning, lab, brain, diary and `me` (the folder `me/` of Brain). The
+user ticks them on the approval screen, when a key is made, and later in Profile → «ИИ-приложения» →
+«Доступ»; a change applies to the next request. The diary and `me` start unticked. A closed section
+answers 403 `SECTION_CLOSED`, its MCP tools are not listed. **A new API route must be added to `RULES`
+in `lib/sections.mjs`: a route that is not there is open only to connections with every section.**
+
+### Files the computers pull
+
+`scripts/chronicle-sync.mjs` signs CLAUDE.md and Brain files with a key that stays on the user's
+computers (`~/.claude/chronicle-sign.key`, copied to a second computer by hand). The site only keeps
+the signatures (`computer_signatures`, `/api/brain/signatures`). A text without a valid one, which
+includes everything edited on the site and `team.md`, waits in `~/.claude/chronicle-waiting` until
+the user says yes: `node chronicle-sync.mjs approve <code>`. `resolve` and `resolve-brain <path>` put
+the computer's version back on the site.
+
 ### Full control
 
 Besides tasks/notes/folders, the MCP server offers the timetable tools (`list_timetable`,

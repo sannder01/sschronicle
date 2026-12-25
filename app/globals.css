@@ -2827,13 +2827,33 @@ input[type='checkbox']:active {
 .consent-user small {
   color: var(--muted);
 }
-.consent-list {
-  margin: 18px 0;
-  padding: 14px 16px 14px 34px;
+.section-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px 14px;
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 0;
   border-radius: 14px;
   background: var(--surface-2);
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.35;
+}
+.section-checks legend {
+  float: left;
+  grid-column: 1 / -1;
+  padding: 0;
+  font-weight: 600;
+}
+.section-checks label,
+.ai-key-form .section-checks label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.section-checks input {
+  flex: none;
+  margin-top: 2px;
 }
 .consent-check {
   display: flex;
@@ -2853,6 +2873,7 @@ input[type='checkbox']:active {
   color: var(--muted);
 }
 .consent-note {
+  margin-bottom: 14px;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -2907,6 +2928,41 @@ input[type='checkbox']:active {
 .ai-apps-list li > span {
   display: grid;
   min-width: 0;
+}
+.ai-apps-list li > .ai-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.ai-apps-list li {
+  flex-wrap: wrap;
+}
+.ai-apps-list li > span:first-child {
+  flex: 1 1 220px;
+}
+.ai-app-edit {
+  flex: 1 0 100%;
+}
+.ai-app-edit .section-checks,
+.ai-key-form .section-checks {
+  margin: 4px 0 10px;
+  padding: 0;
+}
+.ai-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ai-check input {
+  flex: none;
+  margin-top: 3px;
+}
+.ai-app-edit .ai-check {
+  margin-bottom: 10px;
+  font-size: 13px;
 }
 .ai-apps-list small {
   color: var(--muted);

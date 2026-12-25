@@ -219,7 +219,7 @@
 :root[data-style='terminal'] .consent-logo {
   border-radius: 0;
 }
-:root[data-style='terminal'] .consent-list {
+:root[data-style='terminal'] .section-checks {
   border-radius: 0;
 }
 :root[data-style='terminal'] .ai-url code {

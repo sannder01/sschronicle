@@ -1,3 +1,4 @@
+import { headers } from 'next/headers'
 import './globals.css'
 import './styles/picker.css'
 import './styles/vivid.css'
@@ -45,11 +46,18 @@ export const viewport = {
 // Paint the system theme before React loads, so dark mode never flashes white.
 // Signed-in pages then apply the theme saved in the profile.
 const themeScript = `try{var d=document.documentElement;if(!d.dataset.theme)d.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){}`
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // reading it also makes every page dynamic: a page built in advance has no nonce
+  const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
     <html lang="ru" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* the browser hides the nonce from scripts, so React sees a different one */}
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
       </head>
       <body>
         <Providers>{children}</Providers>
