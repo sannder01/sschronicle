@@ -1,0 +1,8 @@
+{
+  "name": "chronicle-office",
+  "version": "1.0.0",
+  "description": "Shows Claude's cloud sessions in the office on Chronicle. Sends only a random number, the state and the kind of action. No texts, names or paths, and no tokens spent.",
+  "author": { "name": "sannder01", "url": "https://github.com/sannder01" },
+  "homepage": "https://schronicle.vercel.app/app/office",
+  "license": "MIT"
+}

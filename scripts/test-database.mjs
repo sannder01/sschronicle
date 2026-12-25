@@ -57,6 +57,8 @@ try {
     'brain_files',
     'brain_devices',
     'brain_teams',
+    'office_devices',
+    'office_agents',
   ]
   for (const table of expected)
     assert.equal(
