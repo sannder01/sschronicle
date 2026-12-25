@@ -1,0 +1,79 @@
+'use client'
+// The quiet line between the pages and the scene. Pages say what they have in numbers, types
+// and dates (never texts); the scene listens. In the other styles nobody listens and nothing
+// here loads three.js.
+import { useEffect, useRef } from 'react'
+import { useApp } from '../AppContext'
+
+const state = { data: {}, stage: null, section: null, highlight: 0 }
+const listeners = new Set()
+const say = (event) => listeners.forEach((listener) => listener(event))
+
+export const matterState = () => state
+export function listen(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+/** What a space is made of now: tell('tasks', { tasks: [...], done: 3 }) */
+export function tell(section, data) {
+  state.data[section] = data
+  say({ type: 'data', section })
+}
+/** Lifts one group of cubes: the row under the pointer. 0 lets it down. */
+export function highlight(group) {
+  if (state.highlight === (group || 0)) return
+  state.highlight = group || 0
+  say({ type: 'highlight' })
+}
+/** The scene turns to another space before its page has even arrived. */
+export function headFor(section) {
+  say({ type: 'head', section })
+}
+export function stir(amount) {
+  say({ type: 'stir', amount })
+}
+/** Another form for a while, over whatever the page shows: the focus timer, the sleeping cat. */
+export function overlay(name, data) {
+  state.overlay = name ? { name, data } : null
+  say({ type: 'overlay' })
+}
+export function setStage(element) {
+  state.stage = element
+  say({ type: 'stage' })
+}
+
+/** Keeps the scene in step with a page's numbers. `data` may be null while they load. */
+export function useMatterData(section, data) {
+  const json = data ? JSON.stringify(data) : null
+  useEffect(() => {
+    if (json) tell(section, JSON.parse(json))
+  }, [section, json])
+}
+
+/**
+ * The place on a page where the form stands. An empty box laid out by CSS; the scene draws
+ * itself exactly there, behind the page. Only the matter style has it.
+ */
+export function Stage(props) {
+  const { style } = useApp() || {}
+  return style === 'matter' ? <StageBox {...props} /> : null
+}
+export function StageBox({ className = '', children }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const element = ref.current
+    setStage(element)
+    return () => {
+      if (state.stage === element) setStage(null)
+    }
+  }, [])
+  return (
+    <div
+      ref={ref}
+      className={`matter-stage ${className}`}
+      aria-hidden={children ? undefined : true}
+    >
+      {children}
+    </div>
+  )
+}

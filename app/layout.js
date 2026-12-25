@@ -5,6 +5,7 @@ import './styles/plain-auto.css'
 import './styles/plain.css'
 import './styles/terminal-auto.css'
 import './styles/terminal.css'
+import './styles/matter/base.css'
 // the terminal style's font (OFL); browsers fetch the files only when that style uses them
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/700.css'
@@ -12,6 +13,8 @@ import '@fontsource/jetbrains-mono/700.css'
 import '@fontsource-variable/inter-tight'
 import '@fontsource/playfair-display/cyrillic-600-italic.css'
 import '@fontsource/playfair-display/latin-600-italic.css'
+// the matter style's one typeface (OFL), fetched only when matter shows it
+import '@fontsource-variable/geologica'
 import Providers from '@/components/Providers'
 export const metadata = {
   title: { default: 'Chronicle — Ваш личный ритм', template: '%s · Chronicle' },
