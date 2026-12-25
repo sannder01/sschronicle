@@ -198,8 +198,3 @@
     justify-content: flex-start;
   }
 }
-:root[data-style='terminal'] .office-stage canvas,
-:root[data-style='terminal'] .office-tip,
-:root[data-style='terminal'] .office-people button {
-  border-radius: 0;
-}
