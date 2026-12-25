@@ -23,6 +23,8 @@ Free components used in Chronicle's interface. All of them are free to use; noth
 | `beui/FilmStrip.jsx`, `.css` | [beUI](https://beui.dev) - Timeline | MIT | redrawn as a film strip: equal frames on one moving film with sprocket holes, no years, ruler or cables; ported from TS + Tailwind to JSX + CSS; follows the app's own motion setting |
 | `beui/RulerSlider.jsx`, `.css` | beUI - Range Slider, ruler | MIT | ported from TS + Tailwind to JSX + CSS, whole steps only, a `readOnly` mode that shows a running value, no sound or readout |
 | `@fontsource/jetbrains-mono` (npm) | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) via [Fontsource](https://fontsource.org) | SIL Open Font License 1.1 | none; the terminal style's font |
+| `@fontsource-variable/geologica` (npm) | [Geologica](https://github.com/googlefonts/geologica) by Monokrom Skriftforlag via Fontsource | SIL Open Font License 1.1 | none; the matter style's font |
+| `three` (npm) | [three.js](https://threejs.org) | MIT | none; draws the matter style's scene, `RoundedBoxGeometry` comes from its examples |
 | `@google/model-viewer` (npm) | [model-viewer](https://modelviewer.dev) by Google, with [three.js](https://threejs.org) (MIT) | Apache-2.0 | none; shows the rank relics on the progress page. The relics themselves are made in Blender by `scripts/blender/rank_relics.py` |
 
 ## React Bits — MIT + Commons Clause
