@@ -1,0 +1,177 @@
+/* ---------- Matter: Calendar. The month on paper, and the same month as a model of a town ---------- */
+:root[data-style='matter'] .calendar-page {
+  max-width: none;
+}
+:root[data-style='matter'] .calendar-layout {
+  grid-template: auto 1fr / minmax(0, 1.28fr) minmax(0, 1fr);
+  gap: 0 clamp(24px, 4vw, 72px);
+}
+.calendar-stage {
+  grid-area: 1 / 2;
+  height: min(46vh, 470px);
+  margin: calc(clamp(20px, 3.6vh, 40px) * -1) calc(var(--m-gap) * -0.5) 0 0;
+}
+:root[data-style='matter'] .calendar-layout > .panel:not(.calendar-agenda) {
+  grid-area: 1 / 1 / span 2;
+}
+:root[data-style='matter'] .calendar-agenda {
+  grid-area: 2 / 2;
+  overflow: visible;
+}
+:root[data-style='matter'] .calendar-toolbar {
+  padding: 0 0 8px;
+}
+:root[data-style='matter'] .calendar-toolbar h2::first-letter {
+  text-transform: uppercase;
+}
+:root[data-style='matter'] .calendar-toolbar h2 {
+  font-size: 26px;
+  font-weight: 330;
+  letter-spacing: -0.03em;
+}
+:root[data-style='matter'] .calendar-grid {
+  gap: 0;
+  padding: 0;
+}
+:root[data-style='matter'] .calendar-weekday {
+  padding: 10px 8px;
+  font-size: 13.5px;
+  text-align: left;
+}
+:root[data-style='matter'] .calendar-day {
+  min-height: clamp(84px, 11.4vh, 118px);
+  padding: 8px;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+}
+:root[data-style='matter'] .calendar-day:hover {
+  background: var(--m-hover);
+}
+:root[data-style='matter'] .calendar-day.selected {
+  box-shadow: inset 0 3px 0 var(--mark);
+}
+:root[data-style='matter'] .calendar-day.is-over {
+  background: color-mix(in srgb, var(--mark) 20%, transparent);
+}
+:root[data-style='matter'] .calendar-number {
+  min-width: 26px;
+  height: 26px;
+  margin-left: -5px;
+  border-radius: 3px;
+  font-size: 17px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .calendar-day.today .calendar-number {
+  background: var(--mark);
+  color: #fff;
+  font-weight: 500;
+}
+:root[data-style='matter'][data-theme='dark'] .calendar-day.today .calendar-number {
+  color: #14160a;
+}
+:root[data-style='matter'] .calendar-chip {
+  padding: 1px 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 12.5px;
+}
+:root[data-style='matter'] .calendar-chip.is-high {
+  color: var(--accent);
+  font-weight: 500;
+}
+:root[data-style='matter'] .calendar-chip.is-done {
+  color: var(--muted);
+}
+:root[data-style='matter'] .calendar-rest {
+  padding: 0;
+}
+:root[data-style='matter'] .calendar-dots i {
+  border-radius: 1px;
+  background: var(--mark);
+}
+:root[data-style='matter'] .calendar-agenda .panel-heading {
+  padding: 12px 0 14px;
+}
+:root[data-style='matter'] .calendar-agenda .panel-heading h2 {
+  font-size: 26px;
+  font-weight: 330;
+  letter-spacing: -0.03em;
+}
+:root[data-style='matter'] .count-badge {
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+}
+:root[data-style='matter'] .calendar-entries {
+  padding: 0;
+}
+:root[data-style='matter'] .calendar-entries li {
+  min-height: 48px;
+  align-items: center;
+  border-top: 1px solid var(--m-line);
+  font-size: 16px;
+}
+:root[data-style='matter'] .calendar-entries time {
+  width: 104px;
+  font-size: 14px;
+}
+:root[data-style='matter'] .add-task-inline {
+  min-height: 52px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 450;
+}
+@media (max-width: 860px) {
+  :root[data-style='matter'] .calendar-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+  }
+  .calendar-stage {
+    order: -1;
+    height: 25vh;
+    margin: -8px 0 0;
+  }
+  :root[data-style='matter'] .calendar-page > .page-header .button-primary {
+    display: none;
+  }
+  :root[data-style='matter'] .calendar-page > .page-header {
+    align-items: center;
+    flex-direction: row;
+    margin-bottom: 8px;
+  }
+  :root[data-style='matter'] .calendar-toolbar {
+    flex-wrap: nowrap;
+  }
+  :root[data-style='matter'] .calendar-toolbar h2 {
+    font-size: 22px;
+  }
+  :root[data-style='matter'] .calendar-toolbar .row {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  :root[data-style='matter'] .calendar-toolbar .button {
+    padding: 0 10px;
+  }
+  :root[data-style='matter'] .calendar-day {
+    min-height: 56px;
+    align-items: center;
+    padding: 6px 2px;
+  }
+  :root[data-style='matter'] .calendar-weekday {
+    padding: 8px 0;
+    text-align: center;
+  }
+  :root[data-style='matter'] .calendar-number {
+    margin: 0;
+  }
+}

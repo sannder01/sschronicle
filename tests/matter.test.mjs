@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { FORMS } from '../components/matter/forms/index.js'
+import { SAMPLES as SHOWN } from '../components/matter/forms/samples.js'
+import { boardRows, habitWave, monthRelief } from '../components/matter/numbers.js'
 import { LOOKS, lookFor } from '../components/matter/looks.js'
 
 // invented numbers, the kind each space passes to the scene
@@ -18,12 +20,25 @@ export const SAMPLES = {
       done: 40,
     },
   ],
+  habits: [
+    { days: [], now: 0 },
+    { days: [null, 0, 1, 0.5], now: 0.5 },
+    { days: Array(60).fill(1), now: 1, narrow: true },
+  ],
+  schedule: [
+    { rows: [{ text: '04:07', hot: true }] },
+    { rows: [{ text: '23:59' }, { text: '47:59', hot: true }], narrow: true },
+    { rows: [{ text: '08:00' }, { text: '6', hot: true }] },
+  ],
+  calendar: [
+    { days: Array.from({ length: 42 }, (_, i) => ({ load: i * 3, today: i === 9, out: i > 36 })) },
+  ],
   focus: [{}, { total: 1500, left: 0 }, { total: 5700, left: 5700 }, { total: 300, left: 12 }],
 }
 
 for (const [name, shape] of Object.entries(FORMS))
   test(`matter: the form "${name}" always uses exactly the cubes it is given`, () => {
-    for (const data of SAMPLES[name] || [{}])
+    for (const data of [{}, SHOWN[name] || {}, ...(SAMPLES[name] || [])])
       for (const count of [900, 1500, 4000]) {
         const form = shape.build(count, data)
         assert.equal(form.count, count)
@@ -53,6 +68,47 @@ test('matter: one second moves one cube of the hourglass', () => {
 test('matter: the crystal grows with the records', () => {
   const size = (records) => FORMS.home.build(4000, { records, today: 0 }).fitTo
   assert.ok(size(3000) > size(1200) && size(1200) > size(300))
+})
+
+test('matter: a habit day is the share that was kept, a day off is not a miss', () => {
+  const habit = (days, logs, start = '2026-01-01') => ({
+    today: '2026-03-15', // a Sunday
+    start_date: start,
+    frequency: days ? 'custom' : 'daily',
+    days,
+    logs: logs.map((logged_at) => ({ logged_at, completed: true })),
+  })
+  const { days, now } = habitWave(
+    [habit(null, ['2026-03-13', '2026-03-15']), habit([0, 1, 2, 3, 4], ['2026-03-13'])],
+    4,
+  )
+  assert.deepEqual(days, [0, 1, 0, 1])
+  assert.equal(now, 1)
+  assert.deepEqual(habitWave([habit([0], [])], 2).days, [null, null])
+  assert.deepEqual(habitWave([habit(null, [], '2026-03-15')], 3).days, [null, null, 0])
+  assert.deepEqual(habitWave([]), { days: [], now: 0 })
+})
+
+test('matter: the station board counts to the next start', () => {
+  const texts = (...args) => boardRows(...args).map((row) => row.text)
+  assert.deepEqual(texts({ start_min: 645 }, 0, 484), ['10:45', '2:41'])
+  assert.deepEqual(texts({ start_min: 540 }, 1, 1380), ['09:00', '10:00'])
+  assert.deepEqual(texts({ start_min: 540 }, 3, 60), ['09:00', '3'])
+  assert.deepEqual(texts(undefined, 0, 247), ['04:07'])
+})
+
+test('matter: the relief gets loads and dates only, no titles', () => {
+  const shape = monthRelief(['2026-02-28', '2026-03-01'], {
+    month: '2026-03-01',
+    today: '2026-03-01',
+    tasksOn: (day) =>
+      day === '2026-03-01' ? [{ title: 'x' }, { title: 'y', completed: true }] : [],
+    entriesOn: () => 0,
+  })
+  assert.deepEqual(shape.days, [
+    { load: 0, out: true, today: false },
+    { load: 1.3, out: false, today: true },
+  ])
 })
 
 // WCAG contrast of the words on every space's paper

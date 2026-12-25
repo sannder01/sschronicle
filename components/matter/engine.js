@@ -637,6 +637,8 @@ export class Matter {
       for (let i = 0; i < n; i++) order[i] = i
       return order
     }
+    // a form whose cubes never change places: each one stays itself
+    if (same && next.keep && this.form.keep && this.form.order.length === n) return this.form.order
     if (same && this.slots?.length === n) {
       const wanted = new Map()
       for (let i = 0; i < n; i++) {
@@ -742,7 +744,9 @@ export class Matter {
         depth = x * forward[0] + y * forward[1] + z * forward[2],
         side = Math.abs(x * right[0] + y * right[1] + z * right[2]) + rx,
         high = Math.abs(x * up[0] + y * up[1] + z * up[2]) + ry
-      distance = Math.max(distance, depth + side / (tan * shareW), depth + high / (tan * shareH))
+      // 'wide': fills the stage from side to side, a tall screen may cut its ends
+      if (view.fit !== 'wide') distance = Math.max(distance, depth + side / (tan * shareW))
+      distance = Math.max(distance, depth + high / (tan * shareH))
     }
     return {
       yaw: view.yaw,

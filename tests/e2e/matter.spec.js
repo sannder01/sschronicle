@@ -92,6 +92,71 @@ test('“+” adds a task from anywhere, Home shows it and marks it done', async
   expect(errors).toEqual([])
 })
 
+test('habits, schedule and calendar work under their forms', async ({ page, playwright }) => {
+  const errors = watch(page)
+  const api = await client(playwright, 'b')
+  const name = unique('Привычка волны')
+  const habit = await call(api, '/api/habits', 'POST', { name, frequency: 'daily' }, 201)
+  await page.goto('/app/habits')
+  const mark = page.getByRole('button', { name: `Выполнить: ${name}` })
+  await mark.click()
+  await expect(page.getByRole('button', { name: `Отменить: ${name}` })).toBeVisible()
+  await expect(page.locator('.habits-stage')).toBeVisible()
+
+  const title = unique('Дело на табло')
+  const entries = await call(
+    api,
+    '/api/timetable',
+    'POST',
+    {
+      title,
+      kind: 'study',
+      start_min: 600,
+      end_min: 660,
+      room: '7',
+      weekdays: [1, 2, 3, 4, 5, 6, 7],
+    },
+    201,
+  )
+  await page.goto('/app/schedule')
+  // the words under the board say what its digits are about
+  await expect(page.locator('.tt-board-note')).toContainText(title)
+  await expect(page.locator('.tt-board-note')).toContainText('до начала')
+
+  await page.goto('/app/calendar')
+  await expect(page.locator('.calendar-stage')).toBeVisible()
+  await page.locator('.calendar-day:not(.outside) .calendar-open').first().click()
+  await expect(page).toHaveURL(/date=\d{4}-\d\d-01$/)
+
+  await call(api, `/api/habits/${habit.id}`, 'DELETE')
+  for (const entry of [entries].flat()) await call(api, `/api/timetable/${entry.id}`, 'DELETE')
+  await api.dispose()
+  expect(errors).toEqual([])
+})
+
+test('the focus timer takes the whole screen and keeps running behind the page', async ({
+  page,
+}) => {
+  const errors = watch(page)
+  await page.goto('/app/tasks')
+  await page.getByRole('button', { name: 'Таймер фокуса' }).click()
+  const over = page.getByRole('dialog', { name: 'Фокус' })
+  await expect(over.getByRole('timer')).toContainText('25:00')
+  await over.getByRole('radio', { name: '15' }).click()
+  await over.getByRole('button', { name: 'Начать' }).click()
+  await expect(over.getByRole('timer')).toContainText('14:5')
+  // one canvas still, the page under it is hidden and comes back
+  await expect(page.locator('canvas.matter-canvas')).toHaveCount(1)
+  await expect(page.locator('.main-content')).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(over).toHaveCount(0)
+  await expect(page.locator('.main-content')).toBeVisible()
+  await page.getByRole('button', { name: /^Фокус: 14:/ }).click()
+  await over.getByRole('button', { name: 'Сбросить' }).click()
+  await expect(over.getByRole('timer')).toContainText('15:00')
+  expect(errors).toEqual([])
+})
+
 test('the other styles never download the scene', async ({ page, playwright }) => {
   const api = await client(playwright, 'b')
   await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft' } })

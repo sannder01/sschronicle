@@ -28,7 +28,8 @@
 }
 
 /* ---------- Headings ---------- */
-:root[data-style='matter'] :is(h1, .app-shell .page-header h1) {
+:root[data-style='matter'] h1,
+:root[data-style='matter'] .app-shell h1 {
   font-size: clamp(38px, 4.6vw, 68px);
   font-weight: 280;
   line-height: 1.02;

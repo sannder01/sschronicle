@@ -2,7 +2,7 @@
 // The quiet line between the pages and the scene. Pages say what they have in numbers, types
 // and dates (never texts); the scene listens. In the other styles nobody listens and nothing
 // here loads three.js.
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../AppContext'
 
 const state = { data: {}, stage: null, stages: [], highlight: 0, overlay: null }
@@ -77,4 +77,17 @@ export function StageBox({ className = '', children }) {
       {children}
     </div>
   )
+}
+
+/** A phone held upright: some forms are laid out differently there. */
+export function useNarrow() {
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    const media = matchMedia('(max-width: 860px)'),
+      read = () => setNarrow(media.matches)
+    read()
+    media.addEventListener('change', read)
+    return () => media.removeEventListener('change', read)
+  }, [])
+  return narrow
 }

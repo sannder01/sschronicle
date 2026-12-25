@@ -9,6 +9,8 @@ import { plural } from './plural'
 import TaskEditor from './tasks/TaskEditor'
 import TaskRow from './tasks/TaskRow'
 import CalendarFeeds from './CalendarFeeds'
+import { highlight, Stage, useMatterData } from './matter/store'
+import { monthRelief } from './matter/numbers'
 import { api } from '@/lib/client'
 import { addDays, todayInZone, validDate, weekday, displayDate } from '@/lib/dates'
 
@@ -55,6 +57,23 @@ export default function CalendarPage() {
   const entriesOn = (day) => timetable.filter((entry) => entry.weekday === weekday(day) + 1)
   const dayTasks = byDay.get(selected) || [],
     dayEntries = entriesOn(selected)
+  useMatterData(
+    'calendar',
+    loading
+      ? null
+      : monthRelief(days, {
+          month,
+          today,
+          tasksOn: (day) => byDay.get(day) || [],
+          entriesOn: (day) => entriesOn(day).length,
+        }),
+  )
+  // the block of the chosen day stands out of the relief, or of the one under the pointer
+  const chosen = days.indexOf(selected) + 1
+  useEffect(() => {
+    highlight(chosen)
+    return () => highlight(0)
+  }, [chosen])
   async function drop(day) {
     const task = dragged
     setDragged(null)
@@ -77,7 +96,7 @@ export default function CalendarPage() {
     if (day.slice(0, 7) !== month.slice(0, 7)) setMonth(day.slice(0, 7) + '-01')
   }
   return (
-    <div className="page">
+    <div className="page calendar-page">
       <header className="page-header">
         <div>
           <h1>{t('Календарь', 'Calendar')}</h1>
@@ -95,6 +114,7 @@ export default function CalendarPage() {
       </header>
       <CalendarFeeds open={feedsOpen} onClose={() => setFeedsOpen(false)} onImported={reload} />
       <div className="calendar-layout">
+        <Stage className="calendar-stage" />
         <section className="panel">
           <div className="calendar-toolbar">
             <h2>
@@ -120,7 +140,7 @@ export default function CalendarPage() {
               </Button>
             </div>
           </div>
-          <div className="calendar-grid">
+          <div className="calendar-grid" onPointerLeave={() => highlight(chosen)}>
             {(language === 'ru'
               ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
               : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -129,13 +149,14 @@ export default function CalendarPage() {
                 {label}
               </div>
             ))}
-            {days.map((day) => {
+            {days.map((day, place) => {
               const list = byDay.get(day) || [],
                 classes = entriesOn(day).filter((entry) => entry.kind === 'study').length
               return (
                 <div
                   key={day}
                   className={`calendar-day ${day === selected ? 'selected' : ''} ${day === today ? 'today' : ''} ${day.slice(0, 7) !== month.slice(0, 7) ? 'outside' : ''} ${over === day ? 'is-over' : ''}`}
+                  onPointerEnter={() => highlight(place + 1)}
                   onDragOver={(event) => {
                     if (!dragged) return
                     event.preventDefault()

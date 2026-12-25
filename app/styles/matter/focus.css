@@ -1,0 +1,87 @@
+/* ---------- Matter: the focus timer over the whole screen ---------- */
+.matter-over--focus {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.matter-over--focus .matter-over-stage {
+  inset: 3vh 3vw 3vh 44vw;
+}
+.matter-focus {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: center;
+  gap: 26px;
+  width: min(46vw, 620px);
+  padding: 0 0 calc(var(--header-h) + 2vh) var(--m-gap);
+}
+.matter-focus .focus-what {
+  margin: 0;
+  color: var(--muted);
+  font-size: 19px;
+  letter-spacing: -0.015em;
+}
+.matter-focus .focus-clock {
+  margin: -8px 0 0 -0.04em;
+  font-size: clamp(88px, 15.5vw, 236px);
+  font-weight: 220;
+  line-height: 0.92;
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+}
+.matter-focus > :is(.ruler-slider, .focus-ruler-loading) {
+  width: min(100%, 420px);
+}
+.matter-focus .focus-lengths {
+  gap: 22px;
+}
+.matter-focus .focus-lengths button {
+  min-width: 44px;
+  height: 44px;
+  border-radius: 0;
+  background: none;
+  font-size: 18px;
+}
+.matter-focus .focus-lengths button[aria-checked='true'] {
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--mark);
+  font-weight: 450;
+}
+.matter-focus .focus-actions {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.matter-focus .focus-actions .button {
+  min-height: 52px;
+  padding-inline: 24px;
+  font-size: 16px;
+}
+.matter-focus .focus-today {
+  margin: 0;
+  font-size: 14.5px;
+}
+@media (max-width: 860px) {
+  .matter-over--focus {
+    display: flex;
+    flex-direction: column;
+  }
+  .matter-over--focus .matter-over-stage {
+    inset: 48px 0 auto;
+    height: 40dvh;
+  }
+  .matter-focus {
+    align-items: center;
+    align-self: stretch;
+    gap: 18px;
+    width: auto;
+    margin-top: auto;
+    padding: 0 var(--m-gap) calc(28px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+  .matter-focus .focus-clock {
+    font-size: 27vw;
+  }
+  .matter-focus .focus-actions {
+    justify-content: center;
+  }
+}

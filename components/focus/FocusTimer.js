@@ -15,6 +15,8 @@ const RulerSlider = dynamic(() => import('@/components/vendor/beui/RulerSlider')
   ssr: false,
   loading: () => <div className="focus-ruler-loading" />,
 })
+// the matter style has a whole screen for it
+const MatterFocus = dynamic(() => import('@/components/matter/MatterFocus'), { ssr: false })
 const LENGTHS = [15, 25, 50]
 const BREAK = 5
 const STEP = 5
@@ -218,7 +220,8 @@ export function FocusProvider({ children }) {
  * the header's edge for how far it has got. The clock opens a small panel with everything else.
  */
 export default function FocusButton() {
-  const { t } = useApp(),
+  const { t, style } = useApp(),
+    whole = style === 'matter',
     { run, now, today, start, pause, resume, stop, extend, loadToday } = useFocus(),
     [open, setOpen] = useState(false),
     [minutes, setMinutesState] = useState(25),
@@ -240,7 +243,7 @@ export default function FocusButton() {
   useEffect(() => {
     if (!open) return
     loadToday()
-    const onDown = (event) => !root.current?.contains(event.target) && setOpen(false)
+    const onDown = (event) => !whole && !root.current?.contains(event.target) && setOpen(false)
     const onKey = (event) => {
       if (event.key !== 'Escape') return
       setOpen(false)
@@ -252,7 +255,7 @@ export default function FocusButton() {
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open, loadToday])
+  }, [open, whole, loadToday])
 
   const left = run ? leftOf(run, now) : minutes * 60000,
     paused = run?.paused_left != null,
@@ -265,6 +268,65 @@ export default function FocusButton() {
       ? t('Продолжить', 'Resume')
       : t('Начать', 'Start')
   const act = () => (running ? pause() : paused ? resume() : start({ minutes }))
+  const panel = open && (
+    <>
+      <p className="focus-what">{run?.task?.title || what}</p>
+      <p className="focus-clock" role="timer">
+        <span className="sr-only">{clock(left)}</span>
+        <RollingDigits text={clock(left)} />
+      </p>
+      {/* wound by hand before the start, then it runs back to zero by itself */}
+      <RulerSlider
+        value={left / 60000}
+        onValueChange={setMinutes}
+        min={run ? 0 : STEP}
+        max={MAX}
+        readOnly={Boolean(run)}
+        label={t('Сколько минут', 'How many minutes')}
+        valueText={`${minutes} ${t('мин', 'min')}`}
+      />
+      {!run && (
+        <div
+          className="focus-lengths"
+          role="radiogroup"
+          aria-label={t('Готовая длина', 'Usual lengths')}
+        >
+          {LENGTHS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={minutes === value}
+              onClick={() => setMinutes(value)}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="focus-actions">
+        <Button variant="primary" onClick={act} data-autofocus>
+          {action}
+        </Button>
+        {run && (
+          <>
+            <Button disabled={run.minutes + STEP > MAX} onClick={() => extend(STEP)}>
+              {t('+5 мин', '+5 min')}
+            </Button>
+            <Button variant="ghost" onClick={stop}>
+              {t('Сбросить', 'Reset')}
+            </Button>
+          </>
+        )}
+      </div>
+      {today && (
+        <p className="focus-today">
+          {t('Сегодня', 'Today')}: {today.minutes} {t('мин', 'min')} · {t('подходов', 'sessions')}:{' '}
+          {today.sessions}
+        </p>
+      )}
+    </>
+  )
   return (
     <>
       {run && (
@@ -294,69 +356,28 @@ export default function FocusButton() {
           className="focus-act"
           aria-label={`${action}: ${t('таймер', 'timer')}`}
           title={action}
-          onClick={act}
+          onClick={() => {
+            if (whole && !run) setOpen(true)
+            act()
+          }}
         >
           <Icon name={running ? 'pause' : 'play'} size={14} />
         </button>
-        {open && (
-          <div className="focus-panel" role="dialog" aria-label={what}>
-            <p className="focus-what">{run?.task?.title || what}</p>
-            <p className="focus-clock" role="timer">
-              <span className="sr-only">{clock(left)}</span>
-              <RollingDigits text={clock(left)} />
-            </p>
-            {/* wound by hand before the start, then it runs back to zero by itself */}
-            <RulerSlider
-              value={left / 60000}
-              onValueChange={setMinutes}
-              min={run ? 0 : STEP}
-              max={MAX}
-              readOnly={Boolean(run)}
-              label={t('Сколько минут', 'How many minutes')}
-              valueText={`${minutes} ${t('мин', 'min')}`}
-            />
-            {!run && (
-              <div
-                className="focus-lengths"
-                role="radiogroup"
-                aria-label={t('Готовая длина', 'Usual lengths')}
-              >
-                {LENGTHS.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={minutes === value}
-                    onClick={() => setMinutes(value)}
-                  >
-                    {value}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="focus-actions">
-              <Button variant="primary" onClick={act}>
-                {action}
-              </Button>
-              {run && (
-                <>
-                  <Button disabled={run.minutes + STEP > MAX} onClick={() => extend(STEP)}>
-                    {t('+5 мин', '+5 min')}
-                  </Button>
-                  <Button variant="ghost" onClick={stop}>
-                    {t('Сбросить', 'Reset')}
-                  </Button>
-                </>
-              )}
+        {open &&
+          (whole ? (
+            <MatterFocus
+              label={what}
+              total={(run?.minutes ?? minutes) * 60}
+              left={Math.max(0, Math.ceil(left / 1000))}
+              onClose={() => setOpen(false)}
+            >
+              {panel}
+            </MatterFocus>
+          ) : (
+            <div className="focus-panel" role="dialog" aria-label={what}>
+              {panel}
             </div>
-            {today && (
-              <p className="focus-today">
-                {t('Сегодня', 'Today')}: {today.minutes} {t('мин', 'min')} ·{' '}
-                {t('подходов', 'sessions')}: {today.sessions}
-              </p>
-            )}
-          </div>
-        )}
+          ))}
       </div>
     </>
   )

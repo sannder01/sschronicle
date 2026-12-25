@@ -31,8 +31,9 @@ export const LOOKS = {
     light: { dir: [0.9, 0.75, -0.1], key: 2.4, env: 0.62, shadow: 0.24 },
   },
   schedule: {
-    l: { bg: '#dcdddb', cube: '#4a4b4a', ink: '#1e1f1f', mark: '#f0b000', text: '#6f4f00' },
-    d: { bg: '#0f1010', cube: '#3a3b3b', ink: '#131414', mark: '#f2b61c', text: '#f4c549' },
+    // pale digits on dark plates, in both themes
+    l: { bg: '#dcdddb', cube: '#efeee9', ink: '#1f2020', mark: '#f0b000', text: '#6f4f00' },
+    d: { bg: '#0f1010', cube: '#d4d3ce', ink: '#1b1c1c', mark: '#f2b61c', text: '#f4c549' },
     light: { dir: [0.2, 0.8, 0.9], key: 1.9, env: 0.6, shadow: 0.3 },
   },
   board: {
