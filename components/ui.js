@@ -76,6 +76,8 @@ function ModalDialog({ open, title, onClose, children, className = '' }) {
       setRendered(true)
       dialog.classList.remove('closing')
       if (!dialog.open) dialog.showModal()
+      // showModal() focuses the first control; a dialog with one field asks for that field
+      dialog.querySelector('[data-autofocus]')?.focus()
       return
     }
     if (!dialog.open) return

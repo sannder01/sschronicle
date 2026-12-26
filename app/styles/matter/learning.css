@@ -1,0 +1,196 @@
+/* ---------- Matter: Learning. A sky of topics: what is mastered shines ---------- */
+:root[data-style='matter'] .app-shell[data-site='learning'] .main-content {
+  max-width: none;
+}
+:root[data-style='matter'] .lt-shell {
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: clamp(24px, 3.4vw, 60px);
+}
+:root[data-style='matter'] .lt-side {
+  padding: 4px 0 0;
+  border: 0;
+  background: none;
+}
+:root[data-style='matter'] .lt-home {
+  padding-left: 0;
+  background: none;
+}
+:root[data-style='matter'] :is(.lt-row, .lt-tool) {
+  border-radius: 4px;
+}
+:root[data-style='matter'] .lt-word {
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:root[data-style='matter'] .lt-pct {
+  background: none;
+  color: var(--muted);
+}
+:root[data-style='matter'] .lt-icon,
+:root[data-style='matter'] .lt-icon > * {
+  color: var(--accent) !important;
+}
+/* one accent for the space: the colour picked for a map rules the other styles */
+:root[data-style='matter'] :is(.lt-shell, .lm-page) [style*='--map'],
+:root[data-style='matter'] .lm-page {
+  --map: var(--mark) !important;
+}
+:root[data-style='matter'] .lm-page {
+  max-width: none;
+}
+.lm-stage {
+  height: clamp(230px, 42vh, 460px);
+  margin: -34px calc(var(--m-gap) * -1) 0 0;
+}
+.lm-map-page .lm-stage {
+  height: clamp(190px, 32vh, 340px);
+}
+:root[data-style='matter'] .lm-page .page-header {
+  margin-bottom: 0;
+}
+:root[data-style='matter'] .lm-summary {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 72px);
+  margin-bottom: 44px;
+  padding: 0;
+}
+:root[data-style='matter'] .lm-summary > :first-child:not(.lm-summary-stats) {
+  display: none;
+}
+:root[data-style='matter'] .lm-summary h2,
+:root[data-style='matter'] .lm-next h3 {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:root[data-style='matter'] .lm-summary dl {
+  gap: 18px 24px;
+}
+:root[data-style='matter'] .lm-summary dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+:root[data-style='matter'] .lm-summary dt {
+  font-size: 13.5px;
+}
+:root[data-style='matter'] .lm-summary dd {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+:root[data-style='matter'] .lm-next ol {
+  gap: 0;
+}
+:root[data-style='matter'] .lm-next a {
+  min-height: 58px;
+  padding: 8px 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+  transition: padding 260ms var(--m-out);
+}
+:root[data-style='matter'] .lm-next li:last-child a {
+  border-bottom: 1px solid var(--m-line);
+}
+:root[data-style='matter'] .lm-next a:hover {
+  padding-left: 10px;
+  background: var(--m-hover);
+}
+:root[data-style='matter'] .lm-next strong {
+  font-weight: 450;
+}
+:root[data-style='matter'] .lm-page {
+  --st-mastered: var(--mark);
+  --st-learning: color-mix(in srgb, var(--mark) 45%, var(--bg));
+  --st-review: var(--text);
+  --st-not_started: var(--m-line-strong);
+  --cm-bg: transparent;
+}
+:root[data-style='matter'] .cm-board {
+  border: 0;
+  border-block: 1px solid var(--m-line);
+  border-radius: 0;
+}
+:root[data-style='matter'] .cm-card {
+  border-radius: 4px;
+  box-shadow: none;
+}
+:root[data-style='matter'] .lm-status-dot {
+  border-radius: 2px;
+}
+:root[data-style='matter'] .lm-grid,
+:root[data-style='matter'] .lm-sections-row {
+  gap: 0 clamp(20px, 3vw, 44px);
+}
+:root[data-style='matter'] .lm-card {
+  padding: 18px 0 22px;
+  border: 0;
+  border-top: 1px solid var(--m-line-strong);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style='matter'] .lm-card:hover {
+  border-top-color: var(--accent);
+  transform: none;
+  box-shadow: none;
+}
+:root[data-style='matter'] .lm-card-dot {
+  display: none;
+}
+:root[data-style='matter'] .lm-card-title {
+  font-size: 22px;
+  font-weight: 380;
+  letter-spacing: -0.028em;
+}
+:root[data-style='matter'] .lm-bar {
+  height: 3px;
+  border-radius: 0;
+  background: var(--m-line);
+}
+:root[data-style='matter'] .lm-bar > * {
+  border-radius: 0;
+  background: var(--mark);
+}
+:root[data-style='matter'] .lm-map-progress {
+  padding: 0;
+}
+:root[data-style='matter'] .lm-map-percent b {
+  font-size: 48px;
+  font-weight: 280;
+  letter-spacing: -0.05em;
+}
+:root[data-style='matter'] .lm-next-button {
+  border: 0;
+  border-left: 3px solid var(--mark);
+  border-radius: 0;
+  background: none;
+}
+:root[data-style='matter'] .lm-next-button:hover {
+  background: var(--m-hover);
+}
+
+@media (max-width: 899px) {
+  :root[data-style='matter'] .lt-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  :root[data-style='matter'] .lm-summary {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    margin-bottom: 32px;
+  }
+  :root[data-style='matter'] .lm-next {
+    min-width: 0;
+  }
+  .lm-stage {
+    height: clamp(180px, 30vh, 280px);
+    margin: -8px calc(var(--m-gap) * -1) 0;
+  }
+}

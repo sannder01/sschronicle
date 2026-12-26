@@ -6,6 +6,7 @@ import { Menu } from '@/components/ui'
 import { useFocus } from '@/components/focus/FocusTimer'
 import Subtasks from './Subtasks'
 import { useTasks } from './TasksContext'
+import { highlight } from '@/components/matter/store'
 import { addDays, todayInZone } from '@/lib/dates'
 import { STAT_INFO } from '@/lib/quests'
 import { REPEAT_INFO } from '@/lib/repeat'
@@ -65,7 +66,11 @@ export default function TaskRow({ task, onEdit }) {
     }
   }
   return (
-    <div className="task-item">
+    <div
+      className="task-item"
+      onPointerEnter={() => highlight(task.id)}
+      onPointerLeave={() => highlight(0)}
+    >
       <div
         className={`task-row ${task.completed ? 'is-completed' : ''} ${celebrating ? 'is-celebrating' : ''}`}
       >

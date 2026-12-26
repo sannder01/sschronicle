@@ -1,7 +1,8 @@
-// Generates app/styles/plain-auto.css and app/styles/terminal-auto.css from every stylesheet
+// Generates app/styles/{plain,terminal,matter}-auto.css from every stylesheet
 // of the signed-in app: the same selectors, prefixed with the style, with flatter values.
 //   plain:    corners of more than 10px become 10px (pills and circles stay), soft drop shadows
 //             and backdrop blur go away
+//   matter:   corners of more than 4px become 4px, the same shadows go away
 //   terminal: every corner is square, soft drop shadows and backdrop blur go away
 // Rings drawn with a spread-only shadow (no blur) and inset shadows stay: they draw borders.
 // Run after changing component CSS: node scripts/style-overrides.mjs
@@ -11,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-const SKIP = ['components/landing/', 'app/styles/']
+const SKIP = ['components/landing/', 'app/styles/', 'app/matter-demo/']
 
 function cssFiles(dir) {
   // sorted: Linux lists files in any order, and the order of rules matters
@@ -80,6 +81,15 @@ function flatShadow(value) {
 function radius(value, style) {
   if (style === 'terminal') return /^0(px)?$/.test(value.trim()) ? null : '0'
   let changed = false
+  // matter: everything has the corner of a cube, pills too; only circles (50%) stay
+  if (style === 'matter') {
+    const next = value.replace(/(\d*\.?\d+)px/g, (match, n) => {
+      if (parseFloat(n) <= 4) return match
+      changed = true
+      return '4px'
+    })
+    return changed ? next : null
+  }
   const next = value.replace(/(\d*\.?\d+)px/g, (match, n) => {
     const px = parseFloat(n)
     if (px > 10 && px < 90) {
@@ -148,4 +158,4 @@ function build(style) {
   return out.nodes.length
 }
 
-for (const style of ['plain', 'terminal']) console.log(style, build(style), 'rules')
+for (const style of ['plain', 'terminal', 'matter']) console.log(style, build(style), 'rules')

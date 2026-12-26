@@ -5,7 +5,11 @@
 // as two. Phone: day tabs with the first start time, then the day as a time column and cards,
 // with long free windows drawn as hatched blocks. Today's items can be ticked off per date.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { boardRows } from '@/components/matter/numbers'
+import { Stage, useMatterData } from '@/components/matter/store'
+import { plural } from '@/components/plural'
 import { useApp } from '@/components/AppContext'
+import { useOpenNew } from '@/components/search'
 import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { api } from '@/lib/client'
@@ -70,7 +74,7 @@ function DoneButton({ entry, done, onToggle, t }) {
 }
 
 export default function TimetablePage() {
-  const { t, settings, notify } = useApp(),
+  const { t, style, settings, notify } = useApp(),
     wide = useWide()
   const zone = settings?.timezone || 'UTC'
   const [entries, setEntries] = useState(null),
@@ -199,6 +203,10 @@ export default function TimetablePage() {
       upcoming = byDay.get(d)?.[0]
       upcomingDay = d
     }
+  // the station board of the matter style: when it starts and how long until then
+  const daysAway = upcoming && !laterToday ? (upcomingDay - now.weekday + 7) % 7 || 7 : 0,
+    board = entries ? boardRows(upcoming, daysAway, now.minutes) : null
+  useMatterData('schedule', board && { rows: board, narrow: !wide })
   const dayName = (n) => {
     const d = DAYS.find((x) => x.n === n)
     return t(d.ruFull, d.enFull)
@@ -255,6 +263,7 @@ export default function TimetablePage() {
       color: 'accent',
     })
   }
+  useOpenNew(() => newEntry())
 
   if (error) return <ErrorState error={error} onRetry={load} t={t} />
   if (!entries) return <LoadingState />
@@ -267,6 +276,31 @@ export default function TimetablePage() {
         ? t('завтра', 'tomorrow')
         : dayName(n).toLowerCase()
   const hoursLabel = (min) => breakLabel(min, t)
+
+  const boardNote = style === 'matter' && (
+    <p className="tt-board-note">
+      {upcoming ? (
+        <>
+          <span>
+            <strong>{upcoming.title}</strong>
+            {upcoming.room && <span>{upcoming.room}</span>}
+          </span>
+          <span>
+            {board[1].inDays
+              ? t(
+                  `${plural(daysAway, ['день', 'дня', 'дней'])} до начала, ${whenLabel(upcomingDay)}`,
+                  `${daysAway === 1 ? 'day' : 'days'} to go, ${whenLabel(upcomingDay)}`,
+                )
+              : laterToday
+                ? t('до начала', 'to go')
+                : t(`до начала, ${whenLabel(upcomingDay)}`, `to go, ${whenLabel(upcomingDay)}`)}
+          </span>
+        </>
+      ) : (
+        <span>{t('Сейчас', 'Now')}</span>
+      )}
+    </p>
+  )
 
   // ---------- side column ----------
   const nowCard = (
@@ -697,6 +731,9 @@ export default function TimetablePage() {
           {t('Добавить дело', 'Add item')}
         </Button>
       </header>
+
+      <Stage className="tt-board" />
+      {boardNote}
 
       <FilmSchedule today={date} minutes={now.minutes} entries={entries} />
 

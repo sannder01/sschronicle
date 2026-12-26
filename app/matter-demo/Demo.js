@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import Icon from '@/components/Icon'
 import { StageBox, highlight } from '@/components/matter/store'
 import { lookVars } from '@/components/matter/looks'
+import { SAMPLES } from '@/components/matter/forms/samples'
 
 const MatterCanvas = dynamic(() => import('@/components/matter/MatterCanvas'), { ssr: false })
 
@@ -89,6 +90,7 @@ export default function Demo() {
   const data = useMemo(() => {
     if (tab === 'home') return { records: records + done.length, today: 7 + done.length }
     if (tab === 'focus') return { total: 900, left }
+    if (tab !== 'tasks') return SAMPLES[tab] || {}
     return {
       done: done.length + 3,
       tasks: TASKS.filter((task) => !done.includes(task.id)).map(({ id, column, weight, hot }) => ({

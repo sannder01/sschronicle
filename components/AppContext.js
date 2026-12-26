@@ -88,7 +88,7 @@ export function AppProvider({ initialUser, initialProfile = null, children }) {
     root.dataset.transparency = settings.reduce_transparency ? 'reduced' : 'full'
     return () => media.removeEventListener('change', apply)
   }, [settings, motion])
-  // Interface style: vivid, soft, plain or terminal (styles live in app/styles/*.css)
+  // Interface style: matter, vivid, soft, plain or terminal (styles live in app/styles/*.css)
   // the transition paints later, so it reads the latest style: a phone flips terminal to soft
   // right after hydration, and a stale transition must not flip it back
   const wantedStyle = useRef(style)

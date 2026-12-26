@@ -2,10 +2,10 @@
 // The quiet line between the pages and the scene. Pages say what they have in numbers, types
 // and dates (never texts); the scene listens. In the other styles nobody listens and nothing
 // here loads three.js.
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../AppContext'
 
-const state = { data: {}, stage: null, section: null, highlight: 0 }
+const state = { data: {}, stage: null, stages: [], highlight: 0, overlay: null }
 const listeners = new Set()
 const say = (event) => listeners.forEach((listener) => listener(event))
 
@@ -25,7 +25,7 @@ export function highlight(group) {
   state.highlight = group || 0
   say({ type: 'highlight' })
 }
-/** The scene turns to another space before its page has even arrived. */
+/** The scene turns to another space before its page has even arrived; null turns it back. */
 export function headFor(section) {
   say({ type: 'head', section })
 }
@@ -37,9 +37,16 @@ export function overlay(name, data) {
   state.overlay = name ? { name, data } : null
   say({ type: 'overlay' })
 }
-export function setStage(element) {
+/** The newest box wins: an opened menu takes the scene over and gives it back when it closes. */
+export function addStage(element) {
+  state.stages.push(element)
   state.stage = element
   say({ type: 'stage' })
+  return () => {
+    state.stages = state.stages.filter((other) => other !== element)
+    state.stage = state.stages[state.stages.length - 1] || null
+    say({ type: 'stage' })
+  }
 }
 
 /** Keeps the scene in step with a page's numbers. `data` may be null while they load. */
@@ -58,15 +65,20 @@ export function Stage(props) {
   const { style } = useApp() || {}
   return style === 'matter' ? <StageBox {...props} /> : null
 }
-export function StageBox({ className = '', children }) {
+export function StageBox({ className = '', children, ratioFor }) {
   const ref = useRef(null)
+  useEffect(() => addStage(ref.current), [])
+  // a form that must have the very shape of its place: the frame around a note
   useEffect(() => {
-    const element = ref.current
-    setStage(element)
-    return () => {
-      if (state.stage === element) setStage(null)
-    }
-  }, [])
+    if (!ratioFor) return
+    const watcher = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect,
+        ratio = Math.round((width / height) * 50) / 50
+      if (width && height && state.data[ratioFor]?.ratio !== ratio) tell(ratioFor, { ratio })
+    })
+    watcher.observe(ref.current)
+    return () => watcher.disconnect()
+  }, [ratioFor])
   return (
     <div
       ref={ref}
@@ -76,4 +88,17 @@ export function StageBox({ className = '', children }) {
       {children}
     </div>
   )
+}
+
+/** A phone held upright: some forms are laid out differently there. */
+export function useNarrow() {
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    const media = matchMedia('(max-width: 860px)'),
+      read = () => setNarrow(media.matches)
+    read()
+    media.addEventListener('change', read)
+    return () => media.removeEventListener('change', read)
+  }, [])
+  return narrow
 }

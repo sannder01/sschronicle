@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useApp } from '@/components/AppContext'
+import { useOpenNew } from '@/components/search'
 import { Button, EmptyState, LoadingState } from '@/components/ui'
 import { api } from '@/lib/client'
 import { displayDate } from '@/lib/dates'
@@ -18,6 +19,7 @@ export default function ChallengesPage() {
     [filter, setFilter] = useState('active')
   const [form, setForm] = useState(null),
     [busy, setBusy] = useState(false)
+  useOpenNew(() => setForm({}))
   const request = useRef(0),
     mutation = useRef(false)
   const load = useCallback(async () => {

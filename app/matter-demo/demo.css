@@ -48,9 +48,11 @@
   min-height: calc(100dvh - 68px);
   padding: 0 var(--m-gap) 40px;
 }
+/* any form by its name: /matter-demo?tab=habits */
 .demo-stage {
   position: absolute;
   z-index: -1;
+  inset: 6vh var(--m-gap) 12vh;
 }
 .demo-now {
   display: flex;
@@ -121,6 +123,7 @@
   accent-color: var(--mark);
 }
 [data-tab='home'] .demo-stage {
+  inset: auto;
   top: 0;
   right: calc(var(--m-gap) * 0.4);
   width: 50vw;
@@ -148,6 +151,7 @@
   margin-top: 18px;
 }
 [data-tab='tasks'] .demo-stage {
+  inset: auto;
   top: 0;
   right: 0;
   width: 44vw;

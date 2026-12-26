@@ -1,0 +1,344 @@
+/* ---------- Matter: the controls every space shares ----------
+   Flat, square, one line thick. The components are the same as in the other styles
+   (components/ui.js and globals.css); this file only changes how they look. Corners and
+   shadows are flattened in matter-auto.css (generated). */
+:root[data-style='matter'] body {
+  background: transparent;
+  color: var(--text);
+  font-size: 15.5px;
+}
+:root[data-style='matter'] :is(button, input, textarea, select) {
+  font-family: inherit;
+}
+/* one accent for each space: the colour chosen in Profile rules the other styles */
+:root[data-style='matter'] [data-accent] {
+  --accent: inherit;
+  --on-accent: inherit;
+}
+:root[data-style='matter'] [data-site] {
+  --site: var(--mark);
+  --site-1: var(--mark);
+  --site-2: var(--mark);
+}
+:root[data-style='matter'] ::selection {
+  background: color-mix(in srgb, var(--mark) 30%, transparent);
+}
+:root[data-style='matter'] {
+  scrollbar-color: var(--m-line-strong) transparent;
+}
+
+/* ---------- Headings ---------- */
+:root[data-style='matter'] h1,
+:root[data-style='matter'] .app-shell h1 {
+  font-size: clamp(38px, 4.6vw, 68px);
+  font-weight: 280;
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+}
+:root[data-style='matter'] h2 {
+  font-size: 20px;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+}
+:root[data-style='matter'] h3 {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+:root[data-style='matter'] .eyebrow {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-style='matter'] .page-header {
+  align-items: flex-end;
+  margin: 0 0 clamp(20px, 3.6vh, 40px);
+  padding: 0;
+  border: 0;
+}
+:root[data-style='matter'] .page-subtitle {
+  color: var(--muted);
+}
+
+/* ---------- Surfaces: none. A panel is just a place on the paper ---------- */
+:root[data-style='matter'] :is(.panel, .glass, .settings-panel) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style='matter'] :is(.dialog, .sheet, .select-list, .menu-list, .focus-panel, .cmdk) {
+  border: 1px solid var(--m-line);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 34%);
+}
+:root[data-style='matter'] .dialog::backdrop,
+:root[data-style='matter'] :is(.sheet-overlay, .cmdk-backdrop) {
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+}
+:root[data-style='matter'] .dialog[open]::backdrop {
+  animation-name: matter-backdrop;
+}
+:root[data-style='matter'] .dialog.closing::backdrop {
+  animation-name: matter-backdrop;
+  animation-direction: reverse;
+}
+@keyframes matter-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+:root[data-style='matter'] .dialog-header h2 {
+  font-size: 26px;
+  font-weight: 320;
+  letter-spacing: -0.03em;
+}
+:root[data-style='matter'] [data-sonner-toast].chronicle-toast {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--m-font);
+}
+:root[data-style='matter']
+  [data-sonner-toast].chronicle-toast
+  :is([data-description], [data-icon]) {
+  color: inherit;
+}
+
+/* ---------- Buttons ---------- */
+:root[data-style='matter'] .button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--m-line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  filter: none;
+  transition:
+    background-color 160ms,
+    border-color 160ms,
+    transform 160ms var(--m-out);
+}
+:root[data-style='matter'] .button::after,
+:root[data-style='matter'] .button::before {
+  display: none;
+}
+:root[data-style='matter'] .button:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--m-hover);
+}
+:root[data-style='matter'] .button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+:root[data-style='matter'] .button-primary {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+:root[data-style='matter'] .button-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 86%, var(--bg));
+}
+:root[data-style='matter'] .button-ghost {
+  border-color: transparent;
+}
+:root[data-style='matter'] .button-danger {
+  border-color: color-mix(in srgb, var(--danger) 60%, transparent);
+  color: var(--danger);
+}
+:root[data-style='matter'] .button-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+:root[data-style='matter'] .button:disabled {
+  opacity: 0.45;
+}
+:root[data-style='matter'] :is(.icon-button, .menu-trigger) {
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--muted);
+}
+:root[data-style='matter'] :is(.icon-button, .menu-trigger):hover {
+  background: var(--m-hover);
+  color: var(--text);
+}
+
+/* ---------- Fields: a line to write on ---------- */
+:root[data-style='matter'] :is(.input, .select-trigger, .search-input) {
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px solid var(--m-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  box-shadow: none;
+}
+:root[data-style='matter'] :is(.input, .select-trigger) {
+  padding-inline: 2px;
+}
+:root[data-style='matter'] textarea.input {
+  padding-block: 10px;
+}
+:root[data-style='matter'] :is(.input, .select-trigger):hover {
+  border-bottom-color: var(--text);
+}
+:root[data-style='matter'] :is(.input:focus, .search-input:focus-within) {
+  border-bottom-color: var(--accent);
+  outline: none;
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+:root[data-style='matter'] .search-input {
+  padding: 0;
+}
+:root[data-style='matter'] .search-input input {
+  background: none;
+  font-size: 16px;
+}
+:root[data-style='matter'] .search-input input:focus {
+  outline: none;
+}
+:root[data-style='matter'] ::placeholder {
+  color: color-mix(in srgb, var(--text) 52%, transparent);
+  opacity: 1;
+}
+:root[data-style='matter'] .field {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .select-option,
+:root[data-style='matter'] .menu-list button,
+:root[data-style='matter'] .menu-list a {
+  min-height: 42px;
+  border-radius: 2px;
+  font-size: 15px;
+}
+:root[data-style='matter'] :is(.select-option[aria-selected='true'], .select-option.active) {
+  background: var(--m-hover);
+  color: var(--text);
+}
+
+/* ---------- Switches between views ---------- */
+:root[data-style='matter'] .segmented {
+  gap: 0 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style='matter'] .segmented::before {
+  display: none;
+}
+:root[data-style='matter'] .segmented button {
+  min-height: 44px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 450;
+  box-shadow: none;
+}
+:root[data-style='matter'] .segmented button:hover {
+  color: var(--text);
+}
+:root[data-style='matter'] .segmented button.selected {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--mark);
+}
+:root[data-style='matter'] .filter-count {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- The check mark: a cube seen from above ---------- */
+:root[data-style='matter'] :is(.task-check, .hub-habit-box, .subtask-box, .tt-tick) {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--m-line-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: transparent;
+  box-shadow: none;
+  transition:
+    background-color 140ms,
+    border-color 140ms,
+    transform 260ms var(--m-snap);
+}
+:root[data-style='matter'] .task-check::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border: 0;
+  background: none;
+}
+:root[data-style='matter'] :is(.task-check, .subtask, .hub-habit):hover {
+  border-color: var(--accent);
+}
+:root[data-style='matter']
+  :is(
+    .task-check.checked,
+    .hub-habit.checked .hub-habit-box,
+    .subtask.done .subtask-box,
+    .tt-tick.done
+  ) {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: #fff;
+  transform: scale(0.92);
+  animation: none;
+}
+:root[data-style='matter'] :is(.task-sparkles, .task-check.celebrating::before) {
+  display: none;
+}
+
+/* ---------- States ---------- */
+:root[data-style='matter'] .empty-state {
+  align-items: flex-start;
+  padding: 36px 0;
+  text-align: left;
+}
+:root[data-style='matter'] .empty-icon {
+  display: none;
+}
+:root[data-style='matter'] .skeleton-bone,
+:root[data-style='matter'] .skeleton-card {
+  border: 0;
+  border-radius: 2px;
+  background: var(--m-hover);
+}
+:root[data-style='matter'] .avatar {
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 500;
+}
+:root[data-style='matter'] .avatar img {
+  border-radius: inherit;
+}
+:root[data-style='matter'] .app-icon {
+  border: 0;
+  background: none;
+  color: var(--text);
+  box-shadow: none;
+}
+
+/* ---------- Quick search ---------- */
+:root[data-style='matter'] .cmdk-field input {
+  outline: none;
+  font-size: 20px;
+  font-weight: 350;
+}
+:root[data-style='matter'] .cmdk-item[aria-selected='true'] {
+  background: var(--m-hover);
+}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useApp } from '@/components/AppContext'
+import { Stage } from '@/components/matter/store'
 import { api } from '@/lib/client'
 import { Button, Dialog, Select } from '@/components/ui'
 import { NoteAutosave } from '@/lib/notes/autosave.mjs'
@@ -581,6 +582,7 @@ export default function NotesWorkspace() {
         </footer>
       </section>
       <section className="notes-editor" aria-label={t('Редактор заметки', 'Note editor')}>
+        <Stage className="notes-frame" ratioFor="notes" />
         {active ? (
           <>
             <header className="notes-editor-header glass">

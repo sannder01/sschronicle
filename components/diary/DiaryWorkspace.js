@@ -25,6 +25,8 @@ import Ribbon from '@/components/learning/docs/Ribbon'
 import Stickers, { newStickerId } from '@/components/learning/docs/Stickers'
 import DiaryDrawing from './DiaryDrawing'
 import DiaryPhotos from './DiaryPhotos'
+import { Stage, useMatterData } from '@/components/matter/store'
+import { diaryBook } from '@/components/matter/numbers'
 import '@/components/learning/docs/docs.css'
 import './diary.css'
 
@@ -532,6 +534,8 @@ export default function DiaryWorkspace() {
       ),
     )
   }, [])
+  const written = entries.some((row) => row.entry_date === day && row.preview)
+  useMatterData('diary', diaryBook(day, written))
   const select = (value) => {
     if (validDiaryDate(value)) router.push(`/app/diary?day=${value}`, { scroll: false })
   }
@@ -548,6 +552,7 @@ export default function DiaryWorkspace() {
       </header>
       <div className="diary-layout">
         <aside className="diary-archive" aria-label={t('Страницы дневника', 'Diary pages')}>
+          <Stage className="diary-stage" />
           <div className="diary-archive-title">
             <Icon name="diary" size={19} />
             <h2>{t('Мои страницы', 'My pages')}</h2>

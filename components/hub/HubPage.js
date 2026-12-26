@@ -142,7 +142,7 @@ function TodayTasks({ list, todayOpen, t, onDone }) {
 }
 
 /** Today's habits as marks to tick on and off from Home. */
-function TodayHabits({ list, today, t, onDone }) {
+export function TodayHabits({ list, today, t, onDone, limit = 4 }) {
   const { notify } = useApp(),
     [marks, setMarks] = useState({})
   if (!list?.length) return null
@@ -166,7 +166,7 @@ function TodayHabits({ list, today, t, onDone }) {
   }
   return (
     <ul className="hub-habits" aria-label={t('Привычки на сегодня', "Today's habits")}>
-      {list.slice(0, 4).map((habit) => {
+      {list.slice(0, limit).map((habit) => {
         const done = isDone(habit)
         return (
           <li key={habit.id}>

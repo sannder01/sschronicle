@@ -1,0 +1,199 @@
+/* ---------- Matter: task rows, the same on Home and in Tasks ---------- */
+:root[data-style='matter'] .task-item {
+  border: 0;
+  background: none;
+}
+:root[data-style='matter'] .task-row {
+  gap: 16px;
+  min-height: 62px;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+  transition: padding 240ms var(--m-out);
+}
+:root[data-style='matter'] .task-item:last-child .task-row {
+  border-bottom: 1px solid var(--m-line);
+}
+@media (hover: hover) {
+  :root[data-style='matter'] .task-row:hover {
+    padding-left: 10px;
+    background: none;
+  }
+}
+:root[data-style='matter'] .task-title {
+  font-size: 17px;
+  font-weight: 420;
+  letter-spacing: -0.015em;
+}
+:root[data-style='matter'] .task-row.is-completed .task-title {
+  color: var(--muted);
+}
+:root[data-style='matter'] .task-row.is-celebrating {
+  background: none;
+}
+:root[data-style='matter'] .task-meta {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+:root[data-style='matter']
+  :is(.task-plan-badge, .task-lms-badge, .task-quest-badge, .task-stat, .task-repeat, .priority) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+:root[data-style='matter'] :is(.task-meta .is-late, .priority-high) {
+  color: var(--accent);
+  font-weight: 500;
+}
+:root[data-style='matter'] .task-steps {
+  background: none;
+  color: var(--muted);
+}
+
+/* ---------- Tasks: a line to write on, the list, the plates beside it ---------- */
+:root[data-style='matter'] .tasks-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  column-gap: clamp(24px, 4vw, 72px);
+  max-width: none;
+}
+:root[data-style='matter'] .tasks-page > .page-header {
+  grid-column: 1;
+}
+:root[data-style='matter'] .tasks-stage {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: sticky;
+  top: calc(var(--header-h) + 8px);
+  height: min(64dvh, 700px);
+  margin-right: calc(var(--m-gap) * -0.6);
+}
+:root[data-style='matter'] .tasks-page .workspace-grid {
+  display: contents;
+}
+:root[data-style='matter'] .task-panel {
+  grid-column: 1;
+  padding: 0;
+  overflow: visible;
+}
+:root[data-style='matter'] .task-aside {
+  position: sticky;
+  top: calc(var(--header-h) + min(64dvh, 700px) + 16px);
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+}
+:root[data-style='matter'] .folder-panel {
+  padding: 0;
+}
+:root[data-style='matter'] .folder-row {
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+}
+:root[data-style='matter'] .folder-row.selected {
+  background: none;
+  box-shadow: inset 2px 0 0 var(--mark);
+}
+:root[data-style='matter'] .folder-row > button:first-child {
+  min-height: 46px;
+}
+:root[data-style='matter'] .quick-add {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root[data-style='matter'] .quick-add-field {
+  gap: 14px;
+  min-height: 66px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--text);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style='matter'] .quick-add-field:focus-within {
+  border-bottom-color: var(--mark);
+}
+:root[data-style='matter'] .quick-add-field input {
+  color: var(--text);
+  font-size: clamp(20px, 2vw, 29px);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+}
+:root[data-style='matter'] .quick-add-field input:focus {
+  outline: none;
+}
+:root[data-style='matter'] .quick-add-submit {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 500;
+}
+:root[data-style='matter'] .quick-chip {
+  min-height: 34px;
+  border: 1px solid var(--m-line-strong);
+  background: none;
+  color: var(--accent);
+}
+:root[data-style='matter'] .task-toolbar {
+  padding: 14px 0 10px;
+  border: 0;
+  background: none;
+}
+:root[data-style='matter'] .list-group-label {
+  padding: 26px 0 10px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+:root[data-style='matter'] .list-group-label.danger-text {
+  color: var(--accent);
+}
+:root[data-style='matter'] .list-group-label span {
+  background: none;
+  color: var(--muted);
+}
+@media (max-width: 860px) {
+  :root[data-style='matter'] .tasks-page {
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-style='matter'] .tasks-stage {
+    position: relative;
+    top: 0;
+    order: -1;
+    width: 100%;
+    height: 24dvh;
+    margin: 0;
+  }
+  :root[data-style='matter'] .tasks-page > .page-header .button {
+    display: none;
+  }
+  :root[data-style='matter'] .page-header {
+    margin-bottom: 12px;
+  }
+  :root[data-style='matter'] .task-aside {
+    position: static;
+    margin-top: 40px;
+  }
+  :root[data-style='matter'] .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

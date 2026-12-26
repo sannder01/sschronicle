@@ -1,6 +1,7 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/components/AppContext'
+import { useOpenNew } from '@/components/search'
 import { Button, Dialog, EmptyState, Input, LoadingState, Menu } from '@/components/ui'
 import { api } from '@/lib/client'
 import { addDays, displayDate, weekday } from '@/lib/dates'
@@ -10,6 +11,8 @@ import { CHALLENGE_COLORS } from '@/components/challenges/ChallengeForm'
 import Icon from '@/components/Icon'
 import DailyRing from './DailyRing'
 import { celebrate } from '@/components/rewards'
+import { Stage, useMatterData, useNarrow } from '@/components/matter/store'
+import { habitWave } from '@/components/matter/numbers'
 
 function HabitForm({ initial, onClose, onSave, busy }) {
   const { t, language } = useApp()
@@ -241,6 +244,7 @@ export default function HabitsPage() {
     [historyOf, setHistoryOf] = useState(null),
     [remove, setRemove] = useState(null),
     [busy, setBusy] = useState(false)
+  useOpenNew(() => setForm({}))
   const request = useRef(0),
     mutation = useRef(false)
   const load = useCallback(async () => {
@@ -293,7 +297,12 @@ export default function HabitsPage() {
     language === 'en'
       ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
       : ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-  const history = habits?.find((habit) => habit.id === historyOf?.id)
+  const history = habits?.find((habit) => habit.id === historyOf?.id),
+    narrow = useNarrow()
+  useMatterData(
+    'habits',
+    useMemo(() => habits && { ...habitWave(habits), narrow }, [habits, narrow]),
+  )
   return (
     <div className="tracking-page habit-page">
       <header className="page-header">
@@ -328,6 +337,7 @@ export default function HabitsPage() {
           </h2>
         </section>
       )}
+      <Stage className="habits-stage" />
       {error ? (
         <div className="panel tracking-error" role="alert">
           <p>{error}</p>

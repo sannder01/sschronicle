@@ -46,6 +46,9 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
     const readStage = () => {
       frame = 0
       const box = stageBox()
+      // a page without a place for the form, or with a folded one, shows only its paper
+      if (box) delete node.dataset.away
+      else node.dataset.away = ''
       if (!box) return
       if (matter) {
         // out of sight: leave the last picture where it is, the page has scrolled past it
@@ -88,6 +91,9 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
     })
     addEventListener('resize', resize)
     addEventListener('scroll', soon, { passive: true })
+    // a page that slides in carries its place along
+    addEventListener('animationend', soon)
+    addEventListener('transitionend', soon)
     addEventListener('pointermove', pointer, { passive: true })
     addEventListener('pointerdown', pointer, { passive: true })
     document.addEventListener('pointerleave', leave)
@@ -95,9 +101,9 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
     async function start() {
       const { Matter, supported } = await import('./engine')
       if (dead) return
-      if (supported()) {
+      const { level: fixedLevel } = latest.current
+      if (supported((fixedLevel ?? savedLevel()) !== undefined)) {
         try {
-          const { level: fixedLevel } = latest.current
           matter = new Matter(node, {
             level: fixedLevel ?? savedLevel(),
             fixed: fixedLevel !== undefined,
@@ -119,19 +125,26 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
         matter.resize(innerWidth, innerHeight)
         matter.setStage(stageBox() || { x: 0, y: 0, w: innerWidth, h: innerHeight })
         api.engine = matter
+        node.matter = matter // for tests and drawing scripts
         onEngine?.(matter)
         node.dataset.ready = 'webgl'
       } else {
         const { drawStill } = await import('./still')
         if (dead) return
+        let drawn = ''
         still = () => {
           const now = latest.current,
-            shape = FORMS[now.form] || FORMS.home
+            shape = FORMS[now.form] || FORMS.home,
+            box = stageBox(),
+            picture = JSON.stringify([now.form, now.section, now.theme, now.data, box, innerWidth])
+          // every scroll and transition asks again, most of them change nothing
+          if (picture === drawn) return
+          drawn = picture
           drawStill(
             node,
             shape.build(1400, now.data || {}),
             lookFor(now.section, now.theme),
-            stageBox() || { x: 0, y: 0, w: innerWidth, h: innerHeight },
+            box || { x: 0, y: 0, w: innerWidth, h: innerHeight },
             innerWidth,
             innerHeight,
           )
@@ -140,8 +153,10 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
         node.dataset.ready = 'still'
       }
       apply(engine.current, latest.current, null)
+      node.dataset.form = latest.current.form
     }
     watch()
+    soon()
     start()
     return () => {
       dead = true
@@ -150,6 +165,8 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
       unlisten()
       removeEventListener('resize', resize)
       removeEventListener('scroll', soon)
+      removeEventListener('animationend', soon)
+      removeEventListener('transitionend', soon)
       removeEventListener('pointermove', pointer)
       removeEventListener('pointerdown', pointer)
       document.removeEventListener('pointerleave', leave)
@@ -164,7 +181,10 @@ export default function MatterCanvas({ section, form = section, data, theme, lev
   const before = useRef(null)
   useEffect(() => {
     const now = { section, form, data, theme }
-    if (engine.current) apply(engine.current, latest.current, before.current)
+    if (engine.current) {
+      apply(engine.current, latest.current, before.current)
+      canvas.current.dataset.form = form
+    }
     before.current = now
   }, [section, form, data, theme])
 
