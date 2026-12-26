@@ -1,0 +1,97 @@
+/* Hill of portals */
+.hill-banner {
+  text-align: center;
+  color: #fff6dc;
+  text-shadow: 0 2px 14px #0a1426cc;
+  pointer-events: none !important;
+}
+.hill-banner h1 {
+  font: 400 max(22px, calc(44px * var(--s))) / 1.12 var(--title);
+}
+.hill-banner p {
+  color: #e6f0ff;
+  font: 500 max(14px, calc(22px * var(--s))) / 1.25 var(--text);
+}
+.hill-grid-spot {
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  padding: 8px 14px;
+}
+.hill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(240px * var(--s)), 1fr));
+  gap: calc(22px * var(--s)) calc(18px * var(--s));
+  align-items: start;
+}
+.portal-card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.portal-card:hover {
+  transform: translateY(-7px) scale(1.04);
+}
+.portal-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+}
+.portal-art {
+  position: absolute;
+  inset: 14% 16% 8% 16%;
+  width: 68%;
+  height: 78%;
+  object-fit: cover;
+  border-radius: 50% 50% 6px 6px / 34% 34% 6px 6px;
+  filter: brightness(0.95) saturate(1.1);
+  box-shadow: inset 0 0 24px #4eb6ff66;
+  transition: filter 0.25s, transform 0.25s;
+}
+.portal-card:hover .portal-art {
+  filter: brightness(1.15) saturate(1.2);
+  transform: scale(1.04);
+}
+.portal-arch {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px #0009);
+}
+.portal-badge {
+  position: absolute;
+  z-index: 3;
+  right: 12%;
+  top: 10%;
+  min-width: 26px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--wax);
+  color: #fff2d4;
+  font: 700 13px/1.3 var(--text);
+  text-align: center;
+  box-shadow: 0 3px 8px #0008;
+}
+.portal-caption {
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #17130de3;
+  border: 1px solid #c99a4a77;
+  color: #fff1d2;
+  display: grid;
+  text-align: center;
+  box-shadow: 0 5px 12px #0008;
+}
+.portal-caption b {
+  font: 400 max(14px, calc(21px * var(--s))) / 1.15 var(--title);
+}
+.portal-caption em {
+  font-style: normal;
+  color: #d6c09a;
+  font: 500 max(11px, calc(15px * var(--s))) / 1.15 var(--text);
+}

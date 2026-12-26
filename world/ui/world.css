@@ -1,0 +1,483 @@
+/* The new world. Everything lives inside .world, nothing here touches the old version. */
+@import '@fontsource/kurale/cyrillic-400.css';
+@import '@fontsource/kurale/latin-400.css';
+@import '@fontsource-variable/alegreya/wght.css';
+@import '@fontsource-variable/alegreya/wght-italic.css';
+@import '@fontsource/neucha/cyrillic-400.css';
+@import '@fontsource/neucha/latin-400.css';
+@import '@fontsource/bad-script/cyrillic-400.css';
+@import '@fontsource/bad-script/latin-400.css';
+
+:root {
+  --title: 'Kurale', 'Alegreya Variable', Georgia, serif;
+  --text: 'Alegreya Variable', Georgia, serif;
+  --hand: 'Neucha', 'Comic Sans MS', cursive;
+  --ink-hand: 'Bad Script', 'Neucha', cursive;
+  --ink: #33241a;
+  --ink-soft: #6d5540;
+  --ink-faint: #9a8063;
+  --paper: #efe0bf;
+  --paper-light: #f8eed6;
+  --paper-dark: #d9c296;
+  --wood: #4a2f1d;
+  --brass: #c99a4a;
+  --gold: #f3cf7a;
+  --wax: #9e2b25;
+  --blood: #a3281f;
+  --moss: #4d6b35;
+  --sky: #2f5f86;
+  --night: #0b0908;
+}
+html,
+body {
+  margin: 0;
+  background: #0b0908;
+}
+.world {
+  position: fixed;
+  inset: 0;
+  /* clip, not hidden: focus must never scroll the painting away */
+  overflow: clip;
+  background: var(--night);
+  color: var(--ink);
+  font: 400 17px/1.4 var(--text);
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+  overscroll-behavior: none;
+  user-select: none;
+}
+.world *,
+.world *::before,
+.world *::after {
+  box-sizing: border-box;
+}
+.world > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.world button,
+.world input,
+.world textarea,
+.world select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.world button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.world button:disabled {
+  cursor: default;
+}
+.world a {
+  color: inherit;
+}
+.world h1,
+.world h2,
+.world h3,
+.world p,
+.world ul,
+.world ol {
+  margin: 0;
+  padding: 0;
+}
+.world ul,
+.world ol {
+  list-style: none;
+}
+.world :focus-visible {
+  outline: 3px solid #ffd98a;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.world input,
+.world textarea,
+.world [contenteditable='true'],
+.world .selectable {
+  user-select: text;
+}
+.world ::selection {
+  background: #d9a441aa;
+}
+.world .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.world .skip {
+  position: absolute;
+  z-index: 90;
+  left: 12px;
+  top: -60px;
+  padding: 8px 16px;
+  background: var(--paper-light);
+  border-radius: 6px;
+}
+.world .skip:focus {
+  top: 12px;
+}
+
+/* places and shots */
+.world .frame,
+.world .room,
+.world .view {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+.world .view {
+  pointer-events: none;
+}
+.world .frame[data-state='waiting'] {
+  visibility: hidden;
+}
+.world .frame[data-state='here'] {
+  animation: world-in var(--ms, 300ms) ease-out backwards;
+}
+.world .frame[data-state='leaving'] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s;
+}
+@keyframes world-in {
+  from {
+    opacity: 0;
+  }
+  60% {
+    opacity: 0;
+  }
+}
+.world .view > * {
+  pointer-events: auto;
+}
+.world .view[data-on='true'] {
+  opacity: 1;
+  transition: opacity 0.3s calc(var(--flight, 0ms) * 0.16);
+}
+.world .view[data-arriving] .spot {
+  transition: none;
+}
+.world .view[data-on='false'] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.24s,
+    visibility 0s 0.24s;
+}
+.world .view[inert] > * {
+  pointer-events: none;
+}
+.world .spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.world .spot-point {
+  translate: -50% -50%;
+  width: max-content;
+}
+.world .spot[data-on='true'] {
+  opacity: 1;
+  transition: opacity 0.28s calc(var(--flight, 0ms) * 0.55);
+}
+.world .spot[data-on='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.16s,
+    visibility 0s 0.16s;
+}
+
+/* a painted thing that can be pressed */
+.world .hot {
+  display: block;
+  text-decoration: none;
+}
+.world .hot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 22px;
+  height: 22px;
+  margin: -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d6 0, #ffd574cc 28%, #ffaa3a00 72%);
+  opacity: 0;
+  transform: scale(0.25);
+  pointer-events: none;
+  animation: hot-glint 13s var(--glint, 2s) ease-in-out infinite;
+}
+html[data-motion='off'] .world .hot::after {
+  display: none;
+}
+@keyframes hot-glint {
+  0%,
+  90%,
+  100% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  94% {
+    opacity: 0.72;
+    transform: scale(1.25);
+  }
+  97% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.world .ribbon {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  translate: -50% 0;
+  padding: 3px 18px 4px;
+  background: linear-gradient(180deg, #f7e9c6, #e6cf9d);
+  color: var(--ink);
+  font: 400 16px/1.25 var(--title);
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%, 7px 50%);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.18s,
+    transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  pointer-events: none;
+}
+.world .ribbon[data-side='top'] {
+  top: auto;
+  bottom: calc(100% + 4px);
+  transform: translateY(6px);
+}
+.world .hot[data-lit='true'] .ribbon,
+.world .hot:focus-visible .ribbon,
+.world[data-guide='on'] .hot .ribbon {
+  opacity: 1;
+  transform: none;
+}
+@media (pointer: coarse) {
+  .world .ribbon {
+    opacity: 0.94;
+    transform: none;
+  }
+}
+
+/* before the first picture: the dark and one small flame */
+.world .night {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  pointer-events: none;
+}
+.world[data-state='lit'] .night,
+.world[data-state='blind'] .night {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.7s,
+    visibility 0s 0.7s;
+}
+.world .wick {
+  width: 15px;
+  height: 30px;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: radial-gradient(ellipse at 50% 82%, #fffbe6 0 18%, #ffd36b 42%, #ff8c1f 72%, #e2520b00 100%);
+  box-shadow:
+    0 0 46px 16px #ff9c3a44,
+    0 0 150px 70px #ff8a2a1f;
+  transform-origin: 50% 100%;
+  animation: world-wick 1.7s ease-in-out infinite;
+}
+@keyframes world-wick {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  28% {
+    transform: scale(0.93, 1.1) skewX(3deg);
+  }
+  54% {
+    transform: scale(1.05, 0.93) skewX(-3deg);
+  }
+  78% {
+    transform: scale(0.96, 1.06) skewX(1.5deg);
+  }
+}
+
+/* the way opens while the next place is still being fetched */
+.world .opening {
+  position: absolute;
+  z-index: 40;
+  width: 74px;
+  height: 74px;
+  margin: -37px;
+  border-radius: 50%;
+  border: 2px solid #ffd98a;
+  box-shadow:
+    0 0 26px #ffc25e,
+    inset 0 0 22px #ffc25e;
+  pointer-events: none;
+  animation: world-opening 0.9s ease-in-out infinite alternate;
+}
+@keyframes world-opening {
+  from {
+    transform: scale(0.35) rotate(0);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1) rotate(80deg);
+    opacity: 1;
+  }
+}
+.world .lost-way {
+  position: absolute;
+  z-index: 85;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(460px, calc(100vw - 40px));
+  padding: 30px 34px;
+  background: linear-gradient(160deg, var(--paper-light), var(--paper-dark));
+  box-shadow: 0 18px 60px #000a;
+  text-align: center;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.world .lost-way h1 {
+  font: 400 27px/1.2 var(--title);
+}
+.world .lost-way a,
+.world .lost-way button {
+  padding: 9px 22px;
+  background: var(--wax);
+  color: #fbeed2;
+  text-decoration: none;
+  border-radius: 20px;
+}
+
+/* messages: slips of paper */
+.world ~ .messages,
+.messages {
+  position: fixed;
+  z-index: 95;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  pointer-events: none;
+}
+.message {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 22px 11px;
+  background: linear-gradient(170deg, #f9efd6, #e8d3a4);
+  color: #33241a;
+  font: 500 17px/1.35 'Alegreya Variable', Georgia, serif;
+  box-shadow: 0 10px 30px #0008;
+  clip-path: polygon(0 4%, 3% 0, 97% 3%, 100% 0, 99% 50%, 100% 97%, 96% 100%, 4% 97%, 0 100%, 1% 50%);
+  pointer-events: auto;
+  animation: message-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.message p {
+  margin: 0;
+}
+.message[data-tone='bad'] {
+  color: #7c1d14;
+}
+.message[data-gone] {
+  opacity: 0;
+  transform: translateY(18px) rotate(2deg);
+  transition: 0.3s ease-in;
+}
+.message button {
+  flex: none;
+  border: 0;
+  padding: 5px 14px;
+  border-radius: 16px;
+  background: #9e2b25;
+  color: #fbeed2;
+  font: inherit;
+  cursor: pointer;
+}
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(-4deg);
+  }
+}
+
+/* a question: a scroll with two seals */
+.asking {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #33241a;
+  font: 400 18px/1.42 'Alegreya Variable', Georgia, serif;
+  margin: auto;
+}
+.asking::backdrop {
+  background: #0b0908a6;
+}
+.asking-sheet {
+  width: min(440px, calc(100vw - 32px));
+  padding: 34px 36px 30px;
+  background: linear-gradient(165deg, #f8eed6, #e4cd9b);
+  box-shadow: 0 24px 80px #000b;
+  text-align: center;
+  animation: message-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.asking h2 {
+  margin: 0 0 10px;
+  font: 400 26px/1.2 'Kurale', Georgia, serif;
+}
+.asking p {
+  margin: 0;
+}
+.asking-seals {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 24px;
+}
+.seal-button {
+  min-width: 118px;
+  padding: 9px 20px 10px;
+  border: 0;
+  border-radius: 24px;
+  background: #c9ae78;
+  color: #33241a;
+  font: 500 18px/1.2 'Alegreya Variable', Georgia, serif;
+  cursor: pointer;
+}
+.seal-button[data-tone] {
+  background: radial-gradient(circle at 35% 28%, #c6483c, #8b211c 70%);
+  color: #fbeed2;
+  box-shadow: 0 3px 8px #0005;
+}

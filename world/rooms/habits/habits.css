@@ -1,0 +1,220 @@
+/* Greenhouse of habits */
+.garden-banner {
+  text-align: center;
+  color: #fff6dc;
+  padding: 10px 28px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse, #162417d9 0, #162417b0 70%, #16241700 100%);
+  pointer-events: none !important;
+  text-shadow: 0 2px 12px #09130a, 0 0 18px #09130a;
+}
+.garden-banner h1 {
+  font: 400 max(22px, calc(42px * var(--s))) / 1.15 var(--title);
+}
+.garden-banner p {
+  font: 500 max(14px, calc(23px * var(--s))) / 1.25 var(--text);
+  color: #e6f2d4;
+}
+.pot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none !important;
+}
+.pot > * {
+  pointer-events: auto;
+}
+.pot-plant {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.35s;
+}
+.pot-plant .prop {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 8px 10px #0008);
+}
+.pot[data-done] .pot-plant .prop {
+  filter: brightness(1.09) saturate(1.12) drop-shadow(0 0 18px #92f09a88) drop-shadow(0 8px 10px #0007);
+}
+.pot[data-wilted] .pot-plant {
+  transform: rotate(5deg) scaleY(0.94);
+  filter: saturate(0.55) sepia(0.25) brightness(0.86);
+}
+.pot[data-rest] .pot-plant {
+  opacity: 0.85;
+}
+.pot-plant:hover {
+  transform: translateY(-6px) scale(1.05);
+}
+.pot-tag {
+  position: relative;
+  margin-top: calc(-14px * var(--s));
+  width: calc(206px * var(--s));
+  min-height: calc(78px * var(--s));
+  padding: calc(10px * var(--s)) calc(14px * var(--s));
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s;
+}
+.pot-tag:hover {
+  transform: scale(1.05);
+}
+.pot-tag-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: drop-shadow(0 4px 6px #0008);
+}
+.pot-tag-text {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  text-align: center;
+  color: #362214;
+}
+.pot-tag-text b {
+  font: 700 max(12px, calc(19px * var(--s))) / 1.12 var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pot-tag-text small {
+  color: #5d4026;
+  font: 600 max(11px, calc(16px * var(--s))) / 1.15 var(--text);
+}
+.garden-tool .prop {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px #0009);
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.25s;
+}
+.garden-tool[data-lit='true'] .prop {
+  transform: translateY(-6px) rotate(-3deg) scale(1.06);
+  filter: brightness(1.12) drop-shadow(0 12px 14px #000a);
+}
+.garden-pager {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #fff2d2;
+  font: 500 18px/1 var(--title);
+  text-shadow: 0 2px 6px #000;
+}
+.garden-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.garden-days button {
+  min-width: 44px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #8a6a4522;
+  font-weight: 600;
+}
+.garden-days button[data-on] {
+  background: var(--moss);
+  color: #f8eed6;
+}
+.herbarium {
+  display: grid;
+  gap: 16px;
+}
+.herbarium-top {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.herbarium-art {
+  width: 130px;
+  height: 150px;
+  display: grid;
+  place-items: center;
+}
+.herbarium-art .prop {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.herbarium-info {
+  flex: 1;
+  min-width: 200px;
+  display: grid;
+  gap: 12px;
+}
+.herbarium-desc {
+  color: var(--ink-soft);
+}
+.herbarium-stats {
+  display: flex;
+  gap: 20px;
+  margin: 0;
+}
+.herbarium-stats dt {
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+.herbarium-stats dd {
+  margin: 0;
+  font: 400 28px/1.1 var(--title);
+  color: var(--moss);
+}
+.herbarium h3 {
+  font: 400 19px/1.2 var(--title);
+}
+.herbarium-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+.herbarium-day {
+  height: 40px;
+  border-radius: 10px;
+  background: #8a6a451c;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+.herbarium-day[data-done] {
+  background: var(--moss);
+  color: #f9efd6;
+}
+.herbarium-day[data-today] {
+  box-shadow: inset 0 0 0 2px var(--wax);
+}
+.herbarium-day:disabled {
+  opacity: 0.32;
+}
+.garden-order {
+  display: grid;
+  gap: 8px;
+}
+.garden-order li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.garden-order-name {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #8a6a4518;
+  text-align: left;
+}

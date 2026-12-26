@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 export const baseURL = 'http://127.0.0.1:3100'
-export async function login(context, owner = 'a') {
+export async function login(context, owner = 'a', version = 'classic') {
   await context.addCookies([
     {
       name: 'next-auth.session-token',
@@ -9,6 +9,17 @@ export async function login(context, owner = 'a') {
       httpOnly: true,
       sameSite: 'Lax',
     },
+    ...(version
+      ? [
+          {
+            name: 'chronicle-version',
+            value: version,
+            url: baseURL,
+            httpOnly: true,
+            sameSite: 'Lax',
+          },
+        ]
+      : []),
   ])
 }
 export async function client(playwright, owner = 'a') {

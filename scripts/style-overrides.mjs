@@ -158,4 +158,4 @@ function build(style) {
   return out.nodes.length
 }
 
-for (const style of ['plain', 'terminal', 'matter']) console.log(style, build(style), 'rules')
+for (const style of ['plain', 'terminal']) console.log(style, build(style), 'rules')

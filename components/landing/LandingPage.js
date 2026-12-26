@@ -87,6 +87,7 @@ export default function LandingPage() {
         <nav className="landing-nav" aria-label={t('Разделы страницы', 'Page sections')}>
           <a href="#sites">{t('Разделы', 'Spaces')}</a>
           <Link href="/lab">{t('Эксперименты', 'Experiments')}</Link>
+          <a href="/api/version?to=world&from=/auth">{t('Новый мир', 'New world')}</a>
           <button
             type="button"
             className="landing-lang"

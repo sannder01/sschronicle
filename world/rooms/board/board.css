@@ -1,0 +1,178 @@
+/* Parchment world map board */
+.map-stage {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 18px;
+  gap: 8px;
+}
+.map-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.map-layers {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #4e341be6;
+}
+.map-layers button {
+  padding: 5px 14px;
+  border-radius: 999px;
+  color: #f3dfb8 !important;
+  font: 400 15px/1.2 var(--title);
+}
+.map-layers button[data-on] {
+  background: #f5e5c0 !important;
+  color: #2f1d10 !important;
+}
+.map-search {
+  max-width: 280px;
+  background: #f8ecd2d9 !important;
+  border-radius: 999px !important;
+  padding: 6px 16px !important;
+}
+.map-road-hint {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #4a2815ee;
+  color: #ffe6b2;
+}
+.map-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.map-deco {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.78;
+}
+.map-rose {
+  left: 2%;
+  bottom: 3%;
+  width: 11%;
+  height: auto;
+}
+.map-ship {
+  left: 3%;
+  top: 22%;
+  width: 9%;
+  height: auto;
+}
+.map-lighthouse {
+  right: 3%;
+  top: 4%;
+  width: 8%;
+  height: auto;
+}
+.map-roads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map-road-major {
+  fill: none;
+  stroke: #5b3319;
+  stroke-width: 5;
+  stroke-dasharray: 14 9;
+  stroke-linecap: round;
+}
+.map-road-minor {
+  fill: none;
+  stroke: #7a4b2a;
+  stroke-width: 3;
+  stroke-dasharray: 7 7;
+  stroke-linecap: round;
+}
+.map-road-cut {
+  fill: #f6e7c4;
+  stroke: #8c271d;
+  stroke-width: 2.5;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+.map-road-group:hover .map-road-cut {
+  opacity: 1;
+}
+.map-node {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  cursor: grab;
+  user-select: none;
+}
+.map-node:active {
+  cursor: grabbing;
+  z-index: 5;
+}
+.map-ink {
+  width: calc(135px * var(--s));
+  height: auto;
+  mix-blend-mode: multiply;
+  transition: transform 0.2s;
+}
+.map-town .map-ink {
+  width: calc(108px * var(--s));
+}
+.map-node:hover .map-ink {
+  transform: scale(1.08);
+}
+.map-label {
+  margin-top: -6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f6e7c2e6;
+  border: 1px solid #8c6a3f88;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 180px;
+  color: #2f1e10;
+  box-shadow: 0 2px 6px #0003;
+}
+.map-city .map-label {
+  background: #3d2413e6;
+  color: #fce8bc;
+  border-color: #c99a4a;
+}
+.map-town[data-urgent] .map-label {
+  border-color: var(--wax);
+  box-shadow: 0 0 10px #c43b2477;
+}
+.map-label b {
+  font: 500 13px/1.2 var(--title);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-road-btn {
+  display: grid;
+  place-items: center;
+  opacity: 0.72;
+}
+.map-road-btn:hover {
+  opacity: 1;
+  color: var(--wax);
+}
+.map-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #4b3119;
+  font: 500 14px/1.2 var(--text);
+}

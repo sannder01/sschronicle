@@ -59,10 +59,10 @@ test('interface styles switch from Profile and the terminal command line drives 
   await input.press('Enter')
   await expect(page.locator('.tty-log')).toContainText('nonsense:')
 
-  // exit leaves the terminal for the default style
+  // exit leaves the terminal for the default classic style
   await input.fill('exit')
   await input.press('Enter')
-  await expect(root).toHaveAttribute('data-style', 'matter')
+  await expect(root).toHaveAttribute('data-style', 'soft')
   await expect(page.locator('.tty-bar')).toHaveCount(0)
   expect(errors).toEqual([])
 })

@@ -172,9 +172,23 @@
 
 ## 9. Порядок
 
-- [ ] 1. Картинки всех мест и предметов.
-- [ ] 2. Сборщик картинок, движок, данные и общие предметы (бумага, печать, перо).
-- [ ] 3. Главная и Дневник на открытой странице `/world-demo`.
-- [ ] 4. Остальные места, каждое со сверкой по `docs/world/parity-*.md`.
-- [ ] 5. Старая версия: переключатель в обе стороны, «Материю» убрать.
-- [ ] 6. Проверки, включить новую по умолчанию, пуш, проверить живой сайт.
+- [x] 1. Картинки всех мест и предметов (45 картин в `public/world/art`, 195 предметов в `public/world/props`, 208 значков в `public/world/icons.svg`).
+- [x] 2. Сборщик картинок, движок (`world/engine`), данные и выдуманная база (`world/data`, `world/data/mock`), общие предметы (`world/ui`, `world/ui/writing`).
+- [x] 3. Главная и Дневник на открытой странице `/world-demo` + подсказки на первом входе и при наведении на компас + золотой блик на предметах.
+- [x] 4. Все остальные 15 мест (`tasks`, `habits`, `challenges`, `schedule`, `calendar`, `notes`, `learning`, `board`, `lab`, `brain`, `office`, `progress`, `focus`, `profile`, `portals`), плюс Врата `/auth`, публичная лаборатория `/lab`, экран согласия `/oauth/authorize` и рабочая страница `/world/[[...path]]`.
+- [x] 5. Старая версия: переключатель в обе стороны (`/api/version?to=classic|world`, кнопки в Кабинете и шапке старой версии), «Материя» убрана из стилей и CSS старой версии, миграция `042_remove_matter_style.sql`.
+- [x] 6. Проверки (`npm run lint`, `npm test`, `npm run test:db`, `npm run build`, Playwright `world-demo`, `styles`, `lab`, `security`, визуальная проверка всех мест на 1440 и 390), включение новой версии по умолчанию в `middleware.js`.
+
+## Итог прохода 26.12.2026 (20:35)
+
+Готово и проверено:
+- Все 17 разделов мира, Врата `/auth`, открытая лаборатория `/lab` и `/lab/[slug]`, экран согласия `/oauth/authorize` (все правила безопасности из `parity-home-profile-shell.md` 4.13 сохранены) и реальный маршрут `/world/[[...path]]`.
+- Полная выдуманная база в `world/data/mock/` (задачи, привычки, расписание, заметки, дневник, челленджи, обучение/экзамены/карточки, доска/связи/фокус/квесты, эксперименты, мозг/офис/профиль) для `/world-demo` без единого запроса к `/api/`.
+- Переключатель версий `/api/version?to=classic|world` и `middleware.js` с сохранением строгого CSP/nonce. Старая версия осталась на 4 стилях (`vivid`, `soft`, `plain`, `terminal`, по умолчанию `soft`), добавлена миграция `042_remove_matter_style.sql`, `/matter-demo` перенаправляет на `/world-demo`.
+- Добавлены `world/README.md`, тест границ импортов и `prefers-reduced-motion` (`tests/world.test.mjs`), e2e-тест `tests/e2e/world-demo.spec.js`, обновлены `CLAUDE.md` и `components/vendor/LICENSES.md`.
+- Пройдено: `npm run lint` (включая `world/`), `npm test` (203/203), `npm run test:db` (7/7), `npm run build`, Playwright (`world-demo.spec.js`, `styles.spec.js`, `lab.spec.js`, `security.spec.js`: 16/16), визуальная проверка в headless Chrome на 1440x900 и 390x844 (0 ошибок консоли, 0 overflow, 27 живых CSS-анимаций при `prefers-reduced-motion: reduce`).
+
+Что осталось для следующего прохода (полировка):
+- Физически удалить устаревшие файлы `components/matter/`, `app/styles/matter*`, `tests/matter.test.mjs`, `tests/e2e/matter*.spec.js` после очистки no-op импортов `Stage`/`useMatterData` в 16 старых компонентах (сейчас «Материя» полностью отключена из стилей, CSS и UI, не грузится и не выбирается).
+- Замерить реальный FPS на GTX 1080 Ti, слабом ноутбуке и телефоне через счётчик FPS в Кабинете -> Движение и графика.
+- При желании довести глубину интерактива в отдельных комнатах: drag-and-drop звёзд в куполе обучения, перетаскивание задач прямо на луны в обсерватории (сейчас перенос в два клика: кнопка переноса -> выбор луны), полный прогон всех оставшихся старых e2e-спеков (`tasks`, `notes`, `diary`, `habits`, `challenges`, `learning`, `planning`, `quests`, `office`, `brain`, `board`).

@@ -1,0 +1,186 @@
+/* Hall of fame */
+.fame-glass {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 22px 18px;
+  overflow: hidden;
+  border-radius: 320px 320px 12px 12px;
+  background: radial-gradient(ellipse at 50% 42%, #13223acc, #0c1422e8);
+  box-shadow: inset 0 0 36px #000b, 0 0 32px #ffd87a44;
+}
+.glass-grid {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 4px;
+  width: 88%;
+}
+.glass-pane {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: #23334aaa !important;
+  border: 1px solid #09101a;
+  transition: transform 0.16s, filter 0.16s;
+}
+.glass-pane:hover {
+  transform: scale(1.35);
+  z-index: 3;
+}
+.glass-pane[data-lvl='1'] {
+  background: #2e6788 !important;
+  box-shadow: 0 0 8px #4da8dc88;
+}
+.glass-pane[data-lvl='2'] {
+  background: #469c77 !important;
+  box-shadow: 0 0 10px #5ad49e99;
+}
+.glass-pane[data-lvl='3'] {
+  background: #d89b32 !important;
+  box-shadow: 0 0 12px #ffc14fcc;
+}
+.glass-pane[data-lvl='4'] {
+  background: #ffe078 !important;
+  box-shadow: 0 0 16px #fff0a4;
+}
+.glass-readout {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #0d1626e6;
+  color: #ffebbd;
+  font-size: 14px;
+}
+.fame-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transition: transform 0.25s;
+}
+.fame-rank:hover {
+  transform: translateY(-6px) scale(1.05);
+}
+.fame-rank-img {
+  max-height: 76%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 22px #ffd77888) drop-shadow(0 12px 14px #000a);
+}
+.fame-rank-info {
+  margin-top: -6px;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: #21160ee8;
+  border: 1.5px solid #d4a652;
+  color: #ffebbd;
+  display: grid;
+  text-align: center;
+  box-shadow: 0 8px 18px #0009;
+}
+.fame-rank-info b {
+  font: 400 max(14px, calc(22px * var(--s))) / 1.15 var(--title);
+}
+.fame-rank-info small {
+  color: #f3c875;
+}
+.fame-banner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: calc(36px * var(--s));
+}
+.fame-banner-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0.9;
+  filter: drop-shadow(0 12px 18px #0009);
+}
+.fame-banner-body {
+  position: relative;
+  z-index: 2;
+  width: 84%;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #1f140dd8;
+  border: 1px solid #d4a44e66;
+  color: #fff0d0;
+  display: grid;
+  gap: 12px;
+}
+.fame-banner-body h2 {
+  text-align: center;
+  font: 400 max(17px, calc(28px * var(--s))) / 1.15 var(--title);
+  color: #ffde94;
+}
+.fame-stats {
+  display: grid;
+  gap: 10px;
+}
+.fame-stats li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fame-stats li > div {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.fame-stats li span {
+  display: flex;
+  justify-content: space-between;
+  font-size: max(13px, calc(20px * var(--s)));
+}
+.fame-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #ffffff22;
+  overflow: hidden;
+}
+.fame-bar b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #e09a36, #ffe391);
+}
+.fame-records {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.fame-records div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px dashed #d4a44e44;
+  padding-bottom: 6px;
+}
+.fame-records dt {
+  color: #dfcaa4;
+}
+.fame-records dd {
+  margin: 0;
+  font: 400 max(16px, calc(26px * var(--s))) / 1.1 var(--title);
+  color: #ffe299;
+}
+.fame-history {
+  display: grid;
+  gap: 8px;
+}
+.fame-history li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #8a6a4518;
+}
+.fame-history b {
+  flex: 1;
+}
+.fame-history small {
+  color: var(--ink-soft);
+}

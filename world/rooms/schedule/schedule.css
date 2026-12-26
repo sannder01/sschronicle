@@ -1,0 +1,229 @@
+/* Clock square */
+.square-clock {
+  display: grid;
+  place-items: center;
+}
+.square-dial-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px #ffd17766);
+}
+.square-hand-h,
+.square-hand-m {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 4px;
+  transform-origin: 50% 100%;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.square-hand-h {
+  height: 27%;
+  margin-left: -2px;
+  background: #2f1b0d;
+}
+.square-hand-m {
+  width: 2.5px;
+  height: 38%;
+  margin-left: -1.25px;
+  background: #8f2419;
+}
+.square-banner {
+  text-align: center;
+  color: #fff6dc;
+  text-shadow: 0 2px 12px #0d101acc, 0 0 22px #0d101a99;
+  pointer-events: none !important;
+}
+.square-banner h1 {
+  font: 400 max(22px, calc(44px * var(--s))) / 1.12 var(--title);
+  text-transform: capitalize;
+}
+.square-banner p {
+  font: 500 max(14px, calc(23px * var(--s))) / 1.3 var(--text);
+  color: #f4dfba;
+}
+.shop-sign {
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.shop-sign:hover {
+  z-index: 4;
+  transform: scale(1.04);
+}
+.shop-sign-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: drop-shadow(0 10px 14px #0008);
+}
+.shop-sign[data-now] .shop-sign-bg {
+  filter: brightness(1.12) drop-shadow(0 0 22px #ffbf4f99) drop-shadow(0 10px 14px #0009);
+}
+.shop-sign-body {
+  position: relative;
+  z-index: 2;
+  width: 78%;
+  height: 52%;
+  margin-top: 24%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  color: #fff8e8;
+  text-shadow: 0 1px 4px #120802, 0 0 8px #120802cc;
+}
+.shop-sign-open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+.shop-sign-open time {
+  color: #ffd88d;
+  font: 600 max(12px, calc(19px * var(--s))) / 1.15 var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.shop-sign-open strong {
+  font: 400 max(15px, calc(25px * var(--s))) / 1.15 var(--title);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.shop-sign[data-done] .shop-sign-open strong {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+.shop-sign-open small {
+  color: #e2cfb0;
+  font: 500 max(11px, calc(17px * var(--s))) / 1.15 var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shop-sign-check {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50% !important;
+  background: #23140acc !important;
+  border: 2px solid var(--own, #f3cf7a);
+  color: #ffe8b8 !important;
+  display: grid;
+  place-items: center;
+}
+.shop-sign[data-done] .shop-sign-check {
+  background: var(--moss) !important;
+}
+.square-empty {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 20px 28px;
+  border-radius: 14px;
+  background: #1c1510cc;
+  color: #fcebd0;
+  text-align: center;
+}
+.square-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.square-days {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #1f160fe0;
+  border: 1.5px solid #a9814488;
+  box-shadow: 0 8px 20px #0009;
+}
+.square-days button {
+  min-width: 44px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #ebd6b0 !important;
+  font: 400 16px/1.2 var(--title);
+}
+.square-days button[data-today] {
+  box-shadow: inset 0 0 0 1.5px #ffd47d;
+}
+.square-days button[data-on] {
+  background: var(--wax) !important;
+  color: #fff3d6 !important;
+}
+.square-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.square-pick-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.square-pick-days button {
+  min-width: 44px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #8a6a4520;
+  font-weight: 600;
+}
+.square-pick-days button[data-on] {
+  background: var(--sky);
+  color: #f8eed6;
+}
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+.week-col {
+  padding: 10px;
+  border-radius: 10px;
+  background: #8a6a4514;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.week-col h3 {
+  font: 400 18px/1.2 var(--title);
+  text-transform: capitalize;
+  border-bottom: 1px dashed #8a6a4555;
+  padding-bottom: 4px;
+}
+.week-empty {
+  color: var(--ink-faint);
+  font-size: 0.9em;
+}
+.week-col ul {
+  display: grid;
+  gap: 6px;
+}
+.week-col li button {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border-left: 4px solid var(--own, #4f8fcf);
+  background: #f8eed6cc;
+  display: grid;
+  text-align: left;
+  gap: 2px;
+}
+.week-col li time {
+  font-size: 0.82em;
+  color: var(--ink-soft);
+}
+.week-col li small {
+  font-size: 0.8em;
+  color: var(--ink-faint);
+}

@@ -713,8 +713,8 @@ test('pages carry protective headers and run nothing but their own scripts', asy
   await expect(page.getByRole('button', { name: /Google/ }).first()).toBeVisible()
   expect(await visit('/auth')).not.toBe(first)
   await visit('/lab')
-  await visit('/matter-demo')
-  await expect(page.locator('.matter-canvas')).toHaveAttribute('data-ready', /webgl|still/)
+  await visit('/world-demo')
+  await expect(page.locator('.world')).toHaveAttribute('data-state', /lit|blind/, { timeout: 30000 })
   await login(context)
   for (const route of [
     '/app',

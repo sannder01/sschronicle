@@ -168,6 +168,20 @@ try {
   assert.equal(await styleOf(), 'plain')
   report('older looks are moved to Matter once and can be picked again')
 
+  // removing Matter (042): users left on matter return to soft, other styles untouched
+  await fresh.query(
+    `INSERT INTO users(id,email,name,settings) VALUES('style-b','style-b@example.test','Style B','{"style":"matter","language":"ru"}')`,
+  )
+  await fresh.query("DELETE FROM schema_migrations WHERE version='042_remove_matter_style.sql'")
+  await migrateTestDatabase(freshUrl)
+  assert.equal(
+    (await fresh.query("SELECT settings->>'style' AS style FROM users WHERE id='style-b'")).rows[0]
+      .style,
+    'soft',
+  )
+  assert.equal(await styleOf(), 'plain')
+  report('042 removes deprecated matter style without touching other styles')
+
   const rollbackUrl = await cluster.create('chronicle_rollback')
   const rollback = await connect(rollbackUrl)
   // A deliberately incompatible pre-existing table forces a mid-transaction failure.

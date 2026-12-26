@@ -1,0 +1,205 @@
+/* Observatory calendar */
+.obs-dome {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14px * var(--s));
+  padding: calc(16px * var(--s)) calc(24px * var(--s));
+}
+.obs-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #f3f7ff;
+  text-shadow: 0 2px 12px #050c1f;
+}
+.obs-head h1 {
+  min-width: 220px;
+  text-align: center;
+  font: 400 max(20px, calc(38px * var(--s))) / 1.15 var(--title);
+  text-transform: capitalize;
+}
+.obs-today {
+  color: #ffe3a0 !important;
+}
+.obs-moving {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #142544e6;
+  border: 1.5px solid #ffd57c;
+  color: #ffeab8;
+}
+.obs-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  color: #c5dbf8;
+  font: 400 max(13px, calc(21px * var(--s))) / 1.2 var(--title);
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px #060d1e;
+}
+.obs-moons {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: calc(10px * var(--s));
+}
+.obs-moon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50% !important;
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.obs-moon:hover {
+  transform: scale(1.1);
+}
+.obs-moon-img {
+  position: absolute;
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  opacity: calc(0.45 + var(--glow, 0) * 0.55);
+  filter: brightness(calc(0.84 + var(--glow, 0) * 0.4)) drop-shadow(0 0 calc(6px + var(--glow, 0) * 18px) #9ed4ffcc);
+}
+.obs-moon[data-out] {
+  opacity: 0.36;
+}
+.obs-moon[data-today]::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 2px solid #ffd87a;
+  box-shadow: 0 0 14px #ffc44daa;
+}
+.obs-moon[data-selected]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed #9ed6ff;
+}
+.obs-moon[data-late] .obs-moon-img {
+  filter: drop-shadow(0 0 14px #ff5e4acc);
+}
+.obs-moon[data-target] {
+  box-shadow: inset 0 0 0 1.5px #ffd57a88;
+}
+.obs-moon b {
+  position: relative;
+  z-index: 2;
+  color: #1c2434;
+  font: 700 max(13px, calc(22px * var(--s))) / 1 var(--title);
+  text-shadow: 0 0 8px #ffffffcc;
+}
+.obs-moon small {
+  position: absolute;
+  z-index: 3;
+  right: 14%;
+  bottom: 10%;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #172744eb;
+  border: 1px solid #ffd883aa;
+  color: #ffe4a3;
+  font: 600 12px/1.25 var(--text);
+}
+.obs-chart-paper {
+  height: 100%;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 14px 36px #000a;
+}
+.obs-chart-paper header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px dashed #8a6a4555;
+  padding-bottom: 8px;
+}
+.obs-chart-paper h2 {
+  font: 400 max(16px, calc(26px * var(--s))) / 1.15 var(--title);
+  text-transform: capitalize;
+}
+.obs-chart-paper header small {
+  color: var(--ink-soft);
+}
+.obs-day-list {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.obs-day-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  background: #8a6a4514;
+}
+.obs-day-list li[data-done] b {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.obs-task-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  text-align: left;
+}
+.obs-task-btn small {
+  color: var(--ink-soft);
+}
+.obs-plan {
+  color: var(--sky);
+  font-weight: 500;
+}
+.obs-day-empty {
+  color: var(--ink-soft);
+  justify-content: center;
+  background: none !important;
+}
+.obs-prop .prop {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px #000a);
+}
+.obs-feeds {
+  display: grid;
+  gap: 8px;
+}
+.obs-feeds li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #8a6a4518;
+}
+.obs-feeds li > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.obs-feeds small {
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

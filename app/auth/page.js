@@ -1,28 +1,17 @@
 import { Suspense } from 'react'
 import Landing from '@/components/landing/Landing'
-import PublicPaint from '@/components/matter/PublicPaint'
-import { styleOf } from '@/components/styles'
 import { LoadingState } from '@/components/ui'
-import { deviceStyle } from '@/lib/device-style'
 
 export const metadata = {
-  title: { absolute: 'Chronicle — пространство для важного' },
+  title: { absolute: 'Chronicle - пространство для важного' },
   description:
-    'Задачи, привычки, заметки, дневник, расписание, учёба и открытая лаборатория экспериментов. Каждый раздел — отдельный сайт со своей целью.',
+    'Задачи, привычки, заметки, дневник, расписание, учёба и открытая лаборатория экспериментов.',
 }
 
 export default async function AuthPage() {
-  // a device that went back to an older look keeps it here too
-  const matter = styleOf(await deviceStyle()) === 'matter'
   return (
     <Suspense fallback={<LoadingState />}>
-      {matter ? (
-        <PublicPaint section="home">
-          <Landing matter />
-        </PublicPaint>
-      ) : (
-        <Landing />
-      )}
+      <Landing />
     </Suspense>
   )
 }

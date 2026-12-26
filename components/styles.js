@@ -1,11 +1,6 @@
 // Interface styles, picked in Profile. Must match the allowed values in lib/profile.js (settings.style)
 export const STYLES = [
   {
-    key: 'matter',
-    name: ['Материя', 'Matter'],
-    about: ['Всё собрано из живых кубиков', 'Everything is built of living cubes'],
-  },
-  {
     key: 'vivid',
     name: ['Живой', 'Vivid'],
     about: ['Сияние, частицы и анимации везде', 'Glow, particles and motion everywhere'],
@@ -27,8 +22,8 @@ export const STYLES = [
   },
 ]
 export const STYLE_KEYS = STYLES.map((style) => style.key)
-/** What everyone starts with. */
-export const DEFAULT_STYLE = 'matter'
+/** What everyone starts with in the classic version. */
+export const DEFAULT_STYLE = 'soft'
 export const styleOf = (value) => (STYLE_KEYS.includes(value) ? value : DEFAULT_STYLE)
 
 // Phones and tablets: no hover, a finger for a pointer. The terminal needs a keyboard, so there it is PC only

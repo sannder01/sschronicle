@@ -295,6 +295,20 @@ export default function ProfilePage() {
           </section>
           <section className="panel glass settings-panel">
             <h2>{t('Внешний вид и язык', 'Appearance & language')}</h2>
+            <div className="setting-row">
+              <span>
+                {t('Новый мир Chronicle', 'New Chronicle world')}
+                <small>
+                  {t(
+                    'Живые нарисованные комнаты, дневник на столе, доска гильдии и все 17 мест',
+                    'Living painted rooms, table diary, guild board and all 17 places',
+                  )}
+                </small>
+              </span>
+              <a className="button button-primary" href="/api/version?to=world&from=/app">
+                {t('Вернуться в новый мир', 'Return to the new world')}
+              </a>
+            </div>
             <fieldset className="setting-row style-row">
               <legend className="sr-only">{t('Стиль интерфейса', 'Interface style')}</legend>
               <span aria-hidden="true">
@@ -363,33 +377,26 @@ export default function ProfilePage() {
               <span aria-hidden="true">
                 {t('Цвет акцента', 'Accent colour')}
                 <small>
-                  {styleOf(settings.style) === 'matter'
-                    ? t(
-                        'В «Материи» у каждого раздела свой цвет, выбор есть в других стилях',
-                        'In Matter every space has its own colour, other styles let you choose',
-                      )
-                    : t('Кнопки, отметки и выделение', 'Buttons, checkmarks and highlights')}
+                  {t('Кнопки, отметки и выделение', 'Buttons, checkmarks and highlights')}
                 </small>
               </span>
-              {styleOf(settings.style) !== 'matter' && (
-                <div className="accent-swatches">
-                  {ACCENTS.map(([key, ru, en]) => (
-                    <label key={key} className="accent-swatch" data-accent={key} title={t(ru, en)}>
-                      <input
-                        type="radio"
-                        name="accent"
-                        value={key}
-                        checked={(settings.accent || 'graphite') === key}
-                        onChange={() => pickAccent(key)}
-                        aria-label={t(ru, en)}
-                      />
-                      <span className="accent-dot" aria-hidden="true">
-                        <Icon name="check" size={14} />
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              )}
+              <div className="accent-swatches">
+                {ACCENTS.map(([key, ru, en]) => (
+                  <label key={key} className="accent-swatch" data-accent={key} title={t(ru, en)}>
+                    <input
+                      type="radio"
+                      name="accent"
+                      value={key}
+                      checked={(settings.accent || 'graphite') === key}
+                      onChange={() => pickAccent(key)}
+                      aria-label={t(ru, en)}
+                    />
+                    <span className="accent-dot" aria-hidden="true">
+                      <Icon name="check" size={14} />
+                    </span>
+                  </label>
+                ))}
+              </div>
             </fieldset>
             <label className="setting-row">
               <span>{t('Язык', 'Language')}</span>

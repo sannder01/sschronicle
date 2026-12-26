@@ -1,0 +1,124 @@
+/* Golem workshop */
+.forge-banner {
+  text-align: center;
+  color: #fff2d4;
+  text-shadow: 0 2px 12px #140a04cc;
+  pointer-events: none !important;
+}
+.forge-banner h1 {
+  font: 400 max(22px, calc(42px * var(--s))) / 1.12 var(--title);
+}
+.forge-banner p {
+  color: #f0cf97;
+  font: 500 max(14px, calc(22px * var(--s))) / 1.25 var(--text);
+}
+.golem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transition: transform 0.24s;
+}
+.golem:hover {
+  transform: translateY(-6px) scale(1.05);
+  z-index: 4;
+}
+.golem-art {
+  max-height: 78%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px #000a);
+}
+.golem[data-state='working'] .golem-art {
+  animation: golem-work 1.9s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px #ffaa4488) drop-shadow(0 10px 14px #000a);
+}
+.golem[data-state='waiting'] .golem-art {
+  animation: golem-wave 1.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 22px #ffd864cc) drop-shadow(0 10px 14px #000a);
+}
+.golem[data-state='resting'] .golem-art {
+  opacity: 0.84;
+}
+@keyframes golem-work {
+  50% {
+    transform: translateY(-5px) rotate(-1.5deg);
+  }
+}
+@keyframes golem-wave {
+  50% {
+    transform: translateY(-8px) scale(1.03);
+  }
+}
+.golem-plaque {
+  margin-top: -6px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #1d140ee8;
+  border: 1.5px solid #b98b4499;
+  color: #fae6be;
+  display: grid;
+  text-align: center;
+  max-width: 100%;
+  box-shadow: 0 5px 12px #0008;
+}
+.golem[data-state='waiting'] .golem-plaque {
+  border-color: #ffd76a;
+  background: #44230de8;
+}
+.golem-plaque b {
+  font: 400 max(12px, calc(18px * var(--s))) / 1.15 var(--title);
+}
+.golem-plaque small {
+  color: #dbc096;
+  font: 500 max(11px, calc(15px * var(--s))) / 1.15 var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.forge-bar {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.forge-detail {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.forge-detail-art {
+  width: 130px;
+  height: auto;
+}
+.forge-key-box {
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+}
+.forge-key-box code {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #23180f;
+  color: #ffe3a0;
+  word-break: break-all;
+}
+.forge-devices {
+  display: grid;
+  gap: 8px;
+}
+.forge-devices li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #8a6a4518;
+}
+.forge-devices div {
+  flex: 1;
+  display: grid;
+}
+.forge-devices small {
+  color: var(--ink-soft);
+}

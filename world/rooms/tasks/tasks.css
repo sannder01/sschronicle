@@ -1,0 +1,321 @@
+/* Guild hall quest board */
+.guild-signs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(20px * var(--s));
+  pointer-events: none !important;
+}
+.guild-signs > * {
+  pointer-events: auto;
+}
+.guild-sign {
+  position: relative;
+  width: calc(320px * var(--s));
+  height: calc(150px * var(--s));
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.2s;
+  filter: drop-shadow(0 6px 8px #0008);
+}
+.guild-sign .prop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.guild-sign > span {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-top: calc(14px * var(--s));
+  color: #fce8bf;
+  font: 400 max(16px, calc(28px * var(--s))) / 1.1 var(--title);
+  text-shadow: 0 2px 4px #180c04;
+}
+.guild-sign small {
+  padding: 1px 8px;
+  border-radius: 12px;
+  background: #2b180ccc;
+  color: #ffd98a;
+  font: 600 max(13px, calc(19px * var(--s))) / 1.25 var(--text);
+}
+.guild-sign[data-on] {
+  transform: translateY(-4px) scale(1.06);
+  filter: brightness(1.16) drop-shadow(0 0 14px #ffc45788) drop-shadow(0 8px 10px #0009);
+}
+.guild-folder-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px * var(--s)) calc(20px * var(--s));
+  background: linear-gradient(180deg, #5f3c22, #3d2413);
+  color: #ffe8bc !important;
+  font: 400 max(15px, calc(24px * var(--s))) / 1.2 var(--title);
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 48%);
+  box-shadow: 0 6px 12px #0008;
+}
+.guild-folder-btn:hover {
+  filter: brightness(1.15);
+}
+
+.guild-board {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(12px * var(--s));
+  pointer-events: none !important;
+}
+.guild-board > * {
+  pointer-events: auto;
+}
+.guild-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: calc(366px * var(--s));
+  gap: calc(28px * var(--s)) calc(24px * var(--s));
+  align-content: start;
+}
+.guild-grid[data-tall] {
+  grid-template-columns: 1fr;
+  grid-auto-rows: calc(202px * var(--s));
+  gap: calc(18px * var(--s));
+}
+.guild-grid[data-tall] .notice-paper {
+  padding: calc(16px * var(--s)) calc(18px * var(--s)) calc(10px * var(--s));
+}
+.guild-grid[data-tall] .notice-title {
+  -webkit-line-clamp: 2;
+}
+.notice {
+  position: relative;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.notice:hover,
+.notice:focus-within {
+  z-index: 4;
+  transform: rotate(0deg) translateY(-5px) scale(1.025);
+}
+.notice-pin {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(-20px * var(--s));
+  translate: -50% 0;
+  width: calc(52px * var(--s));
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px #0008);
+}
+.notice[data-urgent] .notice-pin {
+  top: calc(-64px * var(--s));
+  width: calc(34px * var(--s));
+}
+.notice-paper {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(34px * var(--s)) calc(24px * var(--s)) calc(18px * var(--s));
+  box-shadow: 0 10px 18px #0007;
+}
+.notice[data-urgent] .notice-paper {
+  padding-top: calc(46px * var(--s));
+  box-shadow: 0 0 18px #ff6e1faa, inset 0 0 22px #c83e1155, 0 10px 18px #0007;
+}
+.notice-open {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+}
+.notice-title {
+  font: 600 max(15px, calc(24px * var(--s))) / 1.2 var(--text);
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.notice[data-done] .notice-title {
+  text-decoration: line-through;
+  text-decoration-color: #9e2b2599;
+  opacity: 0.72;
+}
+.notice-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  color: var(--ink-soft);
+  font: 500 max(13px, calc(19px * var(--s))) / 1.2 var(--text);
+}
+.notice-meta em {
+  font-style: normal;
+}
+.notice-meta em[data-late] {
+  color: var(--blood);
+  font-weight: 700;
+}
+.notice-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: #8c6a3d26;
+}
+.notice-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #8a6a4555;
+}
+.notice-xp {
+  margin-right: auto;
+  color: #7d5324;
+  font: 600 max(12px, calc(18px * var(--s))) / 1 var(--title);
+}
+.notice-seal {
+  position: relative;
+  width: max(40px, calc(66px * var(--s)));
+  height: max(40px, calc(66px * var(--s)));
+  border-radius: 50% !important;
+}
+.notice-seal::before {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  border: 1.5px dashed #8a6a4599;
+}
+.notice-seal .prop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.14;
+  transform: scale(1.18) rotate(-14deg);
+  transition: opacity 0.18s, transform 0.22s;
+}
+.notice-seal:hover .prop,
+.notice-seal:focus-visible .prop {
+  opacity: 0.72;
+  transform: scale(1.06) rotate(-5deg);
+}
+.notice[data-done] .notice-seal .prop {
+  opacity: 1;
+  transform: none;
+  filter: drop-shadow(0 2px 3px #0007);
+}
+.guild-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: auto;
+  color: #ffe8be;
+  font: 500 18px/1 var(--title);
+  text-shadow: 0 2px 6px #000;
+}
+.guild-empty {
+  margin: auto;
+  display: grid;
+  place-items: center;
+  color: #ffe8be;
+  font: 400 22px/1.3 var(--title);
+}
+.guild-empty-sheet {
+  max-width: 440px;
+  padding: 28px 32px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  color: var(--ink);
+}
+.guild-empty-sheet h3 {
+  font: 400 24px/1.2 var(--title);
+}
+.guild-prop .prop {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 9px #0009);
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.24s;
+}
+.guild-prop[data-lit='true'] .prop {
+  transform: translateY(-6px) scale(1.05);
+  filter: brightness(1.14) drop-shadow(0 12px 14px #0009);
+}
+.guild-badge {
+  position: absolute;
+  right: 16%;
+  top: 10%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--wax);
+  box-shadow: 0 0 0 2px #f8eed6;
+}
+.guild-note {
+  color: var(--ink-soft);
+}
+.guild-quests {
+  display: grid;
+  gap: 12px;
+}
+.guild-quests li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #8a6a451a;
+}
+.guild-quests li[data-done] strong {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+.guild-quests small {
+  display: block;
+  color: #7d5324;
+}
+.guild-quest-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.guild-folder-list {
+  display: grid;
+  gap: 6px;
+}
+.guild-folder-list button,
+.guild-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guild-folder-list > button,
+.guild-folder-row > button:first-child {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 8px;
+  text-align: left;
+  background: #8a6a4514;
+}
+.guild-folder-list [data-on] {
+  background: #9e2b2526 !important;
+  font-weight: 700;
+}

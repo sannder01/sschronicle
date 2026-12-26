@@ -1,0 +1,99 @@
+/* OAuth approval parchment contract (no animations or delays obscuring text) */
+.contract-bg {
+  min-height: 100dvh;
+  padding: 24px 16px;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(180deg, #130d09b3, #130d09d9),
+    url('/world/art/gate_dawn-s.avif') center / cover no-repeat;
+  color: var(--ink);
+  font: 400 17px/1.4 var(--text);
+}
+.contract-scroll {
+  width: min(560px, 100%);
+  padding: 32px 34px;
+  display: grid;
+  gap: 14px;
+  box-shadow: 0 24px 70px #000b;
+}
+.contract-crest {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c6483c, #8b211c 75%);
+  color: #fff2d4;
+  display: grid;
+  place-items: center;
+  font: 400 26px/1 var(--title);
+  margin: 0 auto;
+}
+.contract-scroll h1 {
+  margin: 0;
+  text-align: center;
+  font: 400 26px/1.2 var(--title);
+}
+.contract-user {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.contract-user small {
+  display: block;
+}
+.contract-sections {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed #8a6a4588;
+  border-radius: 10px;
+}
+.contract-sections legend {
+  padding: 0 6px;
+  font: 500 16px/1.2 var(--title);
+}
+.contract-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.contract-computer {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #8a6a451a;
+}
+.contract-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.contract-error {
+  margin: 0;
+  color: var(--blood);
+  font-weight: 600;
+}
+.contract-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+.contract-btn {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 24px;
+  font: 500 18px/1.2 var(--title);
+  cursor: pointer;
+}
+.contract-deny {
+  background: #4a311e;
+  color: #fff2d4;
+}
+.contract-allow {
+  background: radial-gradient(circle at 35% 28%, #c6483c, #8b211c 72%);
+  color: #fff2d4;
+}
+.contract-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
