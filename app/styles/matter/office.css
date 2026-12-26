@@ -7,6 +7,9 @@
   align-items: flex-start;
   margin-bottom: 0;
 }
+.matter-office .page-header .m-button {
+  background: var(--bg);
+}
 .office-now {
   margin: 8px 0 0;
   color: var(--muted);

@@ -110,6 +110,10 @@
   background: none;
   font-weight: 450;
 }
+.matter-header .site-links a.active {
+  background: none;
+  color: var(--accent);
+}
 .matter-tools {
   display: flex;
   align-items: center;
