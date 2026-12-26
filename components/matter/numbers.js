@@ -118,12 +118,12 @@ export function skyStars(maps) {
 
 /**
  * Challenges: every day of an attempt is a floor. d kept, m missed, t today, "." still ahead.
- * Without the marks of each day only an attempt with no misses can be drawn; otherwise null.
+ * Without the marks of each day only an attempt with every day kept can be drawn; otherwise null.
  */
 export function towerDays(attempt, stats, entries) {
   const { today, current_day: current, successful_days: kept } = stats,
     marks = entries && new Map(entries.map((entry) => [entry.entry_date, entry.status]))
-  if (!marks && kept < current - 1) return null
+  if (!marks && kept < current) return null
   return Array.from({ length: attempt.duration }, (_, i) => {
     const day = addDays(attempt.start_date, i)
     if (day > today) return '.'

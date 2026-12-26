@@ -176,13 +176,21 @@ test('matter: a tower tells kept, missed and coming days apart', () => {
     stats = { today: '2026-03-04', current_day: 4, successful_days: 2 }
   // two of three days were kept, but nobody said which: the marks are needed
   assert.equal(towerDays(attempt, stats), null)
+  // one day is missing: today is still open, or an earlier day was missed
+  assert.equal(towerDays(attempt, { ...stats, successful_days: 3 }), null)
+  const ended = { today: '2026-03-20', current_day: 6, successful_days: 5 }
+  assert.equal(towerDays(attempt, ended), null)
   const entries = [
     { entry_date: '2026-03-01', status: 'success' },
     { entry_date: '2026-03-02', status: 'failed' },
     { entry_date: '2026-03-03', status: 'success' },
   ]
   assert.equal(towerDays(attempt, stats, entries), 'dmdt..')
-  assert.equal(towerDays(attempt, { ...stats, successful_days: 3 }), 'dddt..')
+  const kept = ['01', '02', '03'].map((day) => ({
+    entry_date: `2026-03-${day}`,
+    status: 'success',
+  }))
+  assert.equal(towerDays(attempt, { ...stats, successful_days: 3 }, kept), 'dddt..')
   assert.equal(towerDays(attempt, { ...stats, successful_days: 4 }), 'dddd..')
   const before = { today: '2026-02-20', current_day: 0, successful_days: 0 }
   assert.equal(towerDays(attempt, before), '......')

@@ -55,7 +55,7 @@ export default function Demo() {
   useEffect(() => {
     const root = document.documentElement,
       query = new URLSearchParams(location.search),
-      before = { style: root.dataset.style, motion: root.dataset.motion }
+      before = { ...root.dataset }
     root.dataset.style = 'matter'
     root.dataset.motion = query.get('motion') === 'off' ? 'off' : 'on'
     const chosen =
@@ -66,6 +66,7 @@ export default function Demo() {
     return () => {
       root.dataset.style = before.style || ''
       root.dataset.motion = before.motion || ''
+      root.dataset.theme = before.theme || ''
     }
   }, [])
   useEffect(() => {
@@ -220,6 +221,8 @@ export default function Demo() {
           Кубиков
           <select
             value={stats.count}
+            // without a video card there is only a picture, nothing to choose
+            disabled={!stats.count}
             onChange={(event) => {
               const at = [900, 1500, 2600, 4000].indexOf(Number(event.target.value))
               engine.current.fixed = true
