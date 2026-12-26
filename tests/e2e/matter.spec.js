@@ -178,12 +178,14 @@ test('challenges, experiments, progress, board and profile keep what they could'
   const errors = watch(page)
   const api = await client(playwright, 'b')
   const canvas = page.locator('.matter-canvas')
-  const title = unique('Башня из дней')
+  const title = unique('Башня из дней'),
+    { timezone } = (await call(api, '/api/profile')).settings,
+    today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())
   const challenge = await call(
     api,
     '/api/challenges',
     'POST',
-    { title, name: title, duration: 10 },
+    { title, name: title, duration: 10, start_date: today },
     201,
   )
   await page.goto('/app/challenges')
@@ -260,7 +262,7 @@ test('from “Brain” to a desk in “Office”: who waits is named first', asy
     .click()
   await expect(page).toHaveURL(/\/app\/office\?ai=claude$/)
   await expect(page.locator('.matter-canvas')).toHaveAttribute('data-form', 'office')
-  await expect(page.getByRole('status')).toHaveText('Ждёт вас: Codex')
+  await expect(page.locator('.office-now')).toHaveText('Ждёт вас: Codex')
   const rows = page.locator('.office-team button')
   await expect(rows).toHaveCount(2)
   await expect(rows.first()).toContainText('Ждёт ответа')
