@@ -196,7 +196,7 @@ test('challenges, experiments, progress, board and profile keep what they could'
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   await expect(page.locator('.towers-stage')).toBeVisible()
   await page.getByRole('button', { name: 'Отметить сегодня' }).click()
-  await page.getByRole('button', { name: 'Выполнено' }).click()
+  await page.getByRole('button', { name: '✓ Выполнено' }).click()
   await page.getByRole('button', { name: 'Сохранить' }).click()
   await expect(page.locator('.challenge-ring')).toContainText('10%')
   await call(api, `/api/challenges/${challenge.id}`, 'DELETE')
