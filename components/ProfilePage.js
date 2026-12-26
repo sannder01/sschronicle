@@ -363,26 +363,33 @@ export default function ProfilePage() {
               <span aria-hidden="true">
                 {t('Цвет акцента', 'Accent colour')}
                 <small>
-                  {t('Кнопки, отметки и выделение', 'Buttons, checkmarks and highlights')}
+                  {styleOf(settings.style) === 'matter'
+                    ? t(
+                        'В «Материи» у каждого раздела свой цвет, выбор есть в других стилях',
+                        'In Matter every space has its own colour, other styles let you choose',
+                      )
+                    : t('Кнопки, отметки и выделение', 'Buttons, checkmarks and highlights')}
                 </small>
               </span>
-              <div className="accent-swatches">
-                {ACCENTS.map(([key, ru, en]) => (
-                  <label key={key} className="accent-swatch" data-accent={key} title={t(ru, en)}>
-                    <input
-                      type="radio"
-                      name="accent"
-                      value={key}
-                      checked={(settings.accent || 'graphite') === key}
-                      onChange={() => pickAccent(key)}
-                      aria-label={t(ru, en)}
-                    />
-                    <span className="accent-dot" aria-hidden="true">
-                      <Icon name="check" size={14} />
-                    </span>
-                  </label>
-                ))}
-              </div>
+              {styleOf(settings.style) !== 'matter' && (
+                <div className="accent-swatches">
+                  {ACCENTS.map(([key, ru, en]) => (
+                    <label key={key} className="accent-swatch" data-accent={key} title={t(ru, en)}>
+                      <input
+                        type="radio"
+                        name="accent"
+                        value={key}
+                        checked={(settings.accent || 'graphite') === key}
+                        onChange={() => pickAccent(key)}
+                        aria-label={t(ru, en)}
+                      />
+                      <span className="accent-dot" aria-hidden="true">
+                        <Icon name="check" size={14} />
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </fieldset>
             <label className="setting-row">
               <span>{t('Язык', 'Language')}</span>

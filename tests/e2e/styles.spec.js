@@ -62,7 +62,7 @@ test('interface styles switch from Profile and the terminal command line drives 
   // exit leaves the terminal for the default style
   await input.fill('exit')
   await input.press('Enter')
-  await expect(root).toHaveAttribute('data-style', 'soft')
+  await expect(root).toHaveAttribute('data-style', 'matter')
   await expect(page.locator('.tty-bar')).toHaveCount(0)
   expect(errors).toEqual([])
 })
@@ -73,7 +73,7 @@ test('each device keeps its own style', async ({ page, browser, playwright }) =>
   const pinned = (target) =>
     expect
       .poll(async () =>
-        (await target.context().cookies()).some((c) => c.name === 'chronicle-style'),
+        (await target.context().cookies()).some((c) => c.name === 'chronicle-style-2'),
       )
       .toBe(true)
   const laptop = await browser.newContext()

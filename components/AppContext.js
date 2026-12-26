@@ -12,7 +12,7 @@ import {
 import { api } from '@/lib/client'
 import { Toaster, toast } from 'sonner'
 import { ACCENT_KEYS } from './accents'
-import { shownStyle, TOUCH_QUERY } from './styles'
+import { DEFAULT_STYLE, shownStyle, TOUCH_QUERY } from './styles'
 const AppContext = createContext(null)
 const defaults = {
   theme: 'system',
@@ -22,7 +22,7 @@ const defaults = {
   reduce_transparency: false,
   daily_quests: true,
   accent: 'graphite',
-  style: 'soft',
+  style: DEFAULT_STYLE,
 }
 // true on phones and tablets; false while rendering on the server and during hydration
 function useTouchScreen() {

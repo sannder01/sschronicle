@@ -140,11 +140,6 @@
   font-weight: 280;
   letter-spacing: -0.045em;
 }
-:root[data-style='matter'] .diary-sheet.paper-lined .diary-sheet-header {
-  margin-right: -64px;
-  padding-right: 64px;
-  border-radius: 0;
-}
 :root[data-style='matter'] .diary-ribbon .doc-ribbon {
   border: 0;
   border-block: 1px solid var(--m-line);
@@ -184,5 +179,20 @@
   :root[data-style='matter'] .diary-page-link {
     border: 0;
     border-left: 1px solid var(--m-line);
+  }
+}
+/* the ruled lines begin under the date */
+:root[data-style='matter'] .diary-sheet {
+  --sheet-x: clamp(20px, 4.5vw, 64px);
+  padding: 34px var(--sheet-x) 60px;
+}
+:root[data-style='matter'] .diary-sheet .diary-sheet-header {
+  margin: -34px calc(var(--sheet-x) * -1) 10px;
+  padding: 34px var(--sheet-x) 6px;
+  border-radius: inherit;
+}
+@media (max-width: 899px) {
+  :root[data-style='matter'] .diary-paper-options {
+    margin-left: 12px;
   }
 }

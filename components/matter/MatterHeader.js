@@ -121,12 +121,18 @@ export default function MatterHeader({ site, user, t }) {
             type="button"
             className="matter-tool"
             onClick={openSearch}
+            aria-label={t('Поиск', 'Search')}
             aria-keyshortcuts="Control+K"
           >
             <Icon name="search" size={19} />
             <span>{t('Поиск', 'Search')}</span>
           </button>
-          <button type="button" className="matter-tool matter-plus" onClick={() => setCreate(true)}>
+          <button
+            type="button"
+            className="matter-tool matter-plus"
+            aria-label={t('Новое', 'New')}
+            onClick={() => setCreate(true)}
+          >
             <Icon name="plus" size={20} />
             <span>{t('Новое', 'New')}</span>
           </button>

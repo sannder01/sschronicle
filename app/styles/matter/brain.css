@@ -69,7 +69,10 @@
 .matter-brain-apps li:not(.is-off) small {
   color: var(--accent);
 }
-.matter-brain .is-off :is(strong, svg, .app-logo) {
+.matter-brain .is-off strong {
+  color: var(--muted);
+}
+.matter-brain .is-off :is(svg, .app-logo) {
   opacity: 0.6;
 }
 /* one material: the AIs' own colours stay in the other styles */

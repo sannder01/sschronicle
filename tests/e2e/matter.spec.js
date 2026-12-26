@@ -334,6 +334,55 @@ test('the live scene turns into the form of each page', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('Matter is what everyone starts with, the old look is one press away', async ({
+  page,
+  context,
+}) => {
+  // a choice made on this device before Matter became the default is forgotten once
+  await context.addCookies([{ name: 'chronicle-style', value: 'plain', url: baseURL }])
+  await page.goto('/app/profile')
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-style', 'matter')
+  await page.locator('[data-style-card="soft"]').click()
+  await expect(root).toHaveAttribute('data-style', 'soft')
+  await expect(page.locator('.matter-canvas')).toHaveCount(0)
+  await expect
+    .poll(async () =>
+      (await context.cookies()).some((c) => c.name === 'chronicle-style-2' && c.value === 'soft'),
+    )
+    .toBe(true)
+  await page.reload()
+  await expect(root).toHaveAttribute('data-style', 'soft')
+})
+
+test('the sign-in page tries every space on and keeps the way in', async ({ browser }) => {
+  const visitor = await browser.newContext({ viewport: { width: 390, height: 844 } }),
+    page = await visitor.newPage(),
+    errors = watch(page)
+  await page.goto(baseURL + '/auth?error=OAuthAccountNotLinked')
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'matter')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chronicle')
+  await expect(page.getByRole('button', { name: 'Продолжить с Google' })).toBeVisible()
+  await expect(page.getByText('Этот адрес уже связан')).toBeVisible()
+  await page.getByRole('button', { name: 'Скрыть' }).click()
+  await expect(page.getByText('Этот адрес уже связан')).toHaveCount(0)
+
+  const spaces = page.getByRole('list', { name: 'Разделы Chronicle' })
+  await spaces.getByRole('button', { name: 'Дневник' }).click()
+  await expect(page.locator('.ml-about')).toContainText('Что на душе')
+  await expect(page.locator('.matter-canvas')).toHaveAttribute('data-form', 'diary')
+  await noSideways(page)
+
+  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+  await page.getByRole('link', { name: 'The whole feed' }).click()
+  await expect(page).toHaveURL(/\/lab$/)
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'matter')
+  await noSideways(page)
+  await visitor.close()
+  expect(errors).toEqual([])
+})
+
 test('the other styles never download the scene', async ({ page, playwright }) => {
   const api = await client(playwright, 'b')
   await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft' } })

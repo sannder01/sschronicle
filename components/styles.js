@@ -27,7 +27,9 @@ export const STYLES = [
   },
 ]
 export const STYLE_KEYS = STYLES.map((style) => style.key)
-export const styleOf = (value) => (STYLE_KEYS.includes(value) ? value : 'soft')
+/** What everyone starts with. */
+export const DEFAULT_STYLE = 'matter'
+export const styleOf = (value) => (STYLE_KEYS.includes(value) ? value : DEFAULT_STYLE)
 
 // Phones and tablets: no hover, a finger for a pointer. The terminal needs a keyboard, so there it is PC only
 export const TOUCH_QUERY = '(hover: none) and (pointer: coarse)'

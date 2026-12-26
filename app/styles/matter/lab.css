@@ -39,7 +39,7 @@
 :root[data-style='matter'] .lab-chip.selected {
   border-color: var(--mark);
   background: var(--mark);
-  color: #fff;
+  color: var(--on-mark);
 }
 :root[data-style='matter'] .lab-chip.selected .lab-count {
   color: inherit;
@@ -131,5 +131,53 @@
     order: 1;
     height: clamp(210px, 34dvh, 360px);
     margin: 0 0 18px;
+  }
+}
+
+/* the open side, for anyone: words only, nothing to load */
+:root[data-style='matter'] .lab-public .site-header-inner,
+:root[data-style='matter'] .lab-public .lab-public-footer {
+  max-width: none;
+  padding-inline: var(--m-gap);
+}
+:root[data-style='matter'] .lab-public .site-brand {
+  gap: 11px;
+}
+:root[data-style='matter'] .lab-public .site-links {
+  align-self: center;
+}
+:root[data-style='matter'] .lab-public .site-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14.5px;
+}
+:root[data-style='matter'] .lab-public-feed :is(.lab-hero, .lab-public-search) {
+  max-width: none;
+}
+:root[data-style='matter'] .lab-public-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  gap: 32px clamp(32px, 6vw, 110px);
+}
+:root[data-style='matter'] .lab-side-card {
+  padding: 18px 0 24px;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style='matter'] .lab-side-card h2 {
+  font-size: 19px;
+  font-weight: 450;
+}
+:root[data-style='matter'] .lab-public .lab-nothing {
+  padding: 28px 0;
+  border-top: 1px solid var(--m-line);
+  text-align: left;
+}
+@media (max-width: 899px) {
+  :root[data-style='matter'] .lab-public-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

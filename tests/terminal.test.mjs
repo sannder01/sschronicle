@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parse, cwdFor, findSite } from '../components/terminal/line.js'
-import { STYLE_KEYS, styleOf } from '../components/styles.js'
+import { DEFAULT_STYLE, STYLE_KEYS, styleOf } from '../components/styles.js'
+import { defaultSettings } from '../lib/profile.js'
 
 test('the command line splits words and keeps quoted phrases together', () => {
   assert.deepEqual(parse('tasks add купить хлеб'), ['tasks', 'add', 'купить', 'хлеб'])
@@ -24,9 +25,10 @@ test('cd finds a space by key, Russian or English name, and goes home on ~ or ..
   assert.equal(findSite('nowhere'), undefined)
 })
 
-test('unknown interface styles fall back to soft', () => {
+test('unknown interface styles fall back to the default one', () => {
   assert.deepEqual(STYLE_KEYS, ['matter', 'vivid', 'soft', 'plain', 'terminal'])
   assert.equal(styleOf('terminal'), 'terminal')
-  assert.equal(styleOf('neon'), 'soft')
-  assert.equal(styleOf(undefined), 'soft')
+  assert.equal(styleOf('neon'), 'matter')
+  assert.equal(styleOf(undefined), 'matter')
+  assert.equal(defaultSettings.style, DEFAULT_STYLE)
 })

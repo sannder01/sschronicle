@@ -66,6 +66,8 @@ test('lab: write an experiment, publish it, read it signed out, unpublish it', a
 
 test('landing: the sign-in page shows the spaces and the open lab', async ({ browser }) => {
   const visitor = await browser.newContext()
+  // a device that went back to an older look sees the older page; the new one is in matter.spec.js
+  await visitor.addCookies([{ name: 'chronicle-style-2', value: 'soft', url: baseURL }])
   const page = await visitor.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))

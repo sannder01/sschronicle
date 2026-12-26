@@ -3,7 +3,7 @@
 import { api } from '@/lib/client'
 import { SITES } from '../sites'
 import { cwdFor, findSite } from './line'
-import { STYLES, STYLE_KEYS } from '../styles'
+import { DEFAULT_STYLE, STYLES, STYLE_KEYS } from '../styles'
 import { ACCENTS, ACCENT_KEYS } from '../accents'
 import { parseQuickAdd } from '@/lib/quick-add'
 import { todayInZone } from '@/lib/dates'
@@ -326,9 +326,9 @@ export const COMMANDS = {
     },
   },
   exit: {
-    about: ['выйти из терминала (стиль soft)', 'leave the terminal (soft style)'],
+    about: ['выйти из терминала в обычный вид', 'leave the terminal for the default look'],
     async run(ctx) {
-      await saveSettings(ctx, { style: 'soft' })
+      await saveSettings(ctx, { style: DEFAULT_STYLE })
       return [{ text: 'logout', tone: 'muted' }]
     },
   },
