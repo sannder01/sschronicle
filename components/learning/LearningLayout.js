@@ -540,7 +540,7 @@ export default function LearningLayout({ children }) {
           {MoreButton({ item })}
         </div>
         {expanded && hasContent && (
-          <ul role="group">
+          <ul>
             {kids.map((k) => MapRow({ map: k, depth: depth + 1 }))}
             {files.map((d) => DocRow({ doc: d, depth: depth + 1 }))}
           </ul>
@@ -657,7 +657,6 @@ export default function LearningLayout({ children }) {
         <nav className="lt-tree-wrap">
           <ul
             className={`lt-tree ${dropTarget === 'root' ? 'drop-root' : ''}`}
-            role="tree"
             {...dropProps(null)}
           >
             {childrenOf(null).map((m) => MapRow({ map: m, depth: 0 }))}

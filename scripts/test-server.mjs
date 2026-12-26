@@ -38,6 +38,8 @@ try {
       timezone: 'Asia/Qyzylorda',
       animations: false,
       reduce_transparency: false,
+      // the specs of the spaces look at the plain page; "Matter" has specs of its own
+      style: 'soft',
     })
     await client.query(
       "INSERT INTO users(id,email,name,settings) VALUES('e2e-alex','alex@example.test','Александр',$1),('e2e-blair','blair@example.test','Blair',$1),('e2e-casey','casey@example.test','Casey',$1)",

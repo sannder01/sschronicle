@@ -65,11 +65,15 @@
 }
 :root[data-style='matter'] .calendar-day.today .calendar-number {
   background: var(--mark);
-  color: #fff;
+  color: var(--on-mark);
   font-weight: 500;
 }
-:root[data-style='matter'][data-theme='dark'] .calendar-day.today .calendar-number {
-  color: #14160a;
+/* days of the other months are quieter, their tasks can still be read */
+:root[data-style='matter'] .calendar-day.outside {
+  opacity: 1;
+}
+:root[data-style='matter'] .calendar-day.outside :is(.calendar-number, .calendar-chip) {
+  color: var(--muted);
 }
 :root[data-style='matter'] .calendar-chip {
   padding: 1px 0;

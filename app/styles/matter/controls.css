@@ -252,9 +252,10 @@
   color: var(--text);
   box-shadow: inset 0 -2px 0 var(--mark);
 }
-:root[data-style='matter'] .filter-count {
+:root[data-style='matter'] :is(.filter-count, .selected > .filter-count) {
   padding: 0;
   background: none;
+  opacity: 1;
   color: var(--muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -322,6 +323,22 @@
   background: var(--text);
   color: var(--bg);
   font-weight: 500;
+}
+:root[data-style='matter'] .avatar-blue {
+  background: #3a5585;
+  color: #fff;
+}
+:root[data-style='matter'] .avatar-green {
+  background: #2f6b4f;
+  color: #fff;
+}
+:root[data-style='matter'] .avatar-purple {
+  background: #67518f;
+  color: #fff;
+}
+:root[data-style='matter'] .avatar-orange {
+  background: #9a532a;
+  color: #fff;
 }
 :root[data-style='matter'] .avatar img {
   border-radius: inherit;

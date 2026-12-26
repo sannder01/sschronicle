@@ -334,6 +334,27 @@ test('the live scene turns into the form of each page', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('Matter is what everyone starts with, the old look is one press away', async ({
+  page,
+  context,
+}) => {
+  // a choice made on this device before Matter became the default is forgotten once
+  await context.addCookies([{ name: 'chronicle-style', value: 'plain', url: baseURL }])
+  await page.goto('/app/profile')
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-style', 'matter')
+  await page.locator('[data-style-card="soft"]').click()
+  await expect(root).toHaveAttribute('data-style', 'soft')
+  await expect(page.locator('.matter-canvas')).toHaveCount(0)
+  await expect
+    .poll(async () =>
+      (await context.cookies()).some((c) => c.name === 'chronicle-style-2' && c.value === 'soft'),
+    )
+    .toBe(true)
+  await page.reload()
+  await expect(root).toHaveAttribute('data-style', 'soft')
+})
+
 test('the other styles never download the scene', async ({ page, playwright }) => {
   const api = await client(playwright, 'b')
   await call(api, '/api/profile', 'PATCH', { settings: { style: 'soft' } })

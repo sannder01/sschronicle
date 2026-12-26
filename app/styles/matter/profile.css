@@ -52,6 +52,10 @@
 :root[data-style='matter'] :is(.ai-choice, .style-card) {
   border-radius: 6px;
 }
+:root[data-style='matter'] .ai-choice {
+  border: 1px solid var(--m-line-strong);
+  background: none;
+}
 
 @media (max-width: 860px) {
   .slab-stage {
@@ -68,4 +72,7 @@
     order: -1;
     min-height: 0;
   }
+}
+:root[data-style='matter'] .bell-toggle {
+  --bt-radius: 4px;
 }

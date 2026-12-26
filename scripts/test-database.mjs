@@ -146,6 +146,28 @@ try {
   assert.equal((await legacy.query('SELECT COUNT(*)::int AS count FROM notes')).rows[0].count, 3)
   report('changed migration checksum rejected without modifying data')
 
+  // the switch to "Matter" happens once: a style picked after it is never touched again
+  const styleOf = async () =>
+    (await fresh.query("SELECT settings->>'style' AS style FROM users WHERE id='style-a'")).rows[0]
+      .style
+  await fresh.query(
+    `INSERT INTO users(id,email,name,settings) VALUES('style-a','style-a@example.test','Style A','{"style":"plain","language":"en"}')`,
+  )
+  await fresh.query("DELETE FROM schema_migrations WHERE version='041_matter_style.sql'")
+  await migrateTestDatabase(freshUrl)
+  assert.equal(await styleOf(), 'matter')
+  assert.equal(
+    (await fresh.query("SELECT settings->>'language' AS l FROM users WHERE id='style-a'")).rows[0]
+      .l,
+    'en',
+  )
+  await fresh.query(
+    `UPDATE users SET settings = settings || '{"style":"plain"}' WHERE id='style-a'`,
+  )
+  await migrateTestDatabase(freshUrl)
+  assert.equal(await styleOf(), 'plain')
+  report('older looks are moved to Matter once and can be picked again')
+
   const rollbackUrl = await cluster.create('chronicle_rollback')
   const rollback = await connect(rollbackUrl)
   // A deliberately incompatible pre-existing table forces a mid-transaction failure.

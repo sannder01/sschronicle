@@ -93,6 +93,15 @@ export const OWN = {
   d: ['#e26a4c', '#4f8fe0', '#52ae7e', '#dcaa3e', '#9675d6', '#dc6d98', '#56b6bf', '#9a9ea8'],
 }
 
+const channel = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+const bright = (hex) =>
+  [0.2126, 0.7152, 0.0722].reduce(
+    (sum, share, i) => sum + share * channel(parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255),
+    0,
+  )
+/** Words on the accent: white or almost black, whichever is read more easily. */
+export const wordsOn = (hex) => (1.05 / (bright(hex) + 0.05) >= 4.5 ? '#ffffff' : '#121110')
+
 /** What the engine wants to know about a space in one theme. */
 export function lookFor(key, theme = 'light') {
   const look = LOOKS[key] || LOOKS.home,
@@ -122,11 +131,13 @@ export function lookVars(key) {
     '--ml-ink': l.ink,
     '--ml-mark': l.mark,
     '--ml-text': l.text,
+    '--ml-on': wordsOn(l.mark),
     '--md-bg': d.bg,
     '--md-cube': d.cube,
     '--md-ink': d.ink,
     '--md-mark': d.mark,
     '--md-text': d.text,
+    '--md-on': wordsOn(d.mark),
   }
 }
 

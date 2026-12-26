@@ -64,6 +64,7 @@
   box-shadow: none;
 }
 :root[data-style='matter'] .tt-hero-time {
+  opacity: 1;
   color: var(--muted);
 }
 :root[data-style='matter'] .tt-pill {
@@ -377,4 +378,52 @@
   :root[data-style='matter'] .tt-room {
     font-size: 16px;
   }
+}
+
+/* one-off items: the same strip without the film, a row of plain frames */
+:root[data-style='matter'] .film {
+  --film-base: transparent;
+  --film-print: var(--muted);
+  --film-band: 0px;
+  height: 214px;
+  border-block: 1px solid var(--m-line);
+  background: none;
+}
+:root[data-style='matter'] .film-holes {
+  display: none;
+}
+:root[data-style='matter'] .film-cell {
+  padding: 0;
+}
+:root[data-style='matter'] .film-frame {
+  border-radius: 0;
+  border-left: 1px solid var(--m-line);
+  background: none;
+  opacity: 1;
+}
+:root[data-style='matter'] .film-edge {
+  padding: 6px 14px 0;
+  font-size: 12px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+:root[data-style='matter'] .film-cell[data-active] .film-edge {
+  color: var(--text);
+}
+:root[data-style='matter'] .film-cell[data-active] .film-frame {
+  border-left-color: var(--mark);
+  box-shadow: inset 2px 0 0 var(--mark);
+}
+:root[data-style='matter'] :is(.film-item, .film-cell.film-past .film-item) {
+  background: none;
+}
+:root[data-style='matter'] .film-item strong {
+  font-weight: 450;
+}
+:root[data-style='matter'] .film-time {
+  font-weight: 330;
+}
+:root[data-style='matter'] .film-cell.film-blank .film-frame {
+  color: var(--muted);
+  background: none;
 }

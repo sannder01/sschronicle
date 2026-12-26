@@ -156,7 +156,7 @@
 :root[data-style='matter'] .quest-check[aria-pressed='true'] {
   border-color: var(--mark);
   background: var(--mark);
-  color: #fff;
+  color: var(--on-mark);
 }
 :root[data-style='matter'] .combo-meter i {
   width: 14px;

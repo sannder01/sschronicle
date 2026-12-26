@@ -26,11 +26,12 @@
 :root[data-style='matter'] .matter-look {
   --bg: var(--ml-bg);
   --text: #17181b;
-  --muted: #55585f;
+  --muted: #4d5057;
   --surface: color-mix(in srgb, var(--ml-bg) 55%, #fff);
   --surface-2: color-mix(in srgb, var(--ml-bg) 88%, #000);
   --border: color-mix(in srgb, var(--text) 16%, transparent);
   --mark: var(--ml-mark);
+  --on-mark: var(--ml-on);
   --accent: var(--ml-text);
   --on-accent: #fff;
   --site-1: var(--ml-mark);
@@ -49,6 +50,7 @@
   --surface: color-mix(in srgb, var(--md-bg) 88%, #fff);
   --surface-2: color-mix(in srgb, var(--md-bg) 80%, #fff);
   --mark: var(--md-mark);
+  --on-mark: var(--md-on);
   --accent: var(--md-text);
   --on-accent: #101012;
   --site-1: var(--md-mark);
