@@ -1,6 +1,5 @@
 import { Suspense } from 'react'
-import LandingPage from '@/components/landing/LandingPage'
-import MatterLanding from '@/components/landing/MatterLanding'
+import Landing from '@/components/landing/Landing'
 import PublicPaint from '@/components/matter/PublicPaint'
 import { styleOf } from '@/components/styles'
 import { LoadingState } from '@/components/ui'
@@ -19,10 +18,10 @@ export default async function AuthPage() {
     <Suspense fallback={<LoadingState />}>
       {matter ? (
         <PublicPaint section="home">
-          <MatterLanding />
+          <Landing matter />
         </PublicPaint>
       ) : (
-        <LandingPage />
+        <Landing />
       )}
     </Suspense>
   )
