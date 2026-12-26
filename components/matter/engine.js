@@ -130,7 +130,8 @@ varying vec2 vTone; varying float vMix; varying float vOpen; varying float vGrai
 vec4 toned(float t){
   if(t>9.5){ float k=floor(t-10.0+0.01); vec3 c=uOwn[0];
     for(int i=0;i<8;i++) if(float(i)==k) c=uOwn[i];
-    return vec4(c, fract(t)>0.25?1.0:0.0); }
+    // a varying of 14 may arrive as 13.9999: only the middle of the fraction means "lit"
+    return vec4(c, abs(fract(t)-0.5)<0.25?1.0:0.0); }
   if(t<0.0) return vec4(mix(uBase,uInk,clamp(-t,0.0,1.0)),0.0);
   return vec4(mix(uBase,uAccent,clamp(t,0.0,1.0)),clamp(t-1.0,0.0,1.0));
 }

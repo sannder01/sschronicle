@@ -1,0 +1,135 @@
+/* ---------- Matter: Experiments. A flask on the left, what came of it on the right ---------- */
+:root[data-style='matter'] .lab-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  column-gap: clamp(24px, 4vw, 80px);
+}
+:root[data-style='matter'] .lab-home > * {
+  grid-column: 2;
+  min-width: 0;
+}
+:root[data-style='matter'] .lab-home > .lab-stage {
+  grid-column: 1;
+  grid-row: 1 / span 12;
+  position: sticky;
+  top: calc(var(--header-h) + 12px);
+  height: min(74dvh, 760px);
+  margin-left: calc(var(--m-gap) * -0.4);
+}
+:root[data-style='matter'] .lab-hero {
+  margin-bottom: 22px;
+}
+:root[data-style='matter'] .lab-hero .eyebrow {
+  display: none;
+}
+:root[data-style='matter'] .lab-search .input {
+  padding-left: 30px;
+}
+:root[data-style='matter'] .lab-search > svg {
+  left: 2px;
+}
+:root[data-style='matter'] .lab-chip {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--m-line-strong);
+  border-radius: 4px;
+  background: none;
+  font-weight: 400;
+}
+:root[data-style='matter'] .lab-chip.selected {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: #fff;
+}
+:root[data-style='matter'] .lab-chip.selected .lab-count {
+  color: inherit;
+}
+:root[data-style='matter'] .lab-feed {
+  gap: 0;
+  max-width: none;
+}
+:root[data-style='matter'] .lab-card {
+  padding: 24px 0;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: padding 240ms var(--m-out);
+}
+:root[data-style='matter'] .lab-card:last-child {
+  border-bottom: 1px solid var(--m-line);
+}
+@media (hover: hover) {
+  :root[data-style='matter'] .lab-card:hover {
+    padding-left: 10px;
+    box-shadow: none;
+  }
+}
+:root[data-style='matter'] .lab-card-meta {
+  font-size: 14px;
+}
+:root[data-style='matter'] :is(.lab-status, .lab-outcome) {
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 400;
+}
+:root[data-style='matter'] .lab-status--published {
+  color: var(--accent);
+}
+:root[data-style='matter'] .lab-card-title {
+  margin-top: 6px;
+  font-size: clamp(23px, 2.1vw, 30px);
+  font-weight: 340;
+  letter-spacing: -0.032em;
+}
+:root[data-style='matter'] .lab-card-more {
+  display: none;
+}
+:root[data-style='matter'] .lab-public-note {
+  max-width: none;
+}
+:root[data-style='matter'] :is(.lab-public-note a, .lab-back) {
+  color: var(--accent);
+}
+
+/* ---------- reading and writing: only paper ---------- */
+:root[data-style='matter'] .lab-article-title {
+  font-weight: 280;
+  letter-spacing: -0.04em;
+}
+:root[data-style='matter'] .lab-back {
+  font-weight: 420;
+}
+:root[data-style='matter'] .lab-prose :is(h2, h3) {
+  font-weight: 420;
+}
+:root[data-style='matter'] .lab-owner-bar {
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-bottom: 1px solid var(--m-line);
+  border-radius: 0;
+  background: none;
+}
+
+@media (max-width: 999px) {
+  :root[data-style='matter'] .lab-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-style='matter'] .lab-home > * {
+    grid-column: 1;
+    order: 2;
+  }
+  :root[data-style='matter'] .lab-home > .lab-hero {
+    order: 0;
+  }
+  :root[data-style='matter'] .lab-home > .lab-stage {
+    position: static;
+    grid-row: auto;
+    order: 1;
+    height: clamp(210px, 34dvh, 360px);
+    margin: 0 0 18px;
+  }
+}

@@ -4,11 +4,15 @@ import { FORMS } from '../components/matter/forms/index.js'
 import { SAMPLES as SHOWN } from '../components/matter/forms/samples.js'
 import {
   boardRows,
+  byNeed,
   diaryBook,
   habitWave,
+  labFlask,
   mapStars,
   monthRelief,
+  officeRoom,
   skyStars,
+  towerDays,
 } from '../components/matter/numbers.js'
 import { LOOKS, lookFor } from '../components/matter/looks.js'
 
@@ -165,6 +169,63 @@ test('matter: a topic is next when all before it is mastered, and titles stay ho
   assert.equal(sky.stars.length, 18)
   assert.equal(sky.stars.filter((star) => star.state === 'done').length, 8)
   assert.ok(!JSON.stringify([stars, sky]).includes('title'))
+})
+
+test('matter: a tower tells kept, missed and coming days apart', () => {
+  const attempt = { start_date: '2026-03-01', duration: 6 },
+    stats = { today: '2026-03-04', current_day: 4, successful_days: 2 }
+  // two of three days were kept, but nobody said which: the marks are needed
+  assert.equal(towerDays(attempt, stats), null)
+  const entries = [
+    { entry_date: '2026-03-01', status: 'success' },
+    { entry_date: '2026-03-02', status: 'failed' },
+    { entry_date: '2026-03-03', status: 'success' },
+  ]
+  assert.equal(towerDays(attempt, stats, entries), 'dmdt..')
+  assert.equal(towerDays(attempt, { ...stats, successful_days: 3 }), 'dddt..')
+  assert.equal(towerDays(attempt, { ...stats, successful_days: 4 }), 'dddd..')
+  const before = { today: '2026-02-20', current_day: 0, successful_days: 0 }
+  assert.equal(towerDays(attempt, before), '......')
+})
+
+test('matter: the flask fills with published experiments, drafts bubble', () => {
+  assert.deepEqual(labFlask(0, 0), { level: 0.08, bubbles: 0 })
+  assert.deepEqual(labFlask(0, 3), { level: 0.2, bubbles: 3 })
+  assert.deepEqual(labFlask(2, 2), { level: 0.55, bubbles: 2 })
+  assert.equal(labFlask(5, 0).level, 0.9)
+})
+
+test('matter: people of the office keep their desks, finished work is counted', () => {
+  const seen = new Map(),
+    team = [
+      { id: 'a', state: 'working', name: 'x' },
+      { id: 'b', state: 'waiting', name: 'y' },
+    ]
+  assert.deepEqual(officeRoom(team, seen), {
+    agents: [
+      { id: 1, state: 'working', colour: 0 },
+      { id: 2, state: 'waiting', colour: 1 },
+    ],
+    done: 0,
+  })
+  const later = officeRoom(
+    [
+      { id: 'c', state: 'working' },
+      { id: 'a', state: 'idle' },
+    ],
+    seen,
+  )
+  assert.deepEqual(later, {
+    agents: [
+      { id: 3, state: 'working', colour: 2 },
+      { id: 1, state: 'idle', colour: 0 },
+    ],
+    done: 1,
+  })
+  assert.deepEqual(
+    byNeed([{ state: 'idle' }, { state: 'working' }, { state: 'waiting' }]).map((a) => a.state),
+    ['waiting', 'working', 'idle'],
+  )
 })
 
 // WCAG contrast of the words on every space's paper

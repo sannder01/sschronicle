@@ -1,0 +1,144 @@
+/* ---------- Matter: Brain. The parts are the AIs; computers on one side, AIs on the other ---------- */
+:root[data-style='matter'] .brain .brain-hero {
+  align-items: flex-end;
+  margin-bottom: 0;
+}
+:root[data-style='matter'] .brain-hero .eyebrow {
+  display: none;
+}
+.matter-brain {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 2.4fr) minmax(200px, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 48px);
+  margin-bottom: 18px;
+}
+.brain-stage {
+  height: clamp(300px, 54vh, 580px);
+}
+.matter-brain ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.matter-brain :is(li, li > a) {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+}
+.matter-brain li {
+  padding: 12px 0;
+  border-top: 1px solid var(--m-line);
+  color: var(--text);
+}
+.matter-brain li:last-child {
+  border-bottom: 1px solid var(--m-line);
+}
+.matter-brain .matter-brain-apps li {
+  display: block;
+  padding: 0;
+}
+.matter-brain li > a {
+  min-height: 62px;
+  padding: 10px 0;
+  transition: padding 240ms var(--m-out);
+}
+@media (hover: hover) {
+  .matter-brain li > a:hover {
+    padding-left: 10px;
+    color: var(--accent);
+  }
+}
+.matter-brain :is(svg, .app-logo) {
+  grid-row: span 2;
+}
+.matter-brain strong {
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 420;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.matter-brain small {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.matter-brain-apps li:not(.is-off) small {
+  color: var(--accent);
+}
+.matter-brain .is-off :is(strong, svg, .app-logo) {
+  opacity: 0.6;
+}
+/* one material: the AIs' own colours stay in the other styles */
+:root[data-style='matter'] .app-logo {
+  background: currentColor !important;
+}
+:root[data-style='matter'] :is(.brain-editor, .brain-empty) {
+  padding: 0 0 0 clamp(0px, 2vw, 28px);
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+:root[data-style='matter'] .brain-row {
+  border-radius: 4px;
+}
+:root[data-style='matter'] .brain-row strong {
+  font-size: 16px;
+  font-weight: 420;
+}
+:root[data-style='matter'] :is(.agent-canvas, .agent-panel) {
+  border-color: var(--m-line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+}
+:root[data-style='matter'] .agent-node {
+  border-color: var(--m-line-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: none;
+}
+:root[data-style='matter'] :is(.agent-logo, .agent-canvas .react-flow__controls-button) {
+  border-radius: 4px;
+}
+:root[data-style='matter'] .agent-logo {
+  background: none;
+}
+:root[data-style='matter'] .agent-canvas .react-flow__controls {
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: none;
+}
+:root[data-style='matter'] .agent-canvas .edge-label {
+  border-radius: 4px;
+  background: var(--bg);
+}
+:root[data-style='matter'] :is(.agent-node, .agent-canvas) {
+  --app: var(--mark) !important;
+}
+
+@media (max-width: 860px) {
+  .matter-brain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .brain-stage {
+    order: -1;
+    height: clamp(230px, 38dvh, 380px);
+  }
+  .matter-brain-apps {
+    order: 0;
+  }
+  .matter-brain-devices {
+    order: 1;
+    margin-bottom: 20px !important;
+  }
+  .matter-brain-devices li:first-child {
+    border-top: 0;
+  }
+  :root[data-style='matter'] :is(.brain-editor, .brain-empty) {
+    padding: 0;
+  }
+}

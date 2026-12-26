@@ -28,7 +28,7 @@ export const LOOKS = {
   challenges: {
     l: { bg: '#e6e1d5', cube: '#f3efe5', ink: '#383124', mark: '#b87610', text: '#80500a' },
     d: { bg: '#15120c', cube: '#605a4e', ink: '#1b1811', mark: '#c98a22', text: '#e9b661' },
-    light: { dir: [0.9, 0.75, -0.1], key: 2.4, env: 0.62, shadow: 0.24 },
+    light: { dir: [-0.85, 0.8, 0.15], key: 2.4, env: 0.62, shadow: 0.24 },
   },
   schedule: {
     // pale digits on dark plates, in both themes

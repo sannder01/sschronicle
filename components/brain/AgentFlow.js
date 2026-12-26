@@ -13,10 +13,12 @@ import {
   useEdgesState,
   useNodesState,
 } from '@xyflow/react'
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '@/lib/client'
 import { useApp } from '../AppContext'
 import Icon from '../Icon'
+import { officeLink } from '../matter/MatterBrainHub'
 import { useMotionOff } from '../motion'
 import { Button, ErrorState, Input, LoadingState, Select } from '../ui'
 import AnimatedSvgEdge from '../vendor/react-flow-ui/AnimatedSvgEdge'
@@ -72,7 +74,7 @@ const toDocument = (nodes, edges) => ({
 })
 
 export default function AgentFlow({ onSaved }) {
-  const { t, notify } = useApp(),
+  const { t, notify, style } = useApp(),
     still = useMotionOff(),
     [nodes, setNodes, onNodesChange] = useNodesState([]),
     [edges, setEdges, onEdgesChange] = useEdgesState([]),
@@ -297,6 +299,11 @@ export default function AgentFlow({ onSaved }) {
                   />
                   {t('Работает (иначе на паузе)', 'Active (otherwise paused)')}
                 </label>
+                {style === 'matter' && node.data.app !== 'human' && (
+                  <Link className="m-button" href={officeLink(node.data.app)}>
+                    {t('Посмотреть в офисе', 'See in the office')}
+                  </Link>
+                )}
               </>
             ) : edge ? (
               <label className="field">

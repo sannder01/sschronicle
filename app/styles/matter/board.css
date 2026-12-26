@@ -1,0 +1,124 @@
+/* ---------- Matter: Board. A molecule: folders and tasks are atoms, links are bonds ---------- */
+:root[data-style='matter'] .board-page {
+  --graph-bg: transparent;
+  --graph-node: color-mix(in srgb, var(--text) 45%, var(--bg));
+  --graph-line: var(--m-line-strong);
+  --graph-text: var(--text);
+  --graph-focus: var(--accent);
+  position: relative;
+  max-width: none;
+}
+:root[data-style='matter'] .board-header {
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+:root[data-style='matter'] .board-header .eyebrow {
+  display: none;
+}
+:root[data-style='matter'] .board-mode {
+  margin-top: 14px;
+}
+/* the graph takes the whole width of the screen, down to its edge */
+:root[data-style='matter'] .graph {
+  height: calc(100dvh - var(--header-h) - 176px);
+  min-height: 420px;
+  margin: 0 calc(var(--m-gap) * -1);
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  border-radius: 0;
+}
+.molecule-box {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.molecule-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+:root[data-style='matter'] .graph-node.folder .graph-dot {
+  fill: var(--mark);
+}
+:root[data-style='matter'] .graph-node .graph-dot {
+  --node-color: var(--graph-node) !important;
+}
+/* the atoms are drawn by the scene; without it the page's own dots stay */
+.matter-canvas[data-ready='still'][data-form='board'] {
+  opacity: 0;
+}
+:root[data-style='matter']
+  .matter-canvas[data-ready='webgl']
+  ~ .main-content
+  .graph-node
+  .graph-dot {
+  fill: transparent;
+  stroke: transparent;
+}
+:root[data-style='matter']
+  .matter-canvas[data-ready='webgl']
+  ~ .main-content
+  :is(.graph-node.match, .graph-node:focus-visible)
+  .graph-dot {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+:root[data-style='matter']
+  .matter-canvas[data-ready='webgl']
+  ~ .main-content
+  .graph-edge:not(.lit, .selected, :hover)
+  .graph-line {
+  stroke: transparent;
+}
+:root[data-style='matter'] .graph-label {
+  /* a thin rim of paper keeps the names readable over the atoms */
+  translate: 0 7px;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+:root[data-style='matter'] .graph-node.folder .graph-label {
+  font-weight: 500;
+}
+:root[data-style='matter'] :is(.graph-zoom, .graph-settings, .graph-linkbar) {
+  border: 1px solid var(--m-line);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: none;
+}
+:root[data-style='matter'] .graph-zoom {
+  left: var(--m-gap);
+}
+:root[data-style='matter'] .graph-settings {
+  right: var(--m-gap);
+}
+:root[data-style='matter'] .graph-hint {
+  right: var(--m-gap);
+  font-size: 13px;
+}
+:root[data-style='matter'] :is(.graph-search, .graph-reheat, .graph-linkbar-remove) {
+  border-radius: 4px;
+}
+:root[data-style='matter'] .graph-reheat {
+  background: var(--text);
+  color: var(--bg);
+}
+/* the whole window for the molecule: the scene lies under the page, so the page steps aside */
+:root[data-style='matter'] .graph.is-full {
+  height: auto;
+  margin: 0;
+  background: transparent;
+}
+:root[data-style='matter'].canvas-fullscreen
+  :is(.matter-header, .matter-bar, .matter-thumb, .board-header) {
+  visibility: hidden;
+}
+
+@media (max-width: 860px) {
+  :root[data-style='matter'] .graph {
+    height: calc(100dvh - 330px);
+    min-height: 380px;
+  }
+}

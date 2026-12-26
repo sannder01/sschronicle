@@ -71,6 +71,20 @@
   opacity: 0;
   transition-delay: 240ms;
 }
+/* a close look goes past the place the form was given: it ends there */
+.matter-canvas[data-edge='hard'] {
+  clip-path: inset(var(--cut-top) var(--cut-right) var(--cut-bottom) var(--cut-left));
+}
+.matter-canvas[data-edge='soft'] {
+  --fade: linear-gradient(
+    to bottom,
+    transparent var(--cut-top),
+    #000 calc(var(--cut-top) + 110px),
+    #000 calc(100% - var(--cut-bottom) - 110px),
+    transparent calc(100% - var(--cut-bottom))
+  );
+  mask-image: var(--fade);
+}
 .matter-stage {
   pointer-events: none;
 }

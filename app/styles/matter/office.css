@@ -1,0 +1,125 @@
+/* ---------- Matter: Office. A room cut open across the screen, the same people as a list below ---------- */
+.matter-office {
+  position: relative;
+}
+.matter-office .page-header {
+  position: relative;
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+.matter-office .page-header .m-button {
+  background: var(--bg);
+}
+.office-now {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: clamp(17px, 1.5vw, 22px);
+  letter-spacing: -0.02em;
+}
+.office-now.is-calling {
+  color: var(--accent);
+  font-weight: 460;
+}
+.office-room {
+  position: absolute;
+  inset: 0 calc(var(--m-gap) * -0.5) auto;
+  height: clamp(420px, 74dvh, 820px);
+}
+.matter-office .office-below {
+  margin-top: calc(clamp(420px, 74dvh, 820px) - 118px);
+  gap: clamp(24px, 4vw, 72px);
+}
+.matter-office .office-below > .panel {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.matter-office .office-below header {
+  margin-bottom: 4px;
+}
+.matter-office .office-below h2 {
+  font-size: 19px;
+  font-weight: 420;
+}
+.matter-office .office-below ul > li {
+  border-top: 1px solid var(--m-line);
+}
+.matter-office .office-below ul > li:last-child {
+  border-bottom: 1px solid var(--m-line);
+}
+.office-team button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 66px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: padding 240ms var(--m-out);
+}
+@media (hover: hover) {
+  .office-team button:hover {
+    padding-left: 10px;
+  }
+}
+.office-team button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.office-team strong {
+  font-size: 18px;
+  font-weight: 420;
+  letter-spacing: -0.02em;
+}
+/* the colour of the figure in the room */
+.office-who {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background: var(--own-l);
+  color: #fff;
+}
+[data-theme='dark'] .office-who {
+  background: var(--own-d);
+  color: #111;
+}
+.office-team [data-state='idle'] .office-who {
+  opacity: 0.55;
+}
+.office-team [data-state='waiting'] .office-doing {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* the name of the page stands over the room: a close look leaves its corner free */
+@media (min-width: 861px) {
+  .matter-canvas[data-form='office'][data-edge='soft'] {
+    mask-image: var(--fade), linear-gradient(105deg, transparent 14%, #000 38%);
+    mask-composite: intersect;
+  }
+}
+@media (max-width: 860px) {
+  .office-room {
+    position: static;
+    height: clamp(260px, 42dvh, 400px);
+    margin: 0 calc(var(--m-gap) * -0.6);
+  }
+  .matter-office {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .matter-office .page-header {
+    order: -1;
+  }
+  .matter-office .office-below {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 8px;
+  }
+}

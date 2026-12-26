@@ -10,9 +10,36 @@ import { displayDate } from '@/lib/dates'
 import { trackingErrorMessage } from '@/lib/tracking-client'
 import ChallengeForm from './ChallengeForm'
 import Icon from '@/components/Icon'
+import { plural } from '@/components/plural'
+import { towerDays } from '@/components/matter/numbers'
+import { highlight, Stage, useMatterData } from '@/components/matter/store'
+
+/** The floors of every tower. A challenge with missed days needs its marks: they are asked once. */
+function useTowers(items, on) {
+  const [marks, setMarks] = useState({}),
+    asked = useRef(new Set())
+  const key = (item) => `${item.attempt.id}:${item.stats.today}:${item.stats.successful_days}`
+  useEffect(() => {
+    if (!on) return
+    for (const item of items) {
+      if (towerDays(item.attempt, item.stats) || asked.current.has(key(item))) continue
+      asked.current.add(key(item))
+      api(`/api/challenges/${item.id}`)
+        .then(({ entries }) => setMarks((all) => ({ ...all, [item.attempt.id]: entries })))
+        // the tower stays plain, the page itself has everything
+        .catch(() => {})
+    }
+  }, [items, on])
+  return items.map((item) => ({
+    id: item.id,
+    days:
+      towerDays(item.attempt, item.stats, marks[item.attempt.id]) ||
+      '.'.repeat(item.attempt.duration),
+  }))
+}
 
 export default function ChallengesPage() {
-  const { t, language, notify, refreshProfile } = useApp()
+  const { t, language, notify, refreshProfile, style } = useApp()
   const router = useRouter()
   const [items, setItems] = useState(null),
     [error, setError] = useState(''),
@@ -99,8 +126,18 @@ export default function ChallengesPage() {
           ? item.stats.period_ended || item.stats.goal_completed
           : !item.stats.period_ended && !item.stats.goal_completed),
   )
+  const matter = style === 'matter',
+    towers = useTowers(visible.slice(0, 7), matter)
+  useMatterData('challenges', items && { towers })
+  const leftText = ({ stats, attempt }) => {
+    const left = attempt.duration - stats.current_day + (stats.upcoming ? 0 : 1)
+    return language === 'en'
+      ? `${left} ${left === 1 ? 'day' : 'days'} left`
+      : `${plural(left, ['Остался', 'Осталось', 'Осталось'])} ${left} ${plural(left, ['день', 'дня', 'дней'])}`
+  }
   return (
-    <div className="tracking-page">
+    <div className="tracking-page challenges-page">
+      <Stage className="towers-stage" />
       <header className="page-header">
         <div>
           <h1>{t('Челленджи', 'Challenges')}</h1>
@@ -147,6 +184,10 @@ export default function ChallengesPage() {
               className="challenge-card panel"
               key={item.id}
               style={{ '--item-color': item.color }}
+              onPointerEnter={() => highlight(item.id)}
+              onPointerLeave={() => highlight(0)}
+              onFocus={() => highlight(item.id)}
+              onBlur={() => highlight(0)}
             >
               <div className="challenge-card-top">
                 <span className="challenge-icon">{item.icon}</span>
@@ -162,6 +203,9 @@ export default function ChallengesPage() {
               </div>
               <h2>{item.title}</h2>
               {item.description && <p className="challenge-rule muted">{item.description}</p>}
+              {matter && !item.stats.period_ended && !item.stats.goal_completed && (
+                <p className="challenge-left">{leftText(item)}</p>
+              )}
               <div className="challenge-card-progress">
                 <strong>
                   {item.stats.successful_days}

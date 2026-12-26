@@ -10,6 +10,7 @@ import { forceSimulation, forceManyBody, forceLink, forceX, forceY, forceCollide
 import { useApp } from '@/components/AppContext'
 import { ErrorState } from '@/components/ui'
 import Icon from '@/components/Icon'
+import { useMolecule } from '@/components/matter/board'
 import { useFullscreen } from '@/components/useFullscreen'
 import './graph.css'
 
@@ -131,6 +132,12 @@ export default function GraphView({
     [settings.nodeSize, graph.degree],
   )
 
+  // in the matter style every dot is an atom of cubes that stands under it
+  const molecule = useMolecule({ cam, nodes: nodeMap, graph, hover, width: settings.linkWidth }),
+    { camera: moleculeCamera, ticked: moleculeTicked } = molecule,
+    roomy = useRef(false)
+  roomy.current = Boolean(molecule.stage)
+
   // ---------------- camera ----------------
   const applyCamera = useCallback(() => {
     const { x, y, k } = cam.current
@@ -141,7 +148,8 @@ export default function GraphView({
     svgRef.current?.style.setProperty('--label-folder', fade(textFade.current - 0.25))
     svgRef.current?.style.setProperty('--label-task', fade(textFade.current + 0.6))
     if (zoomLabel.current) zoomLabel.current.textContent = Math.round(k * 100) + '%'
-  }, [])
+    moleculeCamera()
+  }, [moleculeCamera])
   useEffect(applyCamera, [settings.textFade, applyCamera])
 
   const size = () => {
@@ -193,7 +201,11 @@ export default function GraphView({
       maxX = Math.max(...xs) + 60,
       minY = Math.min(...ys) - 60,
       maxY = Math.max(...ys) + 60
-    const k = clamp(Math.min(w / (maxX - minX), h / (maxY - minY), 1.1), MIN_K, MAX_K)
+    const k = clamp(
+      Math.min(w / (maxX - minX), h / (maxY - minY), roomy.current ? 1.6 : 1.1),
+      MIN_K,
+      MAX_K,
+    )
     return { x: (w - (maxX + minX) * k) / 2, y: (h - (maxY + minY) * k) / 2, k }
   }
 
@@ -215,7 +227,8 @@ export default function GraphView({
         line.setAttribute('y2', b.y)
       }
     }
-  }, [])
+    moleculeTicked()
+  }, [moleculeTicked])
 
   // ---------------- simulation ----------------
   useEffect(() => {
@@ -485,7 +498,8 @@ export default function GraphView({
 
   if (error) return <ErrorState error={error} onRetry={onRetry} t={t} />
   return (
-    <div ref={fullscreen.ref} className={`graph ${fullscreen.full ? 'is-full' : ''}`}>
+    <div ref={fullscreen.ref} className={`graph ${fullscreen.full ? 'is-full' : ''}`} data-cut="">
+      {molecule.stage}
       <svg
         ref={svgRef}
         data-cursor="drag"
