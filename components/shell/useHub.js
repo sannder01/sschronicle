@@ -43,7 +43,8 @@ export function useHub() {
     window.addEventListener('focus', onFocus)
     return () => window.removeEventListener('focus', onFocus)
   }, [])
-  const refresh = useCallback(() => load(), [])
+  // an answer already on its way was counted before the change: ask once more after it
+  const refresh = useCallback(() => (pending ? pending.then(load) : load()), [])
   return { hub: state?.data ?? null, loaded: Boolean(state), refresh }
 }
 

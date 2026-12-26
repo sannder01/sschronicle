@@ -76,8 +76,14 @@ test('“+” adds a task from anywhere, Home shows it and marks it done', async
   await page.goto('/app')
   const row = page.locator('.mh-tasks .task-row').filter({ hasText: title })
   await expect(row).toBeVisible()
+  // the crystal grows by it: the counts are asked again
+  const counted = page.waitForResponse(
+    async (answer) =>
+      answer.url().endsWith('/api/hub') && (await answer.json()).tasks.done_today > 0,
+  )
   await row.getByRole('button', { name: /Выполнить|Завершить/ }).click()
   await expect(row).toHaveCount(0)
+  await counted
 
   // the same button starts something else in its own space
   await page.getByRole('button', { name: 'Новое' }).click()

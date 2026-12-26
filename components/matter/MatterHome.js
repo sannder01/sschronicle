@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../AppContext'
 import { TodayHabits } from '../hub/HubPage'
 import Icon from '../Icon'
@@ -48,6 +48,15 @@ export default function MatterHome() {
     today = todayInZone(zone),
     day = useDay(zone),
     { now, current, next, lesson } = day
+
+  // a finished task becomes a cube of the crystal: its counts come from the hub
+  const closed = tasks.filter((task) => task.completed).length,
+    counted = useRef(null)
+  useEffect(() => {
+    if (loading) return
+    if (counted.current !== null && counted.current !== closed) refresh()
+    counted.current = closed
+  }, [closed, loading, refresh])
 
   const three = useMemo(() => firstThree(tasks, today), [tasks, today]),
     forToday = tasks.filter((task) => isTodayTask(task, today)).length
