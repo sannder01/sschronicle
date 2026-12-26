@@ -165,7 +165,7 @@ export default function Demo() {
         {tab === 'home' && (
           <>
             <section className="demo-now">
-              <p className="m-note">Пятница, 26 декабря</p>
+              <p className="m-note">Суббота, 26 декабря</p>
               <h1 className="m-display">Свободно до&nbsp;14:00</h1>
               <p className="demo-next">Дальше материаловедение, аудитория 305</p>
               <ul className="demo-list">{TASKS.slice(0, 3).map(row)}</ul>
