@@ -26,6 +26,7 @@ import './styles/matter/office.css'
 import './styles/matter/progress.css'
 import './styles/matter/profile.css'
 import './styles/matter/board.css'
+import './styles/matter/landing.css'
 // the terminal style's font (OFL); browsers fetch the files only when that style uses them
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/700.css'

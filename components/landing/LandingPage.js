@@ -1,10 +1,9 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
-import { signIn, useSession } from 'next-auth/react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useMemo, useState } from 'react'
 import { useMotionOff } from '../motion'
-import { forgetPushCheck } from '../push'
+import { PRINCIPLES } from './principles'
+import { useLanding } from './useLanding'
 import Aurora from '../vendor/react-bits/Aurora'
 import BlurText from '../vendor/react-bits/BlurText'
 import Dock from '../vendor/react-bits/Dock'
@@ -42,125 +41,11 @@ const PURPOSES = {
   ru: ['задач', 'привычек', 'заметок', 'дневника', 'экспериментов', 'учёбы'],
   en: ['tasks', 'habits', 'notes', 'your diary', 'experiments', 'learning'],
 }
-// Plain statements, one sentence each, no full stop at the end.
-const PRINCIPLES = [
-  {
-    icon: 'lock',
-    wide: true,
-    title: ['Только для вас', 'Only for you'],
-    text: [
-      'Задачи, дневник и черновики видите только вы, публичным становится лишь эксперимент, который вы опубликуете сами',
-      'Tasks, diary and drafts are yours alone, only an experiment you publish yourself becomes public',
-    ],
-  },
-  {
-    icon: 'download',
-    title: ['Данные ваши', 'Your data'],
-    text: [
-      'Всё выгружается одним файлом в кабинете',
-      'Export everything as one file from your account',
-    ],
-  },
-  {
-    icon: 'globe',
-    title: ['Русский и English', 'Russian and English'],
-    text: ['Язык переключается в одно нажатие', 'Switch the language with one tap'],
-  },
-  {
-    icon: 'moon',
-    title: ['Светлая и тёмная тема', 'Light and dark'],
-    text: [
-      'Следует за системой или выбирается вручную',
-      'Follows your system or pick one yourself',
-    ],
-  },
-  {
-    icon: 'apps',
-    title: ['Компьютер и телефон', 'Computer and phone'],
-    text: [
-      'Док с увеличением на компьютере, нижняя панель на телефоне',
-      'A magnifying dock on a computer, a bottom bar on a phone',
-    ],
-  },
-]
-
 export default function LandingPage() {
-  const { status } = useSession(),
-    router = useRouter(),
-    params = useSearchParams(),
+  const { t, language, otherLanguage, dark, busy, login, googleLabel, message, dismiss, latest } =
+      useLanding(),
     reduced = useMotionOff(),
-    [language, setLanguage] = useState('ru'),
-    [dark, setDark] = useState(false),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [dismissed, setDismissed] = useState(false),
-    [selected, setSelected] = useState('lab'),
-    [latest, setLatest] = useState(null)
-  const t = (ru, en) => (language === 'ru' ? ru : en)
-  // After sign-in, return to an approval screen (e.g. an AI app asking for access).
-  const next = params.get('next')
-  const target = next && /^\/oauth\/authorize\?[^\\]*$/.test(next) ? next : '/app'
-
-  // whoever sees this page has signed out here
-  useEffect(forgetPushCheck, [])
-  useEffect(() => {
-    document.documentElement.lang = language
-  }, [language])
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const update = () => {
-      document.documentElement.dataset.theme = media.matches ? 'dark' : 'light'
-      setDark(media.matches)
-    }
-    update()
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [])
-  useEffect(() => {
-    if (status === 'authenticated') router.replace(target)
-  }, [status, router, target])
-  useEffect(() => {
-    let alive = true
-    fetch('/api/lab?limit=3')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => alive && setLatest(data?.items || []))
-      .catch(() => alive && setLatest([]))
-    return () => {
-      alive = false
-    }
-  }, [])
-
-  async function login() {
-    setBusy(true)
-    setError('')
-    setDismissed(false)
-    try {
-      await signIn('google', { callbackUrl: target })
-    } catch {
-      setError(
-        t(
-          'Не удалось открыть вход через Google, попробуйте ещё раз',
-          'Could not open Google sign-in, please try again',
-        ),
-      )
-      setBusy(false)
-    }
-  }
-
-  const authError = params.get('error')
-  const message =
-    error ||
-    (authError === 'OAuthAccountNotLinked'
-      ? t(
-          'Этот адрес уже связан с другим способом входа, войдите через исходный Google-аккаунт',
-          'This email is linked to another sign-in method, use your original Google account',
-        )
-      : authError
-        ? t(
-            'Вход не завершён, проверьте Google-аккаунт и попробуйте снова',
-            'Sign-in was not completed, check your Google account and try again',
-          )
-        : '')
+    [selected, setSelected] = useState('lab')
 
   const dockItems = useMemo(
     () =>
@@ -178,9 +63,6 @@ export default function LandingPage() {
     [selected, language], // eslint-disable-line react-hooks/exhaustive-deps
   )
   const site = SITE_BY_KEY[selected]
-  const googleLabel = busy
-    ? t('Переходим к Google…', 'Opening Google…')
-    : t('Продолжить с Google', 'Continue with Google')
   const googleButton = (
     <button
       type="button"
@@ -208,7 +90,7 @@ export default function LandingPage() {
           <button
             type="button"
             className="landing-lang"
-            onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')}
+            onClick={otherLanguage}
             aria-label={t('Switch to English', 'Переключить на русский')}
           >
             {language === 'ru' ? 'EN' : 'RU'}
@@ -224,14 +106,10 @@ export default function LandingPage() {
         </nav>
       </header>
 
-      {message && !dismissed && (
+      {message && (
         <div className="landing-alert" role="alert">
           <span>{message}</span>
-          <button
-            type="button"
-            onClick={() => setDismissed(true)}
-            aria-label={t('Скрыть', 'Dismiss')}
-          >
+          <button type="button" onClick={dismiss} aria-label={t('Скрыть', 'Dismiss')}>
             <Icon name="close" size={15} />
           </button>
         </div>
