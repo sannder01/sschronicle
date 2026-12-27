@@ -30,7 +30,7 @@ export default async function WorldPublicLabPage({ searchParams }) {
   return (
     <PublicLabFeed
       items={feed.items}
-      nextCursor={feed.nextCursor || null}
+      nextCursor={feed.next_cursor || null}
       tags={tags}
       tag={tag}
       q={q}

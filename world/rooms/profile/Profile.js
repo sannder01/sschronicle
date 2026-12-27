@@ -1,11 +1,11 @@
 'use client'
 // The wizard's attic: the magic mirror reflects your account, the wooden chest holds
 // every setting as a painted relic, and the old framed painting opens the classic version.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { signOut } from 'next-auth/react'
 import { clearPrivateCache } from '@/lib/client'
 import { DEFAULT_SECTIONS, PERSONAL, SECTION_NAMES, SECTIONS } from '@/lib/sections.mjs'
-import { useData } from '../../data/store'
+import { useData, useStore } from '../../data/store'
 import { Hot, Light, Motes, Plate, Room, Spot, useStage } from '../../ui/scene'
 import { sound, useBed } from '../../ui/sound'
 import { Button, Choice, Field, Icon, Line, Paper, Prop, Sheet, Tick } from '../../ui/things'
@@ -20,11 +20,9 @@ const SHOTS = {
 }
 const AVATARS = [
   ['blue', '#3f7fb5'],
-  ['red', '#b5483a'],
   ['green', '#4f8a5b'],
-  ['violet', '#7a5aa6'],
-  ['gold', '#c99a4a'],
-  ['graphite', '#5d6770'],
+  ['purple', '#7a5aa6'],
+  ['orange', '#c97a38'],
 ]
 
 function agentPrompt(url, key) {
@@ -223,7 +221,7 @@ function Attic() {
 function MirrorSheet({ user, demo, save, onClose }) {
   const { t, say } = useWorld()
   const [name, setName] = useState(user?.name ?? '')
-  const [avatar, setAvatar] = useState(user?.avatar_id ?? 'blue')
+  const [avatar, setAvatar] = useState(() => (AVATARS.some(([k]) => k === user?.avatar_id) ? user.avatar_id : 'blue'))
   const [busy, setBusy] = useState(false)
 
   const submit = async () => {
@@ -232,6 +230,8 @@ function MirrorSheet({ user, demo, save, onClose }) {
       await save(null, { name: name.trim() || user?.name, avatar_id: avatar })
       say(t('Профиль обновлён', 'Profile updated'))
       onClose()
+    } catch {
+      // save() already shows a toast on failure
     } finally {
       setBusy(false)
     }
@@ -287,6 +287,8 @@ function WorldSettingsSheet({ settings, save, onClose }) {
       await save({ language, timezone })
       say(t('Настройки сохранены', 'Settings saved'))
       onClose()
+    } catch {
+      // save() already shows an error toast
     } finally {
       setBusy(false)
     }
@@ -326,6 +328,7 @@ function PerfSheet({ settings, save, stage, onClose }) {
   const [dailyQuests, setDailyQuests] = useState(settings.daily_quests !== false)
   const [level, setLevel] = useState(() => (typeof localStorage !== 'undefined' && localStorage.getItem('chronicle-world-level')) || 'auto')
   const [fps, setFps] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('chronicle-world-fps') === 'on')
+  const [busy, setBusy] = useState(false)
 
   const applyLevel = (next) => {
     setLevel(next)
@@ -348,14 +351,23 @@ function PerfSheet({ settings, save, stage, onClose }) {
       title={t('Движение, графика и счётчик кадров', 'Motion, graphics & FPS')}
       closeLabel={t('Закрыть', 'Close')}
       kind={3}
+      busy={busy}
       onClose={onClose}
       foot={
         <Button
           tone="wax"
+          busy={busy}
           onClick={async () => {
-            await save({ animations, daily_quests: dailyQuests })
-            say(t('Сохранено', 'Saved'))
-            onClose()
+            setBusy(true)
+            try {
+              await save({ animations, daily_quests: dailyQuests })
+              say(t('Сохранено', 'Saved'))
+              onClose()
+            } catch {
+              // save() already shows an error toast
+            } finally {
+              setBusy(false)
+            }
           }}
         >
           {t('Сохранить', 'Save')}
@@ -391,13 +403,14 @@ function PerfSheet({ settings, save, stage, onClose }) {
 }
 
 function KeysSheet({ api, say, onClose }) {
-  const { t, lang } = useWorld()
+  const { t, lang, ask } = useWorld()
   const { data: apps, load } = useData('/api/profile/ai-apps')
   const [name, setName] = useState('')
   const [sections, setSections] = useState(DEFAULT_SECTIONS)
   const [computer, setComputer] = useState(false)
   const [readOnly, setReadOnly] = useState(false)
   const [createdKey, setCreatedKey] = useState(null)
+  const [busy, setBusy] = useState(false)
 
   const toggleSec = (sec, on) => {
     setSections((old) => {
@@ -439,24 +452,48 @@ function KeysSheet({ api, say, onClose }) {
         </Button>
 
         <ul className="attic-apps">
-          {(apps ?? []).map((a) => (
-            <li key={a.id}>
-              <div>
-                <b>{a.name}</b>
-                <small>{(a.sections ?? []).join(', ')}{a.computer ? ' · sync' : ''}</small>
-              </div>
-              <Button
-                tone="quiet"
-                icon="trash"
-                label={t('Отозвать', 'Revoke')}
-                onClick={async () => {
-                  await api(`/api/profile/ai-apps?id=${encodeURIComponent(a.id)}`, { method: 'DELETE' })
-                  load()
-                  say(t('Доступ отозван', 'Access revoked'))
-                }}
-              />
-            </li>
-          ))}
+          {(apps ?? []).map((a) => {
+            const gid = a.grant_id ?? a.id
+            const label = a.client_name ?? a.name ?? gid
+            return (
+              <li key={gid}>
+                <div>
+                  <b>{label}</b>
+                  <small>
+                    {(a.sections ?? []).join(', ')}
+                    {a.read_only ? ` · ${t('только чтение', 'read-only')}` : ''}
+                    {a.computer ? ' · sync' : ''}
+                  </small>
+                </div>
+                <Button
+                  tone="quiet"
+                  icon="trash"
+                  label={t('Отозвать', 'Revoke')}
+                  disabled={busy}
+                  onClick={async () => {
+                    const yes = await ask({
+                      title: t('Отозвать доступ?', 'Revoke access?'),
+                      text: label,
+                      yes: t('Отозвать', 'Revoke'),
+                      no: t('Оставить', 'Keep'),
+                      danger: true,
+                    })
+                    if (!yes) return
+                    setBusy(true)
+                    try {
+                      await api(`/api/profile/ai-apps?id=${encodeURIComponent(gid)}`, { method: 'DELETE' })
+                      await load()
+                      say(t('Доступ отозван', 'Access revoked'))
+                    } catch {
+                      say({ text: t('Не удалось отозвать доступ', 'Could not revoke access'), tone: 'bad' })
+                    } finally {
+                      setBusy(false)
+                    }
+                  }}
+                />
+              </li>
+            )
+          })}
         </ul>
 
         <div className="attic-new-key">
@@ -478,12 +515,21 @@ function KeysSheet({ api, say, onClose }) {
           </Tick>
           <Button
             tone="wax"
-            disabled={!name.trim()}
+            busy={busy}
+            disabled={!name.trim() || !sections.length}
             onClick={async () => {
-              const res = await api('/api/profile/ai-apps', { method: 'POST', body: { name: name.trim(), sections, computer, read_only: readOnly } })
-              setCreatedKey(res.key)
-              setName('')
-              load()
+              setBusy(true)
+              try {
+                const res = await api('/api/profile/ai-apps', { method: 'POST', body: { name: name.trim(), sections, computer, read_only: readOnly } })
+                setCreatedKey(res.key)
+                setName('')
+                await load()
+                say(t('Ключ создан', 'Key created'))
+              } catch {
+                say({ text: t('Не удалось создать ключ', 'Could not create key'), tone: 'bad' })
+              } finally {
+                setBusy(false)
+              }
             }}
           >
             {t('Создать ключ', 'Create key')}
@@ -496,6 +542,7 @@ function KeysSheet({ api, say, onClose }) {
 
 function TelegramSheet({ telegram, api, say, onClose }) {
   const { t } = useWorld()
+  const store = useStore()
   const [linkInfo, setLinkInfo] = useState(null)
   const [r1h, setR1h] = useState(telegram?.reminders_1h ?? true)
   const [r1d, setR1d] = useState(telegram?.reminders_1d ?? true)
@@ -505,6 +552,7 @@ function TelegramSheet({ telegram, api, say, onClose }) {
     if (!telegram?.connected) return
     try {
       await api('/api/profile/telegram', { method: 'PATCH', body: patch })
+      store.refresh('/api/profile')
     } catch {
       revert()
       say({ text: t('Не удалось обновить настройки Telegram', 'Could not update Telegram reminders'), tone: 'bad' })
@@ -580,6 +628,7 @@ function TelegramSheet({ telegram, api, say, onClose }) {
                 setBusy(true)
                 try {
                   await api('/api/profile/telegram', { method: 'DELETE' })
+                  store.refresh('/api/profile')
                   say(t('Telegram отключён', 'Telegram disconnected'))
                   onClose()
                 } catch {
@@ -598,13 +647,61 @@ function TelegramSheet({ telegram, api, say, onClose }) {
   )
 }
 
+const DEFAULT_PROVIDERS = [
+  { id: 'groq', label: 'Groq' },
+  { id: 'gemini', label: 'Google Gemini' },
+]
+const DEFAULT_MODEL = { groq: 'openai/gpt-oss-120b', gemini: 'gemini-2.5-flash' }
+
 function AiSheet({ settings, save, api, say, onClose }) {
   const { t } = useWorld()
   const { data: cfg, load } = useData('/api/profile/ai')
-  const [provider, setProvider] = useState(cfg?.provider || 'gemini')
-  const [model, setModel] = useState(cfg?.model || 'gemini-2.5-flash')
+  const synced = useRef(false)
+  const [provider, setProvider] = useState('gemini')
+  const [model, setModel] = useState(DEFAULT_MODEL.gemini)
   const [apiKey, setApiKey] = useState('')
+  const [models, setModels] = useState([])
+  const [busy, setBusy] = useState(false)
   const [theme, setTheme] = useState(settings.theme || 'system')
+
+  useEffect(() => {
+    if (!cfg || synced.current) return
+    synced.current = true
+    if (cfg.provider) setProvider(cfg.provider)
+    if (cfg.model) setModel(cfg.model)
+  }, [cfg])
+
+  const providerOptions = (cfg?.providers?.length ? cfg.providers : DEFAULT_PROVIDERS).map((p) => ({
+    value: p.id,
+    label: p.label,
+  }))
+  const canSaveSavedKey = Boolean(cfg?.configured && cfg.provider === provider && model.trim())
+  const canSave = Boolean(model.trim() && (apiKey.trim() || canSaveSavedKey))
+
+  const pickProvider = (next) => {
+    setProvider(next)
+    setModels([])
+    if (cfg?.provider === next && cfg.model) setModel(cfg.model)
+    else setModel(DEFAULT_MODEL[next] ?? '')
+  }
+
+  const checkModels = async () => {
+    setBusy(true)
+    try {
+      const res = apiKey.trim()
+        ? await api('/api/profile/ai/models', { method: 'POST', body: { provider, api_key: apiKey.trim() } })
+        : await api('/api/profile/ai/models')
+      const list = res?.models ?? []
+      setModels(list)
+      if (res?.default_model) setModel(res.default_model)
+      else if (list.length && !list.includes(model)) setModel(list[0])
+      say(t(`Доступно моделей: ${list.length}`, `Available models: ${list.length}`))
+    } catch {
+      say({ text: t('Не удалось проверить ключ и загрузить список моделей', 'Could not verify key and load models'), tone: 'bad' })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <Sheet title={t('ИИ-помощник и палитра', 'AI provider & palette')} closeLabel={t('Закрыть', 'Close')} kind={2} onClose={onClose}>
@@ -621,42 +718,73 @@ function AiSheet({ settings, save, api, say, onClose }) {
             ]}
           />
         </Field>
-        <Field label={t('Провайдер ИИ для карточек и советов', 'AI provider')}>
-          <Choice
-            label="AI"
-            value={provider}
-            onChange={setProvider}
-            options={[
-              { value: 'gemini', label: 'Gemini' },
-              { value: 'openai', label: 'OpenAI' },
-            ]}
-          />
+        <Field label={t('Провайдер ИИ для карточек и советов', 'AI provider')} group>
+          <Choice label="AI" value={provider} onChange={pickProvider} options={providerOptions} />
         </Field>
         <Field label={t('Модель', 'Model')}>
-          <Line value={model} onChange={(e) => setModel(e.target.value)} />
+          <Line value={model} onChange={(e) => setModel(e.target.value)} list="world-ai-models" />
+          {models.length > 0 && (
+            <datalist id="world-ai-models">
+              {models.map((m) => (
+                <option key={m} value={m} />
+              ))}
+            </datalist>
+          )}
         </Field>
         <Field label={t('API-ключ (хранится зашифрованным на сервере)', 'API key (encrypted on server)')}>
-          <Line type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={cfg?.configured ? '••••••••' : 'AIza... / sk-...'} />
+          <Line
+            type="password"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder={cfg?.configured ? `••••••••${cfg.last4 ? ` (${cfg.last4})` : ''}` : provider === 'groq' ? 'gsk_...' : 'AIza...'}
+          />
         </Field>
         <div className="row">
+          {(apiKey.trim() || canSaveSavedKey) && (
+            <Button tone="wood" busy={busy} onClick={checkModels}>
+              {t('Проверить модели', 'Check models')}
+            </Button>
+          )}
           <Button
             tone="wax"
-            disabled={!apiKey.trim()}
+            busy={busy}
+            disabled={!canSave}
             onClick={async () => {
+              setBusy(true)
               try {
-                await api('/api/profile/ai', { method: 'PUT', body: { provider, model, api_key: apiKey.trim() } })
+                const body = apiKey.trim()
+                  ? { provider, model: model.trim(), api_key: apiKey.trim() }
+                  : { provider, model: model.trim() }
+                await api('/api/profile/ai', { method: 'PUT', body })
                 setApiKey('')
-                load()
-                say(t('Ключ ИИ сохранён', 'AI key saved'))
+                await load()
+                say(t('Настройки ИИ сохранены', 'AI settings saved'))
               } catch {
                 say({ text: t('Ключ или модель не прошли проверку', 'AI key or model could not be verified'), tone: 'bad' })
+              } finally {
+                setBusy(false)
               }
             }}
           >
-            {t('Сохранить ключ ИИ', 'Save AI key')}
+            {apiKey.trim() ? t('Сохранить ключ ИИ', 'Save AI key') : t('Сохранить модель', 'Save model')}
           </Button>
           {cfg?.configured && (
-            <Button tone="quiet" onClick={async () => { await api('/api/profile/ai', { method: 'DELETE' }); load(); say(t('Ключ удалён', 'Key removed')) }}>
+            <Button
+              tone="quiet"
+              busy={busy}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  await api('/api/profile/ai', { method: 'DELETE' })
+                  await load()
+                  say(t('Ключ удалён', 'Key removed'))
+                } catch {
+                  say({ text: t('Не удалось удалить ключ', 'Could not remove key'), tone: 'bad' })
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
               {t('Удалить ключ', 'Remove key')}
             </Button>
           )}
@@ -681,6 +809,8 @@ function BackupSheet({ api, say, onClose }) {
       a.click()
       URL.revokeObjectURL(url)
       say(t('Копия данных скачана', 'Backup downloaded'))
+    } catch {
+      say({ text: t('Не удалось скачать резервную копию', 'Could not download backup'), tone: 'bad' })
     } finally {
       setBusy(false)
     }

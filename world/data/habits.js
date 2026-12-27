@@ -51,6 +51,8 @@ export function useHabits() {
         return answer
       },
       async remove(habit) {
+        const pending = [...store.item(URL).writes]
+        if (pending.length) await Promise.allSettled(pending)
         await store.change(URL, { guess: (all) => all.filter((h) => h.id !== habit.id), send: () => store.api(`${URL}/${habit.id}`, { method: 'DELETE' }) })
         after()
       },

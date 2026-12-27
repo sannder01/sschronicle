@@ -27,9 +27,19 @@ export default function brain({ db, serve, refuse, today, id }) {
     { id: 'ag_3', ai: 'codex', state: 'resting', action: 'Проверил тесты и отдыхает', since: `${addDays(start, -1)}T20:00:00.000Z`, device: 'Ноутбук' },
   ]
   db.aiApps = [
-    { id: 'grant_demo1', name: 'Домашний помощник (демо)', kind: 'key', read_only: false, computer: true, sections: ['tasks', 'habits', 'notes', 'schedule', 'learning', 'challenges', 'lab', 'profile'], created_at: `${addDays(start, -12)}T09:00:00.000Z`, last_used_at: now },
+    { grant_id: 'grant_demo1', client_name: 'Домашний помощник (демо)', is_key: true, read_only: false, computer: true, sections: ['tasks', 'habits', 'notes', 'schedule', 'learning', 'challenges', 'lab', 'profile'], created_at: `${addDays(start, -12)}T09:00:00.000Z`, last_used_at: now },
   ]
-  db.aiConfig = { configured: false, provider: 'gemini', model: 'gemini-2.5-flash' }
+  db.aiConfig = {
+    configured: false,
+    provider: null,
+    model: null,
+    last4: null,
+    server_available: false,
+    providers: [
+      { id: 'groq', label: 'Groq', keys_url: 'https://console.groq.com/keys' },
+      { id: 'gemini', label: 'Google Gemini', keys_url: 'https://aistudio.google.com/apikey' },
+    ],
+  }
   db.sessions = [
     { id: 'cur', current: true, device: 'Chrome · Windows', last_seen_at: now, created_at: `${addDays(start, -3)}T10:00:00.000Z` },
   ]
@@ -98,28 +108,34 @@ export default function brain({ db, serve, refuse, today, id }) {
     },
     'GET /api/profile/ai-apps': () => db.aiApps,
     'POST /api/profile/ai-apps': ({ body }) => {
-      const grant = { id: `grant_${id()}`, name: String(body.name || 'Ключ').trim(), kind: 'key', read_only: !!body.read_only, computer: !!body.computer, sections: body.sections ?? ['tasks', 'notes'], created_at: new Date().toISOString(), last_used_at: null }
+      const grantId = `key_${id()}`
+      const grant = { grant_id: grantId, client_name: `${String(body.name || 'ИИ-агент').trim()} (ключ)`, is_key: true, read_only: !!body.read_only, computer: !!body.computer && !body.read_only, sections: body.sections ?? ['tasks', 'notes'], created_at: new Date().toISOString(), last_used_at: null }
       db.aiApps.push(grant)
-      return { ...grant, key: `ck_demo_${Math.random().toString(36).slice(2, 22)}` }
+      return { id: grantId, key: `ck_demo_${Math.random().toString(36).slice(2, 22)}`, read_only: grant.read_only, computer: grant.computer, sections: grant.sections, days: 365 }
     },
     'PATCH /api/profile/ai-apps': ({ body }) => {
-      const g = db.aiApps.find((x) => x.id === body.id)
+      const g = db.aiApps.find((x) => x.grant_id === body.id)
       if (g) Object.assign(g, { sections: body.sections, computer: body.computer })
       return db.aiApps
     },
     'DELETE /api/profile/ai-apps': ({ query }) => {
       const gid = query.get('id')
-      db.aiApps = db.aiApps.filter((x) => x.id !== gid)
+      db.aiApps = db.aiApps.filter((x) => x.grant_id !== gid)
       return { ok: true }
     },
     'GET /api/profile/ai': () => db.aiConfig,
+    'GET /api/profile/ai/models': () => ({ models: ['gemini-2.5-flash', 'gemini-3.5-flash'], default_model: 'gemini-2.5-flash' }),
+    'POST /api/profile/ai/models': ({ body }) => ({
+      models: body.provider === 'groq' ? ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile'] : ['gemini-2.5-flash', 'gemini-3.5-flash'],
+      default_model: body.provider === 'groq' ? 'openai/gpt-oss-120b' : 'gemini-2.5-flash',
+    }),
     'PUT /api/profile/ai': ({ body }) => {
-      Object.assign(db.aiConfig, { configured: true, provider: body.provider || 'gemini', model: body.model || 'gemini-2.5-flash' })
+      Object.assign(db.aiConfig, { configured: true, provider: body.provider || 'gemini', model: body.model || 'gemini-2.5-flash', last4: body.api_key ? String(body.api_key).slice(-4) : db.aiConfig.last4 })
       return db.aiConfig
     },
     'DELETE /api/profile/ai': () => {
-      db.aiConfig = { configured: false, provider: 'gemini', model: '' }
-      return db.aiConfig
+      Object.assign(db.aiConfig, { configured: false, provider: null, model: null, last4: null })
+      return { ok: true }
     },
     'GET /api/profile/sessions': () => db.sessions,
     'DELETE /api/profile/sessions': () => ({ ok: true }),

@@ -89,7 +89,13 @@ function Observatory() {
   }
 
   const moveTaskToMoon = async (task, day) => {
-    if (!task || task.due_date === day) return
+    if (!task || task.due_date === day) {
+      setMovingTask(null)
+      setDragTask(null)
+      setOverDay(null)
+      if (day) setSelectedDay(day)
+      return
+    }
     try {
       await tasks.save({ id: task.id, due_date: day })
       sound.play('chime')
@@ -169,15 +175,18 @@ function Observatory() {
                 style={{ '--glow': glow }}
                 onClick={() => pickMoon(day)}
                 onDragOver={(e) => {
-                  if (!dragTask) return
+                  if (!dragTask && !e.dataTransfer?.types?.includes('text/plain')) return
                   e.preventDefault()
+                  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
                   if (overDay !== day) setOverDay(day)
                 }}
                 onDragLeave={() => overDay === day && setOverDay(null)}
                 onDrop={(e) => {
-                  if (!dragTask) return
+                  const droppedId = e.dataTransfer?.getData('text/plain')
+                  const target = dragTask || (droppedId ? tasks.list.find((x) => String(x.id) === droppedId) : null)
+                  if (!target) return
                   e.preventDefault()
-                  moveTaskToMoon(dragTask, day)
+                  moveTaskToMoon(target, day)
                 }}
                 aria-label={`${displayDate(day, lang, { day: 'numeric', month: 'long' })}: ${totalLoad}`}
               >
@@ -219,8 +228,15 @@ function Observatory() {
                 <li
                   key={task.id}
                   data-done={task.completed || undefined}
+                  data-still={movable ? '' : undefined}
                   draggable={movable}
-                  onDragStart={() => movable && setDragTask(task)}
+                  onDragStart={(e) => {
+                    if (!movable) return
+                    e.stopPropagation()
+                    e.dataTransfer?.setData('text/plain', String(task.id))
+                    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+                    setDragTask(task)
+                  }}
                   onDragEnd={() => {
                     setDragTask(null)
                     setOverDay(null)
@@ -316,13 +332,21 @@ function FeedsSheet({ feeds, api, onChanged, onClose }) {
   }
 
   const remove = async (feed) => {
-    await api(`/api/calendar-feeds/${feed.id}`, { method: 'DELETE' })
-    say(t('Источник отключён', 'Feed removed'))
-    onChanged()
+    setBusy(true)
+    try {
+      await api(`/api/calendar-feeds/${feed.id}`, { method: 'DELETE' })
+      say(t('Источник отключён', 'Feed removed'))
+      onChanged()
+    } catch {
+      say({ text: t('Не удалось отключить календарь', 'Could not remove calendar'), tone: 'bad' })
+    } finally {
+      setBusy(false)
+    }
   }
 
   const importFile = async (e) => {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
     setBusy(true)
     try {
@@ -355,7 +379,7 @@ function FeedsSheet({ feeds, api, onChanged, onClose }) {
         </ul>
         <form onSubmit={add} className="sheet-form">
           <Field label={t('Название', 'Name')}>
-            <Line value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Например: Moodle AITU', 'For example: University LMS')} />
+            <Line value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Например: Moodle', 'For example: University LMS')} />
           </Field>
           <Field label={t('Ссылка iCal (https:// или webcal://)', 'iCal link (https:// or webcal://)')}>
             <Line value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />

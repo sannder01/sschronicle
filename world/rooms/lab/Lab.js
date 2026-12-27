@@ -202,11 +202,15 @@ function Alchemy({ initialId }) {
               reloadList()
             }}
             onDeleted={async () => {
-              await api(`/api/experiments/${detail.id}`, { method: 'DELETE' })
-              setActiveId(null)
-              store.refresh('/api/hub')
-              await reloadList()
-              router.go('/app/lab')
+              try {
+                await api(`/api/experiments/${detail.id}`, { method: 'DELETE' })
+                setActiveId(null)
+                store.refresh('/api/hub')
+                await reloadList()
+                router.go('/app/lab')
+              } catch {
+                say({ text: t('Не удалось удалить эксперимент', 'Could not delete experiment'), tone: 'bad' })
+              }
             }}
           />
         )}
@@ -226,14 +230,21 @@ function ExperimentJournal({ exp, onChanged, onDeleted }) {
   const versionRef = useRef(exp.version)
   const [saveState, setSaveState] = useState('saved')
   const latestDoc = useRef(exp.document ?? EMPTY_EXPERIMENT_DOCUMENT)
+  const pendingRef = useRef({})
   const timer = useRef(null)
 
   const commit = useCallback(
-    async (patch) => {
+    async (patch = {}) => {
       clearTimeout(timer.current)
+      const merged = { ...pendingRef.current, ...patch }
+      pendingRef.current = {}
+      if (!Object.keys(merged).length) {
+        setSaveState('saved')
+        return null
+      }
       setSaveState('saving')
       try {
-        const res = await api(`/api/experiments/${exp.id}`, { method: 'PATCH', body: { version: versionRef.current, ...patch } })
+        const res = await api(`/api/experiments/${exp.id}`, { method: 'PATCH', body: { version: versionRef.current, ...merged } })
         versionRef.current = res.version
         setStatus(res.status)
         setSlug(res.slug)
@@ -241,6 +252,7 @@ function ExperimentJournal({ exp, onChanged, onDeleted }) {
         onChanged()
         return res
       } catch {
+        pendingRef.current = { ...merged, ...pendingRef.current }
         setSaveState('error')
         say({ text: t('Не удалось сохранить опыт. Для публикации нужны заголовок и текст.', 'Could not save. Publishing requires a title and content.'), tone: 'bad' })
         return null
@@ -251,9 +263,10 @@ function ExperimentJournal({ exp, onChanged, onDeleted }) {
 
   const schedule = useCallback(
     (patch) => {
+      pendingRef.current = { ...pendingRef.current, ...patch }
       clearTimeout(timer.current)
       setSaveState('saving')
-      timer.current = setTimeout(() => commit(patch), 700)
+      timer.current = setTimeout(() => commit({}), 700)
     },
     [commit],
   )

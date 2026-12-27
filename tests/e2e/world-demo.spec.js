@@ -1,5 +1,24 @@
 import { test, expect } from '@playwright/test'
 
+const DEMO_PLACES = [
+  'tasks',
+  'habits',
+  'challenges',
+  'schedule',
+  'calendar',
+  'notes',
+  'diary',
+  'learning',
+  'board',
+  'lab',
+  'brain',
+  'office',
+  'progress',
+  'focus',
+  'profile',
+  'portals',
+]
+
 test('world-demo works offline with no /api/ requests, single canvas, and navigates across places', async ({
   page,
 }) => {
@@ -15,31 +34,35 @@ test('world-demo works offline with no /api/ requests, single canvas, and naviga
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   await expect(page.locator('.world')).toHaveAttribute('data-state', /lit|blind/, { timeout: 30000 })
   await expect(page.locator('.world > canvas')).toHaveCount(1)
+  await expect(page.locator('main.frame[data-place="home"][data-state="here"]')).toBeVisible({
+    timeout: 30000,
+  })
 
-  // Visit key rooms directly to verify zero runtime/API errors across the world
-  for (const route of [
-    '/world-demo/tasks',
-    '/world-demo/habits',
-    '/world-demo/challenges',
-    '/world-demo/schedule',
-    '/world-demo/calendar',
-    '/world-demo/notes',
-    '/world-demo/diary',
-    '/world-demo/learning',
-    '/world-demo/board',
-    '/world-demo/lab',
-    '/world-demo/brain',
-    '/world-demo/office',
-    '/world-demo/progress',
-    '/world-demo/focus',
-    '/world-demo/profile',
-    '/world-demo/portals',
-  ]) {
-    await page.goto(route)
-    await expect(page.locator('.world')).toHaveAttribute('data-state', /lit|blind/, {
+  // Record exact canvas DOM node to prove one canvas survives across every SPA transition
+  await page.evaluate(() => {
+    window.__demoCanvas = document.querySelector('.world > canvas')
+  })
+
+  for (const key of DEMO_PLACES) {
+    await page.locator('.hud-compass').click()
+    const compass = page.locator('dialog.compass[open]')
+    await expect(compass).toBeVisible()
+    await compass.locator(`a[href="/world-demo/${key}"]`).click()
+    await expect(page.locator(`main.frame[data-place="${key}"][data-state="here"]`)).toBeVisible({
       timeout: 30000,
     })
+    const sameCanvas = await page.evaluate(
+      () => document.querySelector('.world > canvas') === window.__demoCanvas,
+    )
+    expect(sameCanvas, `single persistent canvas after entering ${key}`).toBe(true)
   }
+
+  // Also verify direct URL deep-link works offline
+  await page.goto('/world-demo/diary')
+  await expect(page.locator('.world')).toHaveAttribute('data-state', /lit|blind/, { timeout: 30000 })
+  await expect(page.locator('main.frame[data-place="diary"][data-state="here"]')).toBeVisible({
+    timeout: 30000,
+  })
 
   expect(asked).toEqual([])
   expect(errors).toEqual([])

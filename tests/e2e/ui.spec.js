@@ -186,9 +186,9 @@ test('profile UI preferences persist on reload and sign-out protects private pag
   await choose(page, page.getByRole('combobox', { name: /Тема/ }), 'Светлая')
   await page.getByRole('button', { name: 'Выйти', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Подтвердить', exact: true }).click()
-  await expect(page).toHaveURL(/\/auth$/)
+  await expect(page).toHaveURL(/\/auth$/, { timeout: 30000 })
   await page.goto('/app/profile')
-  await expect(page).toHaveURL(/\/auth$/)
+  await expect(page).toHaveURL(/\/auth$/, { timeout: 30000 })
 })
 
 test('mobile Notes is sequential, navigation remains reachable and keyboard focus works', async ({

@@ -154,7 +154,13 @@ export function StandaloneCanvas({ children, className = '', from = '/auth' }) {
     frameCtx.current = {
       key: 'standalone',
       enter: async (room) => {
-        await room.open()
+        try {
+          await room.open()
+        } catch (error) {
+          console.error(error)
+          setState('blind')
+          return
+        }
         if (room.gone) return
         stage.rooms.push(room)
         room.arrive()

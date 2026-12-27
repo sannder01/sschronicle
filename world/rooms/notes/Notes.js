@@ -91,7 +91,9 @@ function Archive() {
     })
   }, [notes, drawer, query])
 
-  const activeNote = useMemo(() => notes.find((n) => Number(n.id) === Number(activeId)) ?? null, [notes, activeId])
+  const foundNote = useMemo(() => notes.find((n) => Number(n.id) === Number(activeId)) ?? null, [notes, activeId])
+  const { data: fetchedNote } = useData(activeId && !foundNote ? `/api/notes/${activeId}` : null)
+  const activeNote = foundNote ?? fetchedNote ?? null
 
   const createNote = async () => {
     try {
@@ -217,9 +219,10 @@ function Archive() {
               reloadNotes()
             }}
             onRemoved={async () => {
+              setActiveId(null)
+              router.go('/app/notes')
               store.refresh('/api/notes', '/api/hub')
               await reloadNotes()
-              router.go('/app/notes')
             }}
           />
         )}
@@ -254,13 +257,26 @@ function NoteSheet({ note, folders, onSaved, onRemoved }) {
   const [conflict, setConflict] = useState(null)
   const timerRef = useRef(null)
   const latestDoc = useRef(note.document)
+  const pendingEditRef = useRef(null)
 
   const persist = useCallback(
     async (patch) => {
       clearTimeout(timerRef.current)
+      let merged = { ...patch }
+      const pending = pendingEditRef.current
+      if (pending && patch.deleted !== true) {
+        let safeDoc = pending.document
+        try {
+          safeDoc = validateDocument(pending.document)
+        } catch {
+          safeDoc = EMPTY_DOCUMENT
+        }
+        merged = { title: pending.title, document: safeDoc, ...merged }
+        pendingEditRef.current = null
+      }
       setStatus('saving')
       try {
-        const res = await api(`/api/notes/${note.id}`, { method: 'PATCH', body: { version: versionRef.current, ...patch } })
+        const res = await api(`/api/notes/${note.id}`, { method: 'PATCH', body: { version: versionRef.current, ...merged } })
         versionRef.current = res.version
         setPinned(!!res.pinned)
         setFolderId(res.folder_id ?? null)
@@ -270,6 +286,7 @@ function NoteSheet({ note, folders, onSaved, onRemoved }) {
         onSaved()
         return res
       } catch (err) {
+        if (pending) pendingEditRef.current = pending
         if (err.status === 409 && err.data?.current) {
           setStatus('conflict')
           setConflict(err.data.current)
@@ -284,16 +301,11 @@ function NoteSheet({ note, folders, onSaved, onRemoved }) {
 
   const scheduleSave = useCallback(
     (nextTitle, nextDoc) => {
+      pendingEditRef.current = { title: nextTitle, document: nextDoc }
       clearTimeout(timerRef.current)
       setStatus('saving')
       timerRef.current = setTimeout(() => {
-        let safeDoc = nextDoc
-        try {
-          safeDoc = validateDocument(nextDoc)
-        } catch {
-          safeDoc = EMPTY_DOCUMENT
-        }
-        persist({ title: nextTitle, document: safeDoc })
+        persist({})
       }, 650)
     },
     [persist],
@@ -317,10 +329,14 @@ function NoteSheet({ note, folders, onSaved, onRemoved }) {
   const burnForever = async () => {
     const yes = await ask({ title: t('Сжечь лист навсегда?', 'Burn note permanently?'), text: t('Восстановить его будет нельзя.', 'It cannot be restored.'), yes: t('Сжечь', 'Burn'), no: t('Оставить', 'Keep'), danger: true })
     if (!yes) return
-    await api(`/api/notes/${note.id}`, { method: 'DELETE', body: { confirm: 'DELETE', version: versionRef.current } })
-    sound.play('flame')
-    say(t('Лист сожжён', 'Note permanently deleted'))
-    onRemoved()
+    try {
+      await api(`/api/notes/${note.id}`, { method: 'DELETE', body: { confirm: 'DELETE', version: versionRef.current } })
+      sound.play('flame')
+      say(t('Лист сожжён', 'Note permanently deleted'))
+      onRemoved()
+    } catch {
+      say({ text: t('Не удалось удалить заметку', 'Could not delete note'), tone: 'bad' })
+    }
   }
 
   return (
@@ -436,6 +452,8 @@ function NoteFoldersSheet({ folders, api, ask, onChanged, onClose }) {
       setName('')
       say(t('Ящик добавлен', 'Drawer added'))
       onChanged()
+    } catch {
+      say({ text: t('Не удалось добавить ящик', 'Could not add folder'), tone: 'bad' })
     } finally {
       setBusy(false)
     }
@@ -444,8 +462,12 @@ function NoteFoldersSheet({ folders, api, ask, onChanged, onClose }) {
   const remove = async (f) => {
     const yes = await ask({ title: t('Удалить ящик?', 'Delete folder?'), text: f.name, yes: t('Удалить', 'Delete'), no: t('Оставить', 'Keep'), danger: true })
     if (!yes) return
-    await api(`/api/folders/${f.id}`, { method: 'DELETE' })
-    onChanged()
+    try {
+      await api(`/api/folders/${f.id}`, { method: 'DELETE' })
+      onChanged()
+    } catch {
+      say({ text: t('Не удалось удалить ящик', 'Could not delete folder'), tone: 'bad' })
+    }
   }
 
   return (

@@ -1,7 +1,7 @@
 'use client'
 // The spell: one glowing line that makes anything and finds anything.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useData } from '../data/store'
+import { useData, useStore } from '../data/store'
 import { PLACES } from '../data/places'
 import { useTasks } from '../data/tasks'
 import { byDue, dayLabel, fold, isTodayTask, match } from '../data/words'
@@ -18,6 +18,7 @@ const EMPTY_NOTE = { type: 'doc', content: [{ type: 'paragraph' }] }
 export function Spell({ onClose }) {
   const { t, lang, today, api, say } = useWorld()
   const router = useRouter()
+  const store = useStore()
   const tasks = useTasks()
   const { data: notes } = useData('/api/notes?fields=title', { stale: 60000 })
   const { data: habits } = useData('/api/habits')
@@ -104,12 +105,28 @@ export function Spell({ onClose }) {
   }, [query, only, tasks.list, notes, habits, challenges, maps, experiments, pages, week, today, lang])
 
   const making = [
-    { icon: 'paper', text: t('Заметка', 'Note'), run: make(async () => go(`/app/notes?folder=all&note=${(await api('/api/notes', { method: 'POST', body: { title: line.trim(), document: EMPTY_NOTE, folder_id: null } })).id}`)()) },
+    {
+      icon: 'paper',
+      text: t('Заметка', 'Note'),
+      run: make(async () => {
+        const created = await api('/api/notes', { method: 'POST', body: { title: line.trim(), document: EMPTY_NOTE, folder_id: null } })
+        store.refresh('/api/notes', '/api/hub')
+        go(`/app/notes?folder=all&note=${created.id}`)()
+      }),
+    },
     { icon: 'book', text: t('Страница дневника', 'Diary page'), run: go(`/app/diary?day=${today}`) },
     { icon: 'sprout', text: t('Привычка', 'Habit'), run: go('/app/habits?new=1') },
     { icon: 'torch', text: t('Челлендж', 'Challenge'), run: go('/app/challenges?new=1') },
     { icon: 'clock', text: t('Дело в расписание', 'Schedule entry'), run: go('/app/schedule?new=1') },
-    { icon: 'flask', text: t('Эксперимент', 'Experiment'), run: make(async () => go(`/app/lab/${(await api('/api/experiments', { method: 'POST', body: {} })).id}`)()) },
+    {
+      icon: 'flask',
+      text: t('Эксперимент', 'Experiment'),
+      run: make(async () => {
+        const created = await api('/api/experiments', { method: 'POST', body: {} })
+        store.refresh('/api/experiments', '/api/hub')
+        go(`/app/lab/${created.id}`)()
+      }),
+    },
     { icon: 'stars', text: t('Карта знаний', 'Knowledge map'), run: go('/app/learning?new=1') },
   ]
   const rows = line.trim() ? [...found, { kind: t('новая задача', 'new task'), icon: 'quill', text: quick.body.title, create: true, run: addTask }] : []

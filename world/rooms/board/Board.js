@@ -54,6 +54,8 @@ function WorldMap() {
   const canvasRef = useRef(null)
 
   const q = fold(query.trim())
+  const clampX = (v) => Math.max(90, Math.min(1810, Number(v)))
+  const clampY = (v) => Math.max(90, Math.min(1150, Number(v)))
   const cities = useMemo(() => {
     if (layer === 'towns') return []
     return tasks.folders
@@ -61,8 +63,10 @@ function WorldMap() {
       .map((f, i) => {
         const key = `f:${f.id}`
         const pos = overrides[key]
-        const x = pos?.x ?? f.canvas_x ?? 420 + (i % 4) * 420
-        const y = pos?.y ?? f.canvas_y ?? 260 + Math.floor(i / 4) * 340
+        const rawX = pos?.x ?? f.canvas_x ?? 420 + (i % 4) * 420
+        const rawY = pos?.y ?? f.canvas_y ?? 260 + Math.floor(i / 4) * 340
+        const x = Number.isFinite(Number(rawX)) ? clampX(rawX) : 420 + (i % 4) * 420
+        const y = Number.isFinite(Number(rawY)) ? clampY(rawY) : 260 + Math.floor(i / 4) * 340
         return { ...f, key, x, y, prop: CITY_PROPS[hash(f.id) % CITY_PROPS.length] }
       })
   }, [tasks.folders, layer, q, overrides])
@@ -76,8 +80,10 @@ function WorldMap() {
       .map((task, i) => {
         const key = `t:${task.id}`
         const pos = overrides[key]
-        const x = pos?.x ?? task.canvas_x ?? 360 + (i % 5) * 360
-        const y = pos?.y ?? task.canvas_y ?? 520 + Math.floor(i / 5) * 260
+        const rawX = pos?.x ?? task.canvas_x ?? 360 + (i % 5) * 360
+        const rawY = pos?.y ?? task.canvas_y ?? 520 + Math.floor(i / 5) * 260
+        const x = Number.isFinite(Number(rawX)) ? clampX(rawX) : 360 + (i % 5) * 360
+        const y = Number.isFinite(Number(rawY)) ? clampY(rawY) : 520 + Math.floor(i / 5) * 260
         return { ...task, key, x, y, prop: TOWN_PROPS[hash(task.id) % TOWN_PROPS.length] }
       })
   }, [tasks.list, layer, q, overrides])
@@ -144,10 +150,14 @@ function WorldMap() {
   }
 
   const deleteRoad = async (kind, id) => {
-    await api(kind === 'folder' ? `/api/folders/links/${id}` : `/api/tasks/links/${id}`, { method: 'DELETE' })
-    sound.play('paper')
-    if (kind === 'folder') reloadFolderLinks()
-    else reloadTaskLinks()
+    try {
+      await api(kind === 'folder' ? `/api/folders/links/${id}` : `/api/tasks/links/${id}`, { method: 'DELETE' })
+      sound.play('paper')
+      if (kind === 'folder') reloadFolderLinks()
+      else reloadTaskLinks()
+    } catch {
+      say({ text: t('Не удалось убрать дорогу', 'Could not remove road'), tone: 'bad' })
+    }
   }
 
   return (
@@ -228,6 +238,7 @@ function WorldMap() {
           <div
             key={c.key}
             className="map-node map-city"
+            data-still=""
             style={{ left: `${(c.x / 1900) * 100}%`, top: `${(c.y / 1240) * 100}%` }}
             onPointerDown={startDrag('folder', c)}
             onClick={() => {
@@ -260,6 +271,7 @@ function WorldMap() {
           <div
             key={task.key}
             className="map-node map-town"
+            data-still=""
             data-urgent={task.priority === 'high' || undefined}
             style={{ left: `${(task.x / 1900) * 100}%`, top: `${(task.y / 1240) * 100}%` }}
             onPointerDown={startDrag('task', task)}

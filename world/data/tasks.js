@@ -67,6 +67,8 @@ export function useTasks() {
         }
       },
       async remove(task) {
+        const pending = [...store.item(LIST).writes]
+        if (pending.length) await Promise.allSettled(pending)
         await store.change(LIST, { guess: (list) => list.filter((x) => x.id !== task.id), send: () => store.api(`/api/tasks/${task.id}`, { method: 'DELETE' }) })
         after()
       },

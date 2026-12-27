@@ -226,6 +226,9 @@ body {
 html[data-motion='off'] .world .hot::after {
   display: none;
 }
+html[data-motion='off'] :is(.compass-dial, .hud, .hud-back, .hud-crystal .prop, .spell-circle, .spell-body, .message, .asking-sheet, .sheet-paper) {
+  animation: none !important;
+}
 @keyframes hot-glint {
   0%,
   90%,

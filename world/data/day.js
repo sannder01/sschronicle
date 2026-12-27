@@ -17,7 +17,9 @@ export function useDay(day, tasks = NONE) {
   const { minutes } = useNow()
   const store = useStore()
   const week = useData('/api/timetable', { stale: 60000 })
-  const plans = useData(`/api/day-plans?from=${today}`)
+  const from = day < today ? day : today
+  const PLANS = `/api/day-plans?from=${from}`
+  const plans = useData(PLANS)
   const DONE = `/api/timetable/done?day=${day}`
   const marks = useData(DONE)
   return useMemo(() => {
@@ -56,7 +58,7 @@ export function useDay(day, tasks = NONE) {
       async mark(e, value) {
         try {
           if (e.plan) {
-            await store.change(`/api/day-plans?from=${today}`, {
+            await store.change(PLANS, {
               guess: (d) => ({ ...d, items: d.items.map((x) => (x.id === e.id ? { ...x, done: value } : x)) }),
               send: () => store.api(`/api/day-plans/${e.id}`, { method: 'PATCH', body: { done: value } }),
             })
@@ -72,5 +74,5 @@ export function useDay(day, tasks = NONE) {
         }
       },
     }
-  }, [week, plans, marks, day, today, minutes, tasks, store, DONE, say, t])
+  }, [week, plans, marks, day, today, minutes, tasks, store, PLANS, DONE, say, t])
 }

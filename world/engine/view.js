@@ -113,21 +113,32 @@ export class View {
   }
 
   step(dt) {
-    const { pointer } = this.stage
-    const k = 1 - Math.exp(-dt * 3.4)
-    this.look.x += (pointer.x - this.look.x) * k
-    this.look.y += (pointer.y - this.look.y) * k
-    if (Math.abs(pointer.x - this.look.x) < 0.0008) this.look.x = pointer.x
-    if (Math.abs(pointer.y - this.look.y) < 0.0008) this.look.y = pointer.y
+    const still = this.stage.level.key === 'still' || document.documentElement.dataset.motion === 'off'
+    if (still) {
+      this.look.x = 0
+      this.look.y = 0
+    } else {
+      const { pointer } = this.stage
+      const k = 1 - Math.exp(-dt * 3.4)
+      this.look.x += (pointer.x - this.look.x) * k
+      this.look.y += (pointer.y - this.look.y) * k
+      if (Math.abs(pointer.x - this.look.x) < 0.0008) this.look.x = pointer.x
+      if (Math.abs(pointer.y - this.look.y) < 0.0008) this.look.y = pointer.y
+    }
 
     const { pan, now } = this
     const [a, b] = [now.range.x[0] - now.x, now.range.x[1] - now.x]
     if (!this.stage.dragging) {
       if (pan.to !== null) {
-        pan.x += (pan.to - pan.x) * (1 - Math.exp(-dt * 9))
-        if (Math.abs(pan.to - pan.x) < 0.3) {
+        if (still) {
           pan.x = pan.to
           pan.to = null
+        } else {
+          pan.x += (pan.to - pan.x) * (1 - Math.exp(-dt * 9))
+          if (Math.abs(pan.to - pan.x) < 0.3) {
+            pan.x = pan.to
+            pan.to = null
+          }
         }
       } else {
         pan.x += pan.v * dt

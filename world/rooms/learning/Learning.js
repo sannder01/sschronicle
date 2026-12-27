@@ -126,9 +126,13 @@ function Library() {
   }
 
   const createDoc = async (nodeId = null) => {
-    const created = await api('/api/learning/docs', { method: 'POST', body: { map_id: mapId, node_id: nodeId, title: t('Новый конспект', 'New study sheet'), document: EMPTY_DOC } })
-    reloadMap()
-    openDoc(created.id)
+    try {
+      const created = await api('/api/learning/docs', { method: 'POST', body: { map_id: mapId, node_id: nodeId, title: t('Новый конспект', 'New study sheet'), document: EMPTY_DOC } })
+      reloadMap()
+      openDoc(created.id)
+    } catch {
+      say({ text: t('Не удалось создать конспект', 'Could not create study sheet'), tone: 'bad' })
+    }
   }
 
   const dueCards = (exams ?? []).reduce((sum, e) => sum + (e.due ?? 0), 0)
@@ -276,12 +280,16 @@ function Library() {
                 onClick={async () => {
                   const yes = await ask({ title: t('Удалить карту знаний?', 'Delete knowledge map?'), text: mapDetail?.map?.title, yes: t('Удалить', 'Delete'), no: t('Оставить', 'Keep'), danger: true })
                   if (!yes) return
-                  await api(`/api/learning/maps/${mapId}`, { method: 'DELETE' })
-                  setMapId(null)
-                  setSelectedNode(null)
-                  store.refresh('/api/hub')
-                  reloadMaps()
-                  router.go('/app/learning')
+                  try {
+                    await api(`/api/learning/maps/${mapId}`, { method: 'DELETE' })
+                    setMapId(null)
+                    setSelectedNode(null)
+                    store.refresh('/api/hub')
+                    reloadMaps()
+                    router.go('/app/learning')
+                  } catch {
+                    say({ text: t('Не удалось удалить карту', 'Could not delete map'), tone: 'bad' })
+                  }
                 }}
               />
             </div>
@@ -314,6 +322,7 @@ function Library() {
                   key={n.id}
                   type="button"
                   className="dome-star"
+                  data-still=""
                   data-status={n.status}
                   data-selected={liveNode?.id === n.id || undefined}
                   style={{ left, top }}
@@ -369,10 +378,14 @@ function Library() {
               reloadMap()
             }}
             onDeleted={async () => {
-              await api(`/api/learning/docs/${activeDoc.id}`, { method: 'DELETE' })
-              setDocId(null)
-              reloadMap()
-              go(mapId ? 'dome' : 'hall')
+              try {
+                await api(`/api/learning/docs/${activeDoc.id}`, { method: 'DELETE' })
+                setDocId(null)
+                reloadMap()
+                go(mapId ? 'dome' : 'hall')
+              } catch {
+                say({ text: t('Не удалось удалить конспект', 'Could not delete document'), tone: 'bad' })
+              }
             }}
           />
         )}
@@ -419,18 +432,26 @@ function Library() {
           materials={materials.filter((m) => m.node_id === liveNode.id)}
           docs={docs.filter((d) => d.node_id === liveNode.id)}
           onPatch={async (body) => {
-            await api(`/api/learning/nodes/${liveNode.id}`, { method: 'PATCH', body })
-            store.refresh('/api/hub')
-            await reloadMap()
-            reloadMaps()
+            try {
+              await api(`/api/learning/nodes/${liveNode.id}`, { method: 'PATCH', body })
+              store.refresh('/api/hub')
+              await reloadMap()
+              reloadMaps()
+            } catch {
+              say({ text: t('Не удалось обновить тему', 'Could not update topic'), tone: 'bad' })
+            }
           }}
           onAddMaterial={async (body) => {
             await api(`/api/learning/nodes/${liveNode.id}/materials`, { method: 'POST', body })
             await reloadMap()
           }}
           onDeleteMaterial={async (mid) => {
-            await api(`/api/learning/materials/${mid}`, { method: 'DELETE' })
-            await reloadMap()
+            try {
+              await api(`/api/learning/materials/${mid}`, { method: 'DELETE' })
+              await reloadMap()
+            } catch {
+              say({ text: t('Не удалось удалить материал', 'Could not delete material'), tone: 'bad' })
+            }
           }}
           onStartLink={() => {
             setLinkFrom(liveNode)
@@ -446,11 +467,17 @@ function Library() {
             openDoc(id)
           }}
           onDelete={async () => {
-            await api(`/api/learning/nodes/${liveNode.id}`, { method: 'DELETE' })
-            setSelectedNode(null)
-            store.refresh('/api/hub')
-            await reloadMap()
-            reloadMaps()
+            const yes = await ask({ title: t('Удалить звезду-тему?', 'Delete topic star?'), text: liveNode.title, yes: t('Удалить', 'Delete'), no: t('Оставить', 'Keep'), danger: true })
+            if (!yes) return
+            try {
+              await api(`/api/learning/nodes/${liveNode.id}`, { method: 'DELETE' })
+              setSelectedNode(null)
+              store.refresh('/api/hub')
+              await reloadMap()
+              reloadMaps()
+            } catch {
+              say({ text: t('Не удалось удалить тему', 'Could not delete topic'), tone: 'bad' })
+            }
           }}
           onClose={() => setSelectedNode(null)}
         />
@@ -692,10 +719,14 @@ function ExamsSheet({ exams, api, onChanged, onClose }) {
 
   const loadExam = useCallback(async (id) => {
     if (!id) return setDetail(null)
-    const data = await api(`/api/learning/exams/${id}`)
-    setDetail(data)
-    setFlipped(false)
-  }, [api])
+    try {
+      const data = await api(`/api/learning/exams/${id}`)
+      setDetail(data)
+      setFlipped(false)
+    } catch {
+      say({ text: t('Не удалось открыть экзамен', 'Could not open exam'), tone: 'bad' })
+    }
+  }, [api, say, t])
 
   useEffect(() => {
     loadExam(selectedId)
@@ -706,10 +737,14 @@ function ExamsSheet({ exams, api, onChanged, onClose }) {
 
   const review = async (grade) => {
     if (!card) return
-    await api(`/api/learning/cards/${card.id}/review`, { method: 'POST', body: { grade } })
-    sound.play('paper')
-    await loadExam(selectedId)
-    onChanged()
+    try {
+      await api(`/api/learning/cards/${card.id}/review`, { method: 'POST', body: { grade } })
+      sound.play('paper')
+      await loadExam(selectedId)
+      onChanged()
+    } catch {
+      say({ text: t('Не удалось сохранить ответ', 'Could not record review'), tone: 'bad' })
+    }
   }
 
   return (
@@ -757,12 +792,16 @@ function ExamsSheet({ exams, api, onChanged, onClose }) {
                 tone="wax"
                 disabled={!q.trim() || !a.trim()}
                 onClick={async () => {
-                  await api(`/api/learning/exams/${selectedId}/cards`, { method: 'POST', body: { cards: [{ question: q.trim(), answer: a.trim() }] } })
-                  setQ('')
-                  setA('')
-                  say(t('Карточка добавлена', 'Card added'))
-                  await loadExam(selectedId)
-                  onChanged()
+                  try {
+                    await api(`/api/learning/exams/${selectedId}/cards`, { method: 'POST', body: { cards: [{ question: q.trim(), answer: a.trim() }] } })
+                    setQ('')
+                    setA('')
+                    say(t('Карточка добавлена', 'Card added'))
+                    await loadExam(selectedId)
+                    onChanged()
+                  } catch {
+                    say({ text: t('Не удалось добавить карточку', 'Could not add card'), tone: 'bad' })
+                  }
                 }}
               >
                 {t('Добавить', 'Add')}
@@ -780,11 +819,15 @@ function ExamsSheet({ exams, api, onChanged, onClose }) {
               tone="wood"
               disabled={!newTitle.trim()}
               onClick={async () => {
-                const created = await api('/api/learning/exams', { method: 'POST', body: { title: newTitle.trim(), exam_date: newDate || null } })
-                setNewTitle('')
-                setNewDate('')
-                onChanged()
-                setSelectedId(created.id)
+                try {
+                  const created = await api('/api/learning/exams', { method: 'POST', body: { title: newTitle.trim(), exam_date: newDate || null } })
+                  setNewTitle('')
+                  setNewDate('')
+                  onChanged()
+                  setSelectedId(created.id)
+                } catch {
+                  say({ text: t('Не удалось создать экзамен', 'Could not create exam'), tone: 'bad' })
+                }
               }}
             >
               {t('Создать', 'Create')}
