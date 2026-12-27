@@ -237,6 +237,7 @@ export class Plate {
       u.uNormal.value = normal
       u.uA.value = u.uFillA.value = small
       this.group.visible = true
+      this.stage.touch(2)
       this.sharp = this.sharpen(variant)
     })()
     this.loading.catch(() => (this.loading = null))
@@ -249,9 +250,15 @@ export class Plate {
     const u = this.uniforms
     try {
       const f = await fill
-      if (!this.gone && this.shown === variant) u.uFillA.value = f
+      if (!this.gone && this.shown === variant) {
+        u.uFillA.value = f
+        this.stage.touch(1)
+      }
       const a = await full
-      if (a && !this.gone && this.shown === variant) u.uA.value = a
+      if (a && !this.gone && this.shown === variant) {
+        u.uA.value = a
+        this.stage.touch(1)
+      }
     } catch {
       // the small picture is already there
     }
@@ -277,6 +284,7 @@ export class Plate {
     u.uA.value = a
     u.uFillA.value = f
     u.uMix.value = 0
+    this.stage.touch(1)
   }
 
   /** Nearness of the painted surface under a picture pixel. */

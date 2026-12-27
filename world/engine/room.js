@@ -24,6 +24,7 @@ export class Room {
   emit() {
     for (const fn of this.listeners) fn()
     this.stage.emit('shot', this)
+    this.stage.touch(2)
   }
 
   /** The place is on the screen: things that wait for a viewer may begin. */
@@ -85,6 +86,7 @@ export class Room {
     view.measure()
     view.place(true)
     view.mark = ''
+    this.stage.touch(2)
   }
 
   /** Resolves when the place can be shown. */
@@ -94,6 +96,7 @@ export class Room {
 
   /** The other paintings, one after another, while nothing else is going on. */
   async rest() {
+    if (this.stage.level.key === 'still') return
     for (const view of [...this.views.values()]) {
       if (this.gone) return
       await view.plate.sharp

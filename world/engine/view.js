@@ -91,6 +91,7 @@ export class View {
   /** The window moves so that this picture column is in the middle: a finger, or keyboard focus. */
   face(x) {
     this.pan.to = clamp(x, ...this.now.range.x) - this.now.x
+    this.stage.touch(2)
   }
 
   drag(dx) {
@@ -100,6 +101,7 @@ export class View {
     this.pan.to = null
     this.pan.x -= dx * k * (outside ? 0.35 : 1)
     this.pan.v = 0
+    this.stage.touch(2)
   }
 
   release(v) {
@@ -110,6 +112,7 @@ export class View {
       const at = this.now.x + this.pan.x + this.pan.v * 0.18
       this.face(frames.reduce((best, x) => (Math.abs(x - at) < Math.abs(best - at) ? x : best)))
     }
+    this.stage.touch(2)
   }
 
   step(dt) {

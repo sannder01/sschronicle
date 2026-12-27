@@ -173,6 +173,10 @@ export const Light = forwardRef(function Light({ power = 1, ...props }, ref) {
   const start = useRef(0)
   useEffect(() => {
     const from = start.current
+    if (Math.abs(power - from) < 0.001) {
+      if (thing.current) thing.current.power = power
+      return
+    }
     const flight = stage.tweens.run(450, (t) => {
       start.current = from + (power - from) * t
       if (thing.current) thing.current.power = start.current

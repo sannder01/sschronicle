@@ -10,7 +10,7 @@ export const LEVELS = [
   { key: 'mid', dpr: 1.3, fps: 60, motes: 0.7, lights: 4, soft: true, full: true },
   { key: 'high', dpr: 2, fps: 0, motes: 1, lights: 6, soft: true, full: true },
 ]
-const STILL = { key: 'still', dpr: 0.75, fps: 4, motes: 0, lights: 1, soft: false, full: false }
+const STILL = { key: 'still', dpr: 0.5, fps: 4, motes: 0, lights: 1, soft: false, full: false }
 
 const veilShader = /* glsl */ `
 precision highp float;
@@ -68,7 +68,8 @@ export class Stage {
     this.renderer.setClearColor(0x0b0908, 1)
     this.shelf = new Shelf(this.renderer)
     this.tweens = new Tweens()
-    this.tweens.still = () => document.hidden || document.documentElement.dataset.motion === 'off'
+    this.tweens.still = () => document.hidden || document.documentElement.dataset.motion === 'off' || this.level === STILL
+    this.tweens.onStep = () => this.touch(1)
     this.size = { w: 1, h: 1 }
     this.dpr = 1
     this.time = 0
@@ -171,6 +172,10 @@ export class Stage {
     this.emit('level', level)
   }
 
+  touch(frames = 2) {
+    this.dirty = Math.max(this.dirty || 0, frames)
+  }
+
   resize = () => {
     const w = Math.max(1, window.innerWidth)
     const h = Math.max(1, window.innerHeight)
@@ -184,7 +189,7 @@ export class Stage {
     this.target = null
     for (const room of this.rooms) room.resize()
     this.emit('size', this.size)
-    this.dirty = 2
+    this.touch(2)
   }
 
   /**
@@ -219,6 +224,7 @@ export class Stage {
     u.uStyle.value = STYLES[style] ?? 0
     u.uAt.value.set(at[0], 1 - at[1])
     if (rim) u.uRim.value.set(...rim)
+    this.touch(2)
     crossing.flight = this.tweens.run(
       ms,
       (t) => {
@@ -229,24 +235,37 @@ export class Stage {
     )
     return crossing.flight.then(() => {
       if (this.crossing === crossing) this.crossing = null
+      this.touch(2)
     })
   }
 
   frame = (now) => {
     this.raf = requestAnimationFrame(this.frame)
     if (document.hidden || this.dead) return
+    const still = this.level === STILL
+    if (
+      still &&
+      !this.dirty &&
+      !this.crossing &&
+      !this.tweens.list.size &&
+      !this.dragging &&
+      !this.rooms.some((r) => r.view && (r.view.pan.v || r.view.pan.to !== null))
+    )
+      return
     const passed = now - (this.last ?? now)
     const typing = this.typing && !this.crossing && !this.tweens.list.size
     const cap = typing ? 30 : this.level.fps
-    if (this.last && cap && passed < 1000 / cap - 2) return
+    if (this.last && cap && !still && passed < 1000 / cap - 2) return
+    if (still && this.last && passed < 80) return
     this.last = now
     const dt = clamp(passed / 1000, 0, 0.1)
     this.pace(passed)
     const off = document.documentElement.dataset.motion === 'off'
-    if (!off && this.level !== STILL) this.time += dt
+    if (!off && !still) this.time += dt
     this.tweens.tick(now)
     for (const room of this.rooms) room.step(dt)
     this.draw()
+    if (still && this.dirty > 0) this.dirty--
     this.emit('frame', this.time)
   }
 

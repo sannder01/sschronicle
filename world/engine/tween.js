@@ -5,11 +5,13 @@ export class Tweens {
   list = new Set()
   /** Set by the stage: true when motion is switched off in the settings or the tab is hidden. */
   still = () => false
+  onStep = null
 
   run(ms, step, ease = 'inOut') {
     const curve = typeof ease === 'function' ? ease : curves[ease]
     if (!(ms > 0) || this.still()) {
       step(1)
+      this.onStep?.()
       return Object.assign(Promise.resolve(), { stop() {}, finish() {} })
     }
     const one = { start: 0, ms, step, curve }
@@ -27,6 +29,7 @@ export class Tweens {
   end(one) {
     if (!this.list.delete(one)) return
     one.step(1)
+    this.onStep?.()
     one.resolve()
   }
 

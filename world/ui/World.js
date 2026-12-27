@@ -224,6 +224,7 @@ function Host() {
         },
       })
       stage.rooms = stage.rooms.filter((r) => r !== old)
+      stage.touch?.(2)
       setFrames((all) => all.filter((f) => f.id >= frame.id))
     }
     // someone has already gone further

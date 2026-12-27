@@ -417,10 +417,10 @@ function Library() {
             const y = Math.round(Math.sin(angle) * Math.min(220, radius * 0.65))
             await api(`/api/learning/maps/${mapId}/nodes`, { method: 'POST', body: { ...body, x, y } })
             sound.play('spark')
+            setNewTopicOpen(false)
             store.refresh('/api/hub')
             await reloadMap()
             reloadMaps()
-            setNewTopicOpen(false)
           }}
           onClose={() => setNewTopicOpen(false)}
         />

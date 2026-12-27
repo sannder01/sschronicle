@@ -299,6 +299,7 @@ test.describe('authenticated New World against live PostgreSQL', () => {
     await page.getByRole('button', { name: 'Новая звезда' }).click()
     await page.locator('dialog[open]').getByLabel('Название темы').fill(starName)
     await page.locator('dialog[open]').getByRole('button', { name: 'Добавить', exact: true }).click()
+    await expect(page.locator('dialog[open]')).toHaveCount(0)
     const star = page.locator('.dome-star', { hasText: starName })
     await expect(star).toBeVisible()
 
