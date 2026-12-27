@@ -15,6 +15,7 @@ import { api, clearPrivateCache } from '@/lib/client'
 import { forgetPushCheck, restorePush } from '@/components/push'
 import SectionChecks, { sectionsText } from '@/components/SectionChecks'
 import { DEFAULT_SECTIONS, SECTIONS } from '@/lib/sections.mjs'
+import { WORLD_OPEN } from '@/lib/version-switch'
 
 export default function ProfilePage() {
   const {
@@ -297,15 +298,21 @@ export default function ProfilePage() {
               <span>
                 {t('Новый мир Chronicle', 'New Chronicle world')}
                 <small>
-                  {t(
-                    'Живые нарисованные комнаты, дневник на столе, доска гильдии и все 17 мест',
-                    'Living painted rooms, table diary, guild board and all 17 places',
-                  )}
+                  {WORLD_OPEN
+                    ? t(
+                        'Живые нарисованные комнаты, дневник на столе, доска гильдии и все 17 мест',
+                        'Living painted rooms, table diary, guild board and all 17 places',
+                      )
+                    : t('Пока закрыт, работа над ним отложена', 'Closed for now, work on it is paused')}
                 </small>
               </span>
-              <a className="button button-primary" href="/api/version?to=world&from=/app">
-                {t('Вернуться в новый мир', 'Return to the new world')}
-              </a>
+              {WORLD_OPEN ? (
+                <a className="button button-primary" href="/api/version?to=world&from=/app">
+                  {t('Вернуться в новый мир', 'Return to the new world')}
+                </a>
+              ) : (
+                <strong>{t('В разработке', 'In development')}</strong>
+              )}
             </div>
             <fieldset className="setting-row style-row">
               <legend className="sr-only">{t('Стиль интерфейса', 'Interface style')}</legend>

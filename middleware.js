@@ -1,18 +1,9 @@
 // A fresh nonce for every page: Next.js puts it on its own scripts, app/layout.js on the inline
 // ones. The other headers are in next.config.js.
-// Also routes to the new Chronicle world by default unless the user switched to classic mode.
+// Also sends to the new Chronicle world or away from it, see lib/version-switch.js.
 import { NextResponse } from 'next/server'
 import { pagePolicy } from './lib/security-headers.js'
-
-function worldTarget(pathname) {
-  if (pathname === '/app') return '/world'
-  if (pathname.startsWith('/app/')) return `/world/${pathname.slice(5)}`
-  if (pathname === '/auth') return '/world-auth'
-  if (pathname === '/lab') return '/world-lab'
-  if (pathname.startsWith('/lab/')) return `/world-lab/${pathname.slice(5)}`
-  if (pathname === '/oauth/authorize') return '/world-oauth/authorize'
-  return null
-}
+import { versionTarget } from './lib/version-switch.js'
 
 export function middleware(req) {
   const nonce = btoa(crypto.randomUUID())
@@ -21,8 +12,7 @@ export function middleware(req) {
   headers.set('x-nonce', nonce)
   headers.set('Content-Security-Policy', policy)
 
-  const classic = req.cookies.get('chronicle-version')?.value === 'classic'
-  const rewriteTo = !classic ? worldTarget(req.nextUrl.pathname) : null
+  const rewriteTo = versionTarget(req.nextUrl.pathname, req.cookies.get('chronicle-version')?.value)
 
   let response
   if (rewriteTo) {
@@ -33,6 +23,8 @@ export function middleware(req) {
     response = NextResponse.next({ request: { headers } })
   }
   response.headers.set('Content-Security-Policy', policy)
+  // the files of the world are kept by browsers for a day, this answer must not be
+  if (rewriteTo === '/world-soon') response.headers.set('Cache-Control', 'no-store')
   return response
 }
 

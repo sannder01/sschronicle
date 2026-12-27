@@ -15,6 +15,7 @@ import AppIcon from '../shell/AppIcon'
 import Icon from '../Icon'
 import { SITE_BY_KEY } from '../sites'
 import { OutcomeBadge, formatDate, readingLabel } from '../lab/shared'
+import { WORLD_OPEN } from '@/lib/version-switch'
 import '../shell/shell.css'
 import '../vendor/vendor.css'
 import '../lab/lab.css'
@@ -87,7 +88,9 @@ export default function LandingPage() {
         <nav className="landing-nav" aria-label={t('Разделы страницы', 'Page sections')}>
           <a href="#sites">{t('Разделы', 'Spaces')}</a>
           <Link href="/lab">{t('Эксперименты', 'Experiments')}</Link>
-          <a href="/api/version?to=world&from=/auth">{t('Новый мир', 'New world')}</a>
+          {WORLD_OPEN && (
+            <a href="/api/version?to=world&from=/auth">{t('Новый мир', 'New world')}</a>
+          )}
           <button
             type="button"
             className="landing-lang"

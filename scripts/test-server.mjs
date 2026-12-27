@@ -76,6 +76,8 @@ try {
         DATABASE_URL: url,
         DATABASE_SSL: 'false',
         NODE_ENV: 'development',
+        // the specs of the new world need it open; NEXT_PUBLIC_WORLD_OPEN=0 checks the site as people see it
+        NEXT_PUBLIC_WORLD_OPEN: process.env.NEXT_PUBLIC_WORLD_OPEN ?? '1',
         NEXTAUTH_URL: 'http://127.0.0.1:3100',
         NEXTAUTH_SECRET: 'chronicle-isolated-e2e-local-secret-2026-only',
         AI_KEYS_SECRET: 'chronicle-isolated-e2e-ai-keys-secret-only',

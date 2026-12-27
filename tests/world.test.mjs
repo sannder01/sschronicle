@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PLACES } from '../world/data/places.js'
-import { safeOrigin, safeVersionTarget } from '../lib/version-switch.js'
+import { safeOrigin, safeVersionTarget, versionTarget } from '../lib/version-switch.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -67,6 +67,26 @@ test('every place in PLACES is registered in World.js', () => {
       `Missing room registration for ${place.key} in world/ui/World.js`,
     )
   }
+})
+
+test('while the new world is closed everybody gets the classic site', () => {
+  for (const choice of [undefined, 'world', 'classic']) {
+    for (const path of ['/', '/app', '/app/tasks', '/auth', '/lab', '/lab/my-exp', '/oauth/authorize'])
+      assert.equal(versionTarget(path, choice, false), null)
+    for (const path of ['/world', '/world/tasks', '/world-demo', '/world-demo/diary', '/world-auth', '/world-lab/x', '/world-oauth/authorize', '/matter-demo'])
+      assert.equal(versionTarget(path, choice, false), '/world-soon')
+  }
+  assert.equal(versionTarget('/world-soon', undefined, false), null)
+  assert.equal(versionTarget('/worldwide', undefined, false), null)
+})
+
+test('the open world is the default and the cookie returns the classic site', () => {
+  assert.equal(versionTarget('/app/tasks', undefined, true), '/world/tasks')
+  assert.equal(versionTarget('/auth', 'world', true), '/world-auth')
+  assert.equal(versionTarget('/lab/my-exp', 'world', true), '/world-lab/my-exp')
+  assert.equal(versionTarget('/oauth/authorize', undefined, true), '/world-oauth/authorize')
+  assert.equal(versionTarget('/app/tasks', 'classic', true), null)
+  assert.equal(versionTarget('/world-demo', undefined, true), null)
 })
 
 test('version switch blocks open redirects, loops, and malformed proxy headers', () => {

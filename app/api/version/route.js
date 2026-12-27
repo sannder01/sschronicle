@@ -1,6 +1,6 @@
 // Switch between the new Chronicle world and the classic version. Choice is stored in a cookie.
 import { NextResponse } from 'next/server'
-import { safeOrigin, safeVersionTarget } from '@/lib/version-switch'
+import { safeOrigin, safeVersionTarget, WORLD_OPEN } from '@/lib/version-switch'
 
 export const dynamic = 'force-dynamic'
 const COOKIE = 'chronicle-version'
@@ -11,6 +11,8 @@ export function GET(req) {
   const to = url.searchParams.get('to') === 'classic' ? 'classic' : 'world'
   const target = safeVersionTarget(url.searchParams.get('from') || '')
   const { proto, origin } = safeOrigin(req)
+  // an old link or tab asks for the world while it is closed
+  if (to === 'world' && !WORLD_OPEN) return NextResponse.redirect(`${origin}/world-soon`, 307)
   const res = NextResponse.redirect(`${origin}${target}`, 307)
   res.cookies.set(COOKIE, to, {
     maxAge: YEAR,

@@ -11,6 +11,7 @@ import FocusButton from '../focus/FocusTimer'
 import { useApp } from '../AppContext'
 import { SITES } from '../sites'
 import { OPEN_ALL_SPACES } from './SiteDock'
+import { WORLD_OPEN } from '@/lib/version-switch'
 
 // each style loads only its own menu: GSAP comes only with the bubble menu (soft, terminal),
 // the vivid sheet is pure CSS, and the plain style's PlainMenu is the lightest of all
@@ -87,12 +88,14 @@ export default function SiteHeader({ site, user, t }) {
             })}
           </nav>
         )}
-        <a
-          className="button button-ghost"
-          href={`/api/version?to=world&from=${encodeURIComponent(pathname || '/app')}`}
-        >
-          {t('Новый мир', 'New world')}
-        </a>
+        {WORLD_OPEN && (
+          <a
+            className="button button-ghost"
+            href={`/api/version?to=world&from=${encodeURIComponent(pathname || '/app')}`}
+          >
+            {t('Новый мир', 'New world')}
+          </a>
+        )}
         <FocusButton />
         {style === 'plain' ? (
           <PlainMenu current={site.key} openEvent={OPEN_ALL_SPACES} t={t} />

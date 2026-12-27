@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import AppIcon from '@/components/shell/AppIcon'
 import { SITE_BY_KEY } from '@/components/sites'
+import { WORLD_OPEN } from '@/lib/version-switch'
 import '@/components/shell/shell.css'
 import '@/components/lab/lab.css'
 
@@ -40,7 +41,7 @@ export default async function PublicLabLayout({ children }) {
             ) : (
               <Link href="/auth">Войти</Link>
             )}
-            <a href="/api/version?to=world&from=/lab">Новый мир</a>
+            {WORLD_OPEN && <a href="/api/version?to=world&from=/lab">Новый мир</a>}
           </nav>
         </div>
       </header>

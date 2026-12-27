@@ -16,10 +16,10 @@ Next.js 15 (App Router), React 18, PostgreSQL через `pg`, NextAuth с Googl
 - Миграции в `migrations/` только добавляются, старые файлы не правятся. Перед новой проверить, не занят ли номер.
 
 ## Устройство
-- **Новый мир (по умолчанию):** `world/` (`engine`, `ui`, `data`, `rooms/*`) + `app/world/*`, `app/world-demo/*`, `app/world-auth`, `app/world-lab/*`, `app/world-oauth/*`. Подробная документация: `world/README.md`. Ход работ: `docs/world-progress.md`.
+- **Новый мир (отложен 27.12.2026, на сайте закрыт):** `world/` (`engine`, `ui`, `data`, `rooms/*`) + `app/world/*`, `app/world-demo/*`, `app/world-auth`, `app/world-lab/*`, `app/world-oauth/*`. Подробная документация: `world/README.md`. Ход работ: `docs/world-progress.md`.
 - Код нового мира не импортирует старые `components/` и старые стили (`tests/world.test.mjs` проверяет границу).
-- `middleware.js` направляет `/app*`, `/auth`, `/lab*`, `/oauth/authorize` в новый мир по умолчанию и в старую версию при cookie `chronicle-version=classic` (переключатель: `/api/version?to=world|classic`).
-- **Старая версия:** `app/app/*`, `components/*`, 4 стиля (`vivid`, `soft`, `plain`, `terminal`, по умолчанию `soft`). `components/styles.js` и `lib/profile.js` должны совпадать по списку стилей. После правки CSS старой версии запустить `node scripts/style-overrides.mjs`.
+- `lib/version-switch.js` решает, что показать: пока мир закрыт, все видят обычную версию, а адреса `/world*` ведут на страницу «в разработке» (`app/world-soon`). `NEXT_PUBLIC_WORLD_OPEN=1` при сборке открывает мир: тогда он по умолчанию, а cookie `chronicle-version=classic` возвращает обычную версию (переключатель: `/api/version?to=world|classic`). Без просьбы владельца не открывать и не развивать.
+- **Обычная версия (её видят все):** `app/app/*`, `components/*`, 4 стиля (`vivid`, `soft`, `plain`, `terminal`, по умолчанию `soft`). `components/styles.js` и `lib/profile.js` должны совпадать по списку стилей. После правки CSS старой версии запустить `node scripts/style-overrides.mjs`.
 - `app/api/*`: общий API, `lib/*`: общая логика и база (без React).
 - `components/vendor`: готовые компоненты; автор и лицензия каждого в `components/vendor/LICENSES.md`.
 - Тексты на двух языках: `t('Русский', 'English')`.
