@@ -8,9 +8,7 @@ import { useApp } from '@/components/AppContext'
 import { Button, Dialog, ErrorState, Input, LoadingState, Select } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { nextSteps, mapStats } from '@/lib/learning-shape.mjs'
-import { Stage, highlight, useMatterData } from '@/components/matter/store'
-import { mapStars } from '@/components/matter/numbers'
-import ConceptMap, { layeredLayout } from './ConceptMap'
+import ConceptMap from './ConceptMap'
 import MapTree from './MapTree'
 import NodePanel from './NodePanel'
 import MapEditor from './MapEditor'
@@ -105,24 +103,6 @@ export default function MapPage({ id }) {
     )
   }, [nodes, statusFilter, search])
   const selected = nodes.find((n) => n.id === selectedId) || null
-  useMatterData(
-    'learning',
-    useMemo(() => {
-      if (!data) return null
-      const auto = layeredLayout(nodes, edges),
-        saved = nodes.every((n) => n.x != null && n.y != null)
-      return mapStars(
-        nodes,
-        edges,
-        saved ? new Map(nodes.map((n) => [n.id, { x: Number(n.x), y: Number(n.y) }])) : auto,
-      )
-    }, [data, nodes, edges]),
-  )
-  // the topic being read stands out among the stars
-  useEffect(() => {
-    highlight(selectedId)
-    return () => highlight(0)
-  }, [selectedId])
 
   // ---------- mutations: update local state from the server's answer ----------
   const patchData = (fn) => setData((d) => (d ? { ...d, ...fn(d) } : d))
@@ -313,8 +293,6 @@ export default function MapPage({ id }) {
           </Button>
         </div>
       </header>
-
-      <Stage className="lm-stage" />
 
       <section className="panel lm-map-progress" aria-label={t('Прогресс карты', 'Map progress')}>
         <div className="lm-map-progress-main">

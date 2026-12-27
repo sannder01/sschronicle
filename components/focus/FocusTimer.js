@@ -15,8 +15,6 @@ const RulerSlider = dynamic(() => import('@/components/vendor/beui/RulerSlider')
   ssr: false,
   loading: () => <div className="focus-ruler-loading" />,
 })
-// the matter style has a whole screen for it
-const MatterFocus = dynamic(() => import('@/components/matter/MatterFocus'), { ssr: false })
 const LENGTHS = [15, 25, 50]
 const BREAK = 5
 const STEP = 5
@@ -220,8 +218,7 @@ export function FocusProvider({ children }) {
  * the header's edge for how far it has got. The clock opens a small panel with everything else.
  */
 export default function FocusButton() {
-  const { t, style } = useApp(),
-    whole = style === 'matter',
+  const { t } = useApp(),
     { run, now, today, start, pause, resume, stop, extend, loadToday } = useFocus(),
     [open, setOpen] = useState(false),
     [minutes, setMinutesState] = useState(25),
@@ -243,7 +240,7 @@ export default function FocusButton() {
   useEffect(() => {
     if (!open) return
     loadToday()
-    const onDown = (event) => !whole && !root.current?.contains(event.target) && setOpen(false)
+    const onDown = (event) => !root.current?.contains(event.target) && setOpen(false)
     const onKey = (event) => {
       if (event.key !== 'Escape') return
       setOpen(false)
@@ -255,7 +252,7 @@ export default function FocusButton() {
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open, whole, loadToday])
+  }, [open, loadToday])
 
   const left = run ? leftOf(run, now) : minutes * 60000,
     paused = run?.paused_left != null,
@@ -356,28 +353,15 @@ export default function FocusButton() {
           className="focus-act"
           aria-label={`${action}: ${t('таймер', 'timer')}`}
           title={action}
-          onClick={() => {
-            if (whole && !run) setOpen(true)
-            act()
-          }}
+          onClick={act}
         >
           <Icon name={running ? 'pause' : 'play'} size={14} />
         </button>
-        {open &&
-          (whole ? (
-            <MatterFocus
-              label={what}
-              total={(run?.minutes ?? minutes) * 60}
-              left={Math.max(0, Math.ceil(left / 1000))}
-              onClose={() => setOpen(false)}
-            >
-              {panel}
-            </MatterFocus>
-          ) : (
-            <div className="focus-panel" role="dialog" aria-label={what}>
-              {panel}
-            </div>
-          ))}
+        {open && (
+          <div className="focus-panel" role="dialog" aria-label={what}>
+            {panel}
+          </div>
+        )}
       </div>
     </>
   )

@@ -52,6 +52,8 @@ function Observatory() {
   const [ym, setYm] = useState(() => [Number(today.slice(0, 4)), Number(today.slice(5, 7))])
   const [selectedDay, setSelectedDay] = useState(today)
   const [movingTask, setMovingTask] = useState(null)
+  const [dragTask, setDragTask] = useState(null)
+  const [overDay, setOverDay] = useState(null)
   const [editTask, setEditTask] = useState(null)
   const [feedsOpen, setFeedsOpen] = useState(false)
 
@@ -86,20 +88,24 @@ function Observatory() {
     })
   }
 
-  const pickMoon = async (day) => {
-    if (movingTask) {
-      try {
-        await tasks.save({ id: movingTask.id, due_date: day })
-        sound.play('chime')
-        say(t(`Перенесено на ${displayDate(day, lang, { day: 'numeric', month: 'short' })}`, `Moved to ${displayDate(day, lang, { day: 'numeric', month: 'short' })}`))
-      } catch {
-        say({ text: t('Не удалось перенести задачу', 'Could not move task'), tone: 'bad' })
-      } finally {
-        setMovingTask(null)
-        setSelectedDay(day)
-      }
-      return
+  const moveTaskToMoon = async (task, day) => {
+    if (!task || task.due_date === day) return
+    try {
+      await tasks.save({ id: task.id, due_date: day })
+      sound.play('chime')
+      say(t(`Перенесено на ${displayDate(day, lang, { day: 'numeric', month: 'short' })}`, `Moved to ${displayDate(day, lang, { day: 'numeric', month: 'short' })}`))
+    } catch {
+      say({ text: t('Не удалось перенести задачу', 'Could not move task'), tone: 'bad' })
+    } finally {
+      setMovingTask(null)
+      setDragTask(null)
+      setOverDay(null)
+      setSelectedDay(day)
     }
+  }
+
+  const pickMoon = async (day) => {
+    if (movingTask) return moveTaskToMoon(movingTask, day)
     sound.play('press')
     setSelectedDay(day)
   }
@@ -158,9 +164,21 @@ function Observatory() {
                 data-today={day === today || undefined}
                 data-selected={day === selectedDay || undefined}
                 data-late={late || undefined}
-                data-target={!!movingTask || undefined}
+                data-target={!!(movingTask || dragTask) || undefined}
+                data-over={overDay === day || undefined}
                 style={{ '--glow': glow }}
                 onClick={() => pickMoon(day)}
+                onDragOver={(e) => {
+                  if (!dragTask) return
+                  e.preventDefault()
+                  if (overDay !== day) setOverDay(day)
+                }}
+                onDragLeave={() => overDay === day && setOverDay(null)}
+                onDrop={(e) => {
+                  if (!dragTask) return
+                  e.preventDefault()
+                  moveTaskToMoon(dragTask, day)
+                }}
                 aria-label={`${displayDate(day, lang, { day: 'numeric', month: 'long' })}: ${totalLoad}`}
               >
                 <Prop name="moon" className="obs-moon-img" />
@@ -198,7 +216,16 @@ function Observatory() {
             {dayBucket.tasks.map((task) => {
               const movable = !task.completed && !isLms(task) && !isQuest(task)
               return (
-                <li key={task.id} data-done={task.completed || undefined}>
+                <li
+                  key={task.id}
+                  data-done={task.completed || undefined}
+                  draggable={movable}
+                  onDragStart={() => movable && setDragTask(task)}
+                  onDragEnd={() => {
+                    setDragTask(null)
+                    setOverDay(null)
+                  }}
+                >
                   <Tick checked={task.completed} label={task.title} onChange={(v) => tasks.done(task, v)} />
                   <button type="button" className="obs-task-btn" onClick={() => setEditTask(task)}>
                     <b>{task.title}</b>

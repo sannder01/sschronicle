@@ -136,16 +136,23 @@ function Labyrinth({ initialId }) {
   }
 
   const restart = async () => {
-    if (!detail) return
+    if (!detail || !attempt) return
     const yes = await ask({ title: t('Начать новую попытку?', 'Start a new attempt?'), text: t('Прошлая попытка сохранится в истории, а лабиринт начнётся с первого этажа.', 'The past attempt stays in history and the labyrinth begins on floor 1.'), yes: t('Начать заново', 'Restart'), no: t('Отмена', 'Cancel') })
     if (!yes) return
-    await api(`/api/challenges/${detail.challenge.id}/restart`, { method: 'POST', body: { start_date: today, duration } })
-    sound.play('whoosh')
-    store.refresh('/api/challenges', '/api/hub')
-    await reloadDetail()
-    reloadList()
-    setDayIdx(0)
-    say(t('Новая попытка начата', 'New attempt started'))
+    try {
+      await api(`/api/challenges/${detail.challenge.id}/restart`, {
+        method: 'POST',
+        body: { previous_attempt_id: attempt.id, start_date: today, duration },
+      })
+      sound.play('whoosh')
+      store.refresh('/api/challenges', '/api/hub')
+      await reloadDetail()
+      reloadList()
+      setDayIdx(0)
+      say(t('Новая попытка начата', 'New attempt started'))
+    } catch {
+      say({ text: t('Не удалось перезапустить челлендж', 'Could not restart challenge'), tone: 'bad' })
+    }
   }
 
   const toggleArchive = async () => {
@@ -163,7 +170,8 @@ function Labyrinth({ initialId }) {
     const yes = await ask({ title: t('Удалить челлендж?', 'Delete challenge?'), text: t('Все попытки и записи этажей исчезнут навсегда.', 'All attempts and floor records will be permanently deleted.'), yes: t('Удалить', 'Delete'), no: t('Оставить', 'Keep'), danger: true })
     if (!yes) return
     await api(`/api/challenges/${detail.challenge.id}`, { method: 'DELETE' })
-    store.refresh('/api/challenges', '/api/hub')
+    setActiveId(null)
+    store.refresh('/api/hub')
     reloadList()
     say(t('Челлендж удалён', 'Challenge deleted'))
     router.go('/app/challenges')
@@ -417,7 +425,10 @@ function ChallengeFormSheet({ challenge = null, attempt = null, stats = null, on
     setBusy(true)
     setError('')
     try {
-      await onSave({ title: title.trim(), description: description.trim(), duration: Number(duration) || 30, start_date: startDate, color, icon })
+      const payload = challenge
+        ? { title: title.trim(), description: description.trim(), color, icon }
+        : { title: title.trim(), description: description.trim(), duration: Number(duration) || 30, start_date: startDate, color, icon }
+      await onSave(payload)
     } catch {
       setBusy(false)
       setError(t('Не удалось сохранить челлендж.', 'Could not save challenge.'))

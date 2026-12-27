@@ -203,7 +203,8 @@ function Alchemy({ initialId }) {
             }}
             onDeleted={async () => {
               await api(`/api/experiments/${detail.id}`, { method: 'DELETE' })
-              store.refresh('/api/experiments', '/api/hub')
+              setActiveId(null)
+              store.refresh('/api/hub')
               await reloadList()
               router.go('/app/lab')
             }}
@@ -222,17 +223,18 @@ function ExperimentJournal({ exp, onChanged, onDeleted }) {
   const [outcome, setOutcome] = useState(exp.outcome ?? null)
   const [status, setStatus] = useState(exp.status ?? 'draft')
   const [slug, setSlug] = useState(exp.slug ?? null)
-  const [version, setVersion] = useState(exp.version)
+  const versionRef = useRef(exp.version)
   const [saveState, setSaveState] = useState('saved')
   const latestDoc = useRef(exp.document ?? EMPTY_EXPERIMENT_DOCUMENT)
   const timer = useRef(null)
 
   const commit = useCallback(
     async (patch) => {
+      clearTimeout(timer.current)
       setSaveState('saving')
       try {
-        const res = await api(`/api/experiments/${exp.id}`, { method: 'PATCH', body: { version, ...patch } })
-        setVersion(res.version)
+        const res = await api(`/api/experiments/${exp.id}`, { method: 'PATCH', body: { version: versionRef.current, ...patch } })
+        versionRef.current = res.version
         setStatus(res.status)
         setSlug(res.slug)
         setSaveState('saved')
@@ -244,7 +246,7 @@ function ExperimentJournal({ exp, onChanged, onDeleted }) {
         return null
       }
     },
-    [api, exp.id, version, onChanged, say, t],
+    [api, exp.id, onChanged, say, t],
   )
 
   const schedule = useCallback(

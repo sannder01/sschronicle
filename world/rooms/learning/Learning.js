@@ -79,7 +79,11 @@ function Library() {
   const [newMapOpen, setNewMapOpen] = useState(false)
   const [newTopicOpen, setNewTopicOpen] = useState(false)
   const [examModal, setExamModal] = useState(false)
+  const [starPos, setStarPos] = useState({})
   const handledNew = useRef(false)
+  const skyRef = useRef(null)
+  const dragRef = useRef(null)
+  const suppressClickRef = useRef(false)
 
   const { data: mapDetail, load: reloadMap } = useData(mapId ? `/api/learning/maps/${mapId}` : null)
   const { data: activeDoc, load: reloadDoc } = useData(docId ? `/api/learning/docs/${docId}` : null)
@@ -128,11 +132,69 @@ function Library() {
   }
 
   const dueCards = (exams ?? []).reduce((sum, e) => sum + (e.due ?? 0), 0)
-  const nodes = mapDetail?.nodes ?? []
+  const nodes = useMemo(() => mapDetail?.nodes ?? [], [mapDetail])
   const edges = mapDetail?.edges ?? []
   const materials = mapDetail?.materials ?? []
   const docs = mapDetail?.docs ?? []
   const liveNode = selectedNode ? nodes.find((n) => n.id === selectedNode.id) ?? selectedNode : null
+
+  const placedNodes = useMemo(() => {
+    return nodes.map((n, i) => {
+      const ov = starPos[n.id]
+      let x = ov?.x ?? (n.x == null ? null : Number(n.x))
+      let y = ov?.y ?? (n.y == null ? null : Number(n.y))
+      if (x == null || y == null || !Number.isFinite(x) || !Number.isFinite(y)) {
+        const angle = i * 2.39996
+        const radius = 85 + Math.sqrt(i + 1) * 78
+        x = Math.round(Math.cos(angle) * Math.min(370, radius))
+        y = Math.round(Math.sin(angle) * Math.min(230, radius * 0.66))
+      }
+      x = Math.max(-430, Math.min(430, x))
+      y = Math.max(-280, Math.min(280, y))
+      return { ...n, cx: x, cy: y }
+    })
+  }, [nodes, starPos])
+
+  const placedById = useMemo(() => new Map(placedNodes.map((n) => [n.id, n])), [placedNodes])
+
+  const startStarDrag = (node) => (e) => {
+    if (linkFrom || e.button) return
+    e.stopPropagation()
+    const box = skyRef.current?.getBoundingClientRect()
+    if (!box) return
+    dragRef.current = { id: node.id, startX: e.clientX, startY: e.clientY, origX: node.cx, origY: node.cy, box, moved: false }
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+
+  const moveStarDrag = (e) => {
+    const d = dragRef.current
+    if (!d) return
+    e.stopPropagation()
+    const dx = ((e.clientX - d.startX) / d.box.width) * 1000
+    const dy = ((e.clientY - d.startY) / d.box.height) * 680
+    if (Math.hypot(dx, dy) > 8) d.moved = true
+    if (!d.moved) return
+    const x = Math.max(-430, Math.min(430, Math.round(d.origX + dx)))
+    const y = Math.max(-280, Math.min(280, Math.round(d.origY + dy)))
+    d.x = x
+    d.y = y
+    setStarPos((old) => ({ ...old, [d.id]: { x, y } }))
+  }
+
+  const endStarDrag = async () => {
+    const d = dragRef.current
+    dragRef.current = null
+    if (!d?.moved || !mapId) return
+    suppressClickRef.current = true
+    setTimeout(() => { suppressClickRef.current = false }, 220)
+    try {
+      await api(`/api/learning/maps/${mapId}/positions`, { method: 'PUT', body: { positions: [{ id: d.id, x: d.x, y: d.y }] } })
+      sound.play('spark')
+      reloadMap()
+    } catch {
+      say({ text: t('Не удалось сохранить положение звезды', 'Could not save star position'), tone: 'bad' })
+    }
+  }
 
   return (
     <>
@@ -215,7 +277,9 @@ function Library() {
                   const yes = await ask({ title: t('Удалить карту знаний?', 'Delete knowledge map?'), text: mapDetail?.map?.title, yes: t('Удалить', 'Delete'), no: t('Оставить', 'Keep'), danger: true })
                   if (!yes) return
                   await api(`/api/learning/maps/${mapId}`, { method: 'DELETE' })
-                  store.refresh('/api/learning/maps', '/api/hub')
+                  setMapId(null)
+                  setSelectedNode(null)
+                  store.refresh('/api/hub')
                   reloadMaps()
                   router.go('/app/learning')
                 }}
@@ -233,18 +297,18 @@ function Library() {
           )}
 
           {/* Constellation SVG + interactive star buttons */}
-          <div className="dome-sky">
+          <div className="dome-sky" ref={skyRef} onPointerMove={moveStarDrag} onPointerUp={endStarDrag} onPointerCancel={endStarDrag}>
             <svg viewBox="-500 -340 1000 680" className="dome-lines" aria-hidden="true">
               {edges.map((e) => {
-                const a = nodes.find((n) => n.id === e.from_id)
-                const b = nodes.find((n) => n.id === e.to_id)
+                const a = placedById.get(e.from_id)
+                const b = placedById.get(e.to_id)
                 if (!a || !b) return null
-                return <line key={e.id} x1={a.x ?? 0} y1={a.y ?? 0} x2={b.x ?? 0} y2={b.y ?? 0} />
+                return <line key={e.id} x1={a.cx} y1={a.cy} x2={b.cx} y2={b.cy} />
               })}
             </svg>
-            {nodes.map((n) => {
-              const left = `${((Number(n.x ?? 0) + 500) / 1000) * 100}%`
-              const top = `${((Number(n.y ?? 0) + 340) / 680) * 100}%`
+            {placedNodes.map((n) => {
+              const left = `${((n.cx + 500) / 1000) * 100}%`
+              const top = `${((n.cy + 340) / 680) * 100}%`
               return (
                 <button
                   key={n.id}
@@ -253,12 +317,18 @@ function Library() {
                   data-status={n.status}
                   data-selected={liveNode?.id === n.id || undefined}
                   style={{ left, top }}
+                  onPointerDown={startStarDrag(n)}
                   onClick={async () => {
+                    if (suppressClickRef.current) return
                     if (linkFrom) {
                       if (linkFrom.id !== n.id) {
-                        await api(`/api/learning/maps/${mapId}/edges`, { method: 'POST', body: { from_id: linkFrom.id, to_id: n.id } })
-                        sound.play('spark')
-                        reloadMap()
+                        try {
+                          await api(`/api/learning/maps/${mapId}/edges`, { method: 'POST', body: { from_id: linkFrom.id, to_id: n.id } })
+                          sound.play('spark')
+                          reloadMap()
+                        } catch {
+                          say({ text: t('Не удалось соединить звёзды', 'Could not link stars'), tone: 'bad' })
+                        }
                       }
                       setLinkFrom(null)
                       return
@@ -327,7 +397,12 @@ function Library() {
       {newTopicOpen && mapId && (
         <NewTopicSheet
           onSave={async (body) => {
-            await api(`/api/learning/maps/${mapId}/nodes`, { method: 'POST', body })
+            const i = nodes.length
+            const angle = i * 2.39996
+            const radius = 85 + Math.sqrt(i + 1) * 78
+            const x = Math.round(Math.cos(angle) * Math.min(360, radius))
+            const y = Math.round(Math.sin(angle) * Math.min(220, radius * 0.65))
+            await api(`/api/learning/maps/${mapId}/nodes`, { method: 'POST', body: { ...body, x, y } })
             sound.play('spark')
             store.refresh('/api/hub')
             await reloadMap()
@@ -400,7 +475,7 @@ function Library() {
 function LecternDoc({ doc, onSaved, onDeleted }) {
   const { t, api, ask } = useWorld()
   const [title, setTitle] = useState(doc.title ?? '')
-  const [version, setVersion] = useState(doc.version)
+  const versionRef = useRef(doc.version)
   const [status, setStatus] = useState('saved')
   const timer = useRef(null)
   const latest = useRef(doc.document)
@@ -411,8 +486,8 @@ function LecternDoc({ doc, onSaved, onDeleted }) {
       setStatus('saving')
       timer.current = setTimeout(async () => {
         try {
-          const res = await api(`/api/learning/docs/${doc.id}`, { method: 'PATCH', body: { version, title: nextTitle, document: nextDoc } })
-          setVersion(res.version)
+          const res = await api(`/api/learning/docs/${doc.id}`, { method: 'PATCH', body: { version: versionRef.current, title: nextTitle, document: nextDoc } })
+          versionRef.current = res.version
           setStatus('saved')
           onSaved()
         } catch {
@@ -420,7 +495,7 @@ function LecternDoc({ doc, onSaved, onDeleted }) {
         }
       }, 650)
     },
-    [api, doc.id, version, onSaved],
+    [api, doc.id, onSaved],
   )
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -510,7 +585,7 @@ function NewTopicSheet({ onSave, onClose }) {
     if (!title.trim()) return
     setBusy(true)
     try {
-      await onSave({ title: title.trim(), notes: notes.trim(), kind: 'topic', status: 'not_started' })
+      await onSave({ title: title.trim(), description: notes.trim(), kind: 'topic', status: 'not_started' })
     } finally {
       setBusy(false)
     }
@@ -530,8 +605,8 @@ function NewTopicSheet({ onSave, onClose }) {
 }
 
 function TopicSheet({ node, materials, docs, onPatch, onAddMaterial, onDeleteMaterial, onStartLink, onCreateDoc, onOpenDoc, onDelete, onClose }) {
-  const { t } = useWorld()
-  const [notes, setNotes] = useState(node.notes ?? '')
+  const { t, say } = useWorld()
+  const [notes, setNotes] = useState(node.description ?? node.notes ?? '')
   const [matTitle, setMatTitle] = useState('')
   const [matUrl, setMatUrl] = useState('')
   return (
@@ -546,7 +621,7 @@ function TopicSheet({ node, materials, docs, onPatch, onAddMaterial, onDeleteMat
           <Button tone="quiet" icon="trash" onClick={onDelete}>{t('Удалить', 'Delete')}</Button>
           <Button tone="quiet" icon="link" onClick={onStartLink}>{t('Соединить со звездой', 'Link star')}</Button>
           <Button tone="wood" icon="quill" onClick={onCreateDoc}>{t('Новый конспект', 'New sheet')}</Button>
-          <Button tone="wax" onClick={() => { onPatch({ notes }); onClose() }}>{t('Сохранить', 'Save')}</Button>
+          <Button tone="wax" onClick={async () => { await onPatch({ description: notes }); onClose() }}>{t('Сохранить', 'Save')}</Button>
         </>
       }
     >
@@ -555,7 +630,7 @@ function TopicSheet({ node, materials, docs, onPatch, onAddMaterial, onDeleteMat
           <Choice label={t('Статус', 'Status')} value={node.status} onChange={(status) => onPatch({ status })} options={STATUSES.map(([v, ru, en]) => ({ value: v, label: t(ru, en) }))} />
         </Field>
         <Field label={t('Заметка по теме', 'Notes')}>
-          <Area value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />
+          <Area value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={4000} />
         </Field>
         {docs.length > 0 && (
           <div className="lib-mats">
@@ -569,12 +644,15 @@ function TopicSheet({ node, materials, docs, onPatch, onAddMaterial, onDeleteMat
         )}
         <div className="lib-mats">
           <strong>{t('Материалы (ссылки и заметки)', 'Materials (links & notes)')}</strong>
-          {materials.map((m) => (
-            <div key={m.id} className="lib-mat-row">
-              {m.url ? <a href={m.url} target="_blank" rel="noreferrer">{m.title || m.url}</a> : <span>{m.title}: {m.content}</span>}
-              <Button tone="quiet" icon="close" label={t('Убрать', 'Remove')} onClick={() => onDeleteMaterial(m.id)} />
-            </div>
-          ))}
+          {materials.map((m) => {
+            const text = m.body ?? m.content ?? ''
+            return (
+              <div key={m.id} className="lib-mat-row">
+                {m.url ? <a href={m.url} target="_blank" rel="noreferrer">{m.title || m.url}</a> : <span>{text && text !== m.title ? `${m.title}: ${text}` : m.title}</span>}
+                <Button tone="quiet" icon="close" label={t('Убрать', 'Remove')} onClick={() => onDeleteMaterial(m.id)} />
+              </div>
+            )
+          })}
           <div className="row">
             <Line value={matTitle} onChange={(e) => setMatTitle(e.target.value)} placeholder={t('Название материала', 'Material title')} />
             <Line value={matUrl} onChange={(e) => setMatUrl(e.target.value)} placeholder={t('Ссылка https:// (необязательно)', 'Link https:// (optional)')} />
@@ -582,10 +660,15 @@ function TopicSheet({ node, materials, docs, onPatch, onAddMaterial, onDeleteMat
               tone="wood"
               icon="plus"
               disabled={!matTitle.trim()}
-              onClick={() => {
-                onAddMaterial({ kind: matUrl.trim() ? 'link' : 'note', title: matTitle.trim(), url: matUrl.trim(), content: matUrl.trim() ? '' : matTitle.trim() })
-                setMatTitle('')
-                setMatUrl('')
+              onClick={async () => {
+                const link = matUrl.trim()
+                try {
+                  await onAddMaterial({ kind: link ? 'link' : 'note', title: matTitle.trim(), url: link || null, body: link ? '' : matTitle.trim() })
+                  setMatTitle('')
+                  setMatUrl('')
+                } catch {
+                  say({ text: t('Не удалось добавить материал. Ссылка должна начинаться с https://', 'Could not add material. Links must start with https://'), tone: 'bad' })
+                }
               }}
             >
               {t('Добавить', 'Add')}

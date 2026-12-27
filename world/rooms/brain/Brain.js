@@ -182,7 +182,7 @@ function Cave() {
         <TeamSheet
           team={teamData.document}
           onSave={async (document) => {
-            await api('/api/brain/team', { method: 'PUT', body: { document } })
+            await api('/api/brain/team', { method: 'PUT', body: { document, version: teamData.version ?? 0 } })
             sound.play('spark')
             store.refresh('/api/brain', '/api/brain/team')
             await reloadTeam()

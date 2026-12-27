@@ -15,17 +15,17 @@ export default function learning({ db, serve, refuse, today, id }) {
     { id: 3, user_id: 'demo', parent_id: null, title: 'История картографии', description: 'Морские карты, астролябии и звёздная навигация.', topic: 'История', color: '#c99a4a', position: 2, archived_at: null, created_at: now, updated_at: now },
   ]
   db.nodes = [
-    { id: 101, map_id: 1, title: 'Закон Снеллиуса', kind: 'topic', status: 'mastered', notes: 'n1 sin a1 = n2 sin a2. Полное внутреннее отражение.', x: -240, y: -120, position: 0, mastered_at: `${addDays(start, -6)}T12:00:00Z`, updated_at: now },
-    { id: 102, map_id: 1, title: 'Тонкая линза', kind: 'topic', status: 'mastered', notes: '1/F = 1/d + 1/f. Собирающие и рассеивающие линзы.', x: 0, y: -160, position: 1, mastered_at: `${addDays(start, -4)}T12:00:00Z`, updated_at: now },
-    { id: 103, map_id: 1, title: 'Линза Френеля', kind: 'subtopic', status: 'review', notes: 'Ступенчатый профиль для маяков, меньше масса и поглощение.', x: 240, y: -90, position: 2, mastered_at: null, updated_at: now },
-    { id: 104, map_id: 1, title: 'Интерференция', kind: 'topic', status: 'learning', notes: 'Опыт Юнга, когерентные волны, разность хода.', x: -120, y: 110, position: 3, mastered_at: null, updated_at: now },
-    { id: 105, map_id: 1, title: 'Дифракционная решётка', kind: 'goal', status: 'not_started', notes: 'd sin phi = k lambda.', x: 170, y: 140, position: 4, mastered_at: null, updated_at: now },
-    { id: 201, map_id: 2, title: 'Обход в ширину (BFS)', kind: 'topic', status: 'mastered', notes: 'Кратчайший путь в невзвешенном графе за O(V+E).', x: -210, y: -90, position: 0, mastered_at: `${addDays(start, -10)}T12:00:00Z`, updated_at: now },
-    { id: 202, map_id: 2, title: 'Алгоритм Дейкстры', kind: 'topic', status: 'mastered', notes: 'Очередь с приоритетом, неотрицательные веса рёбер.', x: 40, y: -120, position: 1, mastered_at: `${addDays(start, -3)}T12:00:00Z`, updated_at: now },
-    { id: 203, map_id: 2, title: 'A* поиск', kind: 'subtopic', status: 'learning', notes: 'Эвристика f(n) = g(n) + h(n).', x: 230, y: 40, position: 2, mastered_at: null, updated_at: now },
-    { id: 204, map_id: 2, title: 'Минимальное остовное дерево', kind: 'goal', status: 'not_started', notes: 'Краскал и Прим, система непересекающихся множеств.', x: -60, y: 140, position: 3, mastered_at: null, updated_at: now },
-    { id: 301, map_id: 3, title: 'Портоланы Средиземноморья', kind: 'topic', status: 'mastered', notes: 'Румбовые сетки и береговые ориентиры.', x: -140, y: -60, position: 0, mastered_at: `${addDays(start, -8)}T12:00:00Z`, updated_at: now },
-    { id: 302, map_id: 3, title: 'Астролябия и секстант', kind: 'topic', status: 'review', notes: 'Определение широты по Полярной звезде и полуденному солнцу.', x: 140, y: 70, position: 1, mastered_at: null, updated_at: now },
+    { id: 101, map_id: 1, title: 'Закон Снеллиуса', kind: 'topic', status: 'mastered', description: 'n1 sin a1 = n2 sin a2. Полное внутреннее отражение.', x: -240, y: -120, position: 0, mastered_at: `${addDays(start, -6)}T12:00:00Z`, updated_at: now },
+    { id: 102, map_id: 1, title: 'Тонкая линза', kind: 'topic', status: 'mastered', description: '1/F = 1/d + 1/f. Собирающие и рассеивающие линзы.', x: 0, y: -160, position: 1, mastered_at: `${addDays(start, -4)}T12:00:00Z`, updated_at: now },
+    { id: 103, map_id: 1, title: 'Линза Френеля', kind: 'subtopic', status: 'review', description: 'Ступенчатый профиль для маяков, меньше масса и поглощение.', x: 240, y: -90, position: 2, mastered_at: null, updated_at: now },
+    { id: 104, map_id: 1, title: 'Интерференция', kind: 'topic', status: 'learning', description: 'Опыт Юнга, когерентные волны, разность хода.', x: -120, y: 110, position: 3, mastered_at: null, updated_at: now },
+    { id: 105, map_id: 1, title: 'Дифракционная решётка', kind: 'goal', status: 'not_started', description: 'd sin phi = k lambda.', x: 170, y: 140, position: 4, mastered_at: null, updated_at: now },
+    { id: 201, map_id: 2, title: 'Обход в ширину (BFS)', kind: 'topic', status: 'mastered', description: 'Кратчайший путь в невзвешенном графе за O(V+E).', x: -210, y: -90, position: 0, mastered_at: `${addDays(start, -10)}T12:00:00Z`, updated_at: now },
+    { id: 202, map_id: 2, title: 'Алгоритм Дейкстры', kind: 'topic', status: 'mastered', description: 'Очередь с приоритетом, неотрицательные веса рёбер.', x: 40, y: -120, position: 1, mastered_at: `${addDays(start, -3)}T12:00:00Z`, updated_at: now },
+    { id: 203, map_id: 2, title: 'A* поиск', kind: 'subtopic', status: 'learning', description: 'Эвристика f(n) = g(n) + h(n).', x: 230, y: 40, position: 2, mastered_at: null, updated_at: now },
+    { id: 204, map_id: 2, title: 'Минимальное остовное дерево', kind: 'goal', status: 'not_started', description: 'Краскал и Прим, система непересекающихся множеств.', x: -60, y: 140, position: 3, mastered_at: null, updated_at: now },
+    { id: 301, map_id: 3, title: 'Портоланы Средиземноморья', kind: 'topic', status: 'mastered', description: 'Румбовые сетки и береговые ориентиры.', x: -140, y: -60, position: 0, mastered_at: `${addDays(start, -8)}T12:00:00Z`, updated_at: now },
+    { id: 302, map_id: 3, title: 'Астролябия и секстант', kind: 'topic', status: 'review', description: 'Определение широты по Полярной звезде и полуденному солнцу.', x: 140, y: 70, position: 1, mastered_at: null, updated_at: now },
   ]
   db.edges = [
     { id: 1, map_id: 1, from_id: 101, to_id: 102 },
@@ -38,9 +38,9 @@ export default function learning({ db, serve, refuse, today, id }) {
     { id: 8, map_id: 3, from_id: 301, to_id: 302 },
   ]
   db.materials = [
-    { id: 1, node_id: 101, kind: 'note', title: 'Запомнить предельный угол', content: 'sin(a0) = n2 / n1, работает только при переходе из более плотной среды.', url: '' },
-    { id: 2, node_id: 103, kind: 'link', title: 'Как устроен маяк с линзой Френеля', content: '', url: 'https://example.org/fresnel' },
-    { id: 3, node_id: 202, kind: 'note', title: 'Инвариант Дейкстры', content: 'Извлечённая из кучи вершина уже имеет окончательное минимальное расстояние.', url: '' },
+    { id: 1, node_id: 101, kind: 'note', title: 'Запомнить предельный угол', body: 'sin(a0) = n2 / n1, работает только при переходе из более плотной среды.', url: null },
+    { id: 2, node_id: 103, kind: 'link', title: 'Как устроен маяк с линзой Френеля', body: '', url: 'https://example.org/fresnel' },
+    { id: 3, node_id: 202, kind: 'note', title: 'Инвариант Дейкстры', body: 'Извлечённая из кучи вершина уже имеет окончательное минимальное расстояние.', url: null },
   ]
   const doc1 = { type: 'doc', content: [h('Оптика: конспект'), p('При переходе света из стекла в воздух луч отклоняется от нормали. Когда угол падения превышает предельный, возникает полное внутреннее отражение.')] }
   db.learningDocs = [
@@ -105,11 +105,11 @@ export default function learning({ db, serve, refuse, today, id }) {
     },
     'POST /api/learning/maps/:id/nodes': ({ id: key, body }) => {
       const mid = Number(key)
-      const node = { id: id(), map_id: mid, title: String(body.title ?? '').trim() || 'Новая тема', kind: body.kind || 'topic', status: body.status || 'not_started', notes: body.notes ?? '', x: body.x ?? (Math.random() - 0.5) * 420, y: body.y ?? (Math.random() - 0.5) * 260, position: db.nodes.length, mastered_at: body.status === 'mastered' ? new Date().toISOString() : null, updated_at: new Date().toISOString() }
+      const node = { id: id(), map_id: mid, title: String(body.title ?? '').trim() || 'Новая тема', kind: body.kind || 'topic', status: body.status || 'not_started', description: body.description ?? '', x: body.x ?? (Math.random() - 0.5) * 420, y: body.y ?? (Math.random() - 0.5) * 260, position: db.nodes.length, mastered_at: body.status === 'mastered' ? new Date().toISOString() : null, updated_at: new Date().toISOString() }
       db.nodes.push(node)
       return node
     },
-    'PATCH /api/learning/maps/:id/positions': ({ body }) => {
+    'PUT /api/learning/maps/:id/positions': ({ body }) => {
       for (const pos of body.positions ?? []) {
         const n = db.nodes.find((x) => x.id === Number(pos.id))
         if (n) Object.assign(n, { x: pos.x, y: pos.y })
@@ -140,7 +140,7 @@ export default function learning({ db, serve, refuse, today, id }) {
       return { ok: true }
     },
     'POST /api/learning/nodes/:id/materials': ({ id: key, body }) => {
-      const mat = { id: id(), node_id: Number(key), kind: body.kind || 'note', title: String(body.title ?? '').trim(), content: body.content ?? '', url: body.url ?? '' }
+      const mat = { id: id(), node_id: Number(key), kind: body.kind || 'note', title: String(body.title ?? '').trim(), body: body.body ?? '', url: body.url ?? null }
       db.materials.push(mat)
       return mat
     },

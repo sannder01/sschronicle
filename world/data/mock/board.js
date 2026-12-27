@@ -65,7 +65,7 @@ export default function board({ db, serve, refuse, today, id }) {
       db.taskLinks = db.taskLinks.filter((l) => l.id !== Number(key))
       return { ok: true }
     },
-    'PATCH /api/tasks/canvas': ({ body }) => {
+    'PUT /api/tasks/canvas': ({ body }) => {
       for (const p of body.positions ?? []) {
         const t = db.tasks.find((x) => x.id === Number(p.id))
         if (t) Object.assign(t, { canvas_x: p.x, canvas_y: p.y })
@@ -87,7 +87,7 @@ export default function board({ db, serve, refuse, today, id }) {
       db.folderLinks = db.folderLinks.filter((l) => l.id !== Number(key))
       return { ok: true }
     },
-    'PATCH /api/folders/canvas': ({ body }) => {
+    'PUT /api/folders/canvas': ({ body }) => {
       for (const p of body.positions ?? []) {
         const f = db.folders.find((x) => x.id === Number(p.id))
         if (f) Object.assign(f, { canvas_x: p.x, canvas_y: p.y })

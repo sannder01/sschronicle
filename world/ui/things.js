@@ -200,8 +200,8 @@ export function Sheet({ title, onClose, onSubmit, children, foot, kind = 3, size
       if (to?.isConnected) to.focus({ preventScroll: true })
     }
   }, [])
-  const close = useCallback(() => {
-    if (busy) return
+  const close = useCallback((force = false) => {
+    if (busy && force !== true) return
     setLeaving(true)
     const still = document.documentElement.dataset.motion === 'off'
     setTimeout(onClose, still ? 0 : 200)

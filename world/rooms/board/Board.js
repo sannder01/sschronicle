@@ -50,6 +50,7 @@ function WorldMap() {
   const [openTask, setOpenTask] = useState(null)
   const [overrides, setOverrides] = useState({})
   const dragRef = useRef(null)
+  const suppressClickRef = useRef(false)
   const canvasRef = useRef(null)
 
   const q = fold(query.trim())
@@ -86,13 +87,15 @@ function WorldMap() {
 
   const startDrag = (kind, item) => (e) => {
     if (roadStart || e.button) return
+    e.stopPropagation()
     const box = canvasRef.current.getBoundingClientRect()
     dragRef.current = { kind, id: item.id, key: item.key, startX: e.clientX, startY: e.clientY, origX: item.x, origY: item.y, box, moved: false }
-    e.currentTarget.setPointerCapture(e.pointerId)
+    e.currentTarget.setPointerCapture?.(e.pointerId)
   }
   const onMove = (e) => {
     const d = dragRef.current
     if (!d) return
+    e.stopPropagation()
     const dx = ((e.clientX - d.startX) / d.box.width) * 1900
     const dy = ((e.clientY - d.startY) / d.box.height) * 1240
     if (Math.hypot(dx, dy) > 8) d.moved = true
@@ -107,9 +110,11 @@ function WorldMap() {
     const d = dragRef.current
     dragRef.current = null
     if (!d?.moved) return
+    suppressClickRef.current = true
+    setTimeout(() => { suppressClickRef.current = false }, 220)
     const url = d.kind === 'folder' ? '/api/folders/canvas' : '/api/tasks/canvas'
     try {
-      await api(url, { method: 'PATCH', body: { positions: [{ id: d.id, x: d.x, y: d.y }] } })
+      await api(url, { method: 'PUT', body: { positions: [{ id: d.id, x: d.x, y: d.y }] } })
       sound.play('stone')
       store.refresh(d.kind === 'folder' ? '/api/folders' : '/api/tasks')
     } catch {
@@ -225,7 +230,10 @@ function WorldMap() {
             className="map-node map-city"
             style={{ left: `${(c.x / 1900) * 100}%`, top: `${(c.y / 1240) * 100}%` }}
             onPointerDown={startDrag('folder', c)}
-            onClick={() => pickRoadNode('folder', c.id, c.name)}
+            onClick={() => {
+              if (suppressClickRef.current) return
+              pickRoadNode('folder', c.id, c.name)
+            }}
           >
             <Prop name={c.prop} className="map-ink" />
             <span className="map-label">
@@ -235,6 +243,7 @@ function WorldMap() {
                 className="map-road-btn"
                 title={t('Проложить дорогу от города', 'Draw road from city')}
                 aria-label={`${t('Дорога от', 'Road from')} ${c.name}`}
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation()
                   setRoadStart({ kind: 'folder', id: c.id, name: c.name })
@@ -255,6 +264,7 @@ function WorldMap() {
             style={{ left: `${(task.x / 1900) * 100}%`, top: `${(task.y / 1240) * 100}%` }}
             onPointerDown={startDrag('task', task)}
             onClick={async () => {
+              if (suppressClickRef.current) return
               if (await pickRoadNode('task', task.id, task.title)) return
               setOpenTask(task)
             }}
@@ -267,6 +277,7 @@ function WorldMap() {
                 className="map-road-btn"
                 title={t('Проложить дорогу от задачи', 'Draw road from task')}
                 aria-label={`${t('Дорога от', 'Road from')} ${task.title}`}
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation()
                   setRoadStart({ kind: 'task', id: task.id, name: task.title })

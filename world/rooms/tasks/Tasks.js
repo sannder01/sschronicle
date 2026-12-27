@@ -166,7 +166,7 @@ function Hall() {
       )}
 
       {/* Top hanging oak bay signs */}
-      <Spot rect={tall ? [372, 130, 1004, 305] : [380, 140, 2310, 315]} near={1.08} className="guild-signs" as="nav" aria-label={t('Разделы доски', 'Board sections')}>
+      <Spot rect={tall ? [372, 130, 1004, 326] : [380, 140, 2310, 315]} near={1.08} className="guild-signs" data-tall={tall || undefined} as="nav" aria-label={t('Разделы доски', 'Board sections')}>
         {BAYS.map((b) => (
           <button
             key={b.key}
@@ -200,7 +200,7 @@ function Hall() {
       </Spot>
 
       {/* The oak plank board: pinned parchment notices */}
-      <Spot rect={tall ? [374, 316, 1004, 1210] : [384, 336, 2306, 1188]} near={1.04} className="guild-board" as="section" aria-label={t('Доска заданий', 'Quest board')}>
+      <Spot rect={tall ? [374, 332, 1004, 1218] : [384, 336, 2306, 1188]} near={1.04} className="guild-board" as="section" aria-label={t('Доска заданий', 'Quest board')}>
         {!tasks.ready && <p className="guild-empty">{t('Раскладываем листы на доске…', 'Pinning sheets to the board…')}</p>}
         {tasks.ready && !visible.length && (
           <div className="guild-empty">
@@ -386,7 +386,7 @@ function Hall() {
           onRemove={async (f) => {
             const yes = await ask({ title: t('Удалить доску?', 'Delete folder?'), text: t('Задачи останутся в общем списке без папки.', 'Tasks will remain unfiled.'), yes: t('Удалить', 'Delete'), no: t('Оставить', 'Keep'), danger: true })
             if (!yes) return
-            await tasks.removeFolder(f.id)
+            await tasks.removeFolder(f)
             if (folderId === Number(f.id)) setFolderId(null)
             say(t('Папка удалена', 'Folder deleted'))
           }}

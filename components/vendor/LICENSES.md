@@ -83,15 +83,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-## Shapes of the "Matter" style (`components/matter/forms/models.js`)
-
-Both models were turned into lists of small cubes; the original files are not in the repository.
-
-### BodyParts3D (the brain) - CC BY 4.0
-
-BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
-
-### Sleeping Curled Cat - CC0 1.0
-
-By Mint. https://mint.gg/free-3d-models/sleeping-curled-cat

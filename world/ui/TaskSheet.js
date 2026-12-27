@@ -64,7 +64,7 @@ export function TaskSheet({ task = {}, onClose, onSaved }) {
       say(isNew ? t('Задача добавлена', 'Task added') : t('Задача сохранена', 'Task saved'))
       onSaved?.(saved)
       setBusy(false)
-      close.current?.()
+      close.current?.(true)
     } catch {
       setBusy(false)
       setError(t('Не удалось сохранить задачу. Попробуйте ещё раз.', 'Could not save task. Please try again.'))
@@ -78,7 +78,7 @@ export function TaskSheet({ task = {}, onClose, onSaved }) {
       await remove(task)
       say(t('Задача удалена', 'Task deleted'))
       setBusy(false)
-      close.current?.()
+      close.current?.(true)
     } catch {
       setBusy(false)
       setError(t('Не удалось удалить задачу', 'Could not delete task'))

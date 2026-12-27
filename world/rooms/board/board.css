@@ -114,6 +114,7 @@
   justify-items: center;
   cursor: grab;
   user-select: none;
+  touch-action: none;
 }
 .map-node:active {
   cursor: grabbing;

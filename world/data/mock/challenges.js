@@ -150,6 +150,9 @@ export default function challenges({ db, serve, refuse, today, id }) {
     },
     'POST /api/challenges/:id/restart': ({ id: key, body }) => {
       const c = find(key)
+      if (body?.previous_attempt_id != null && Number(body.previous_attempt_id) !== c.attempts[0].id) {
+        refuse(409, 'The challenge already has a newer attempt.')
+      }
       const aid = id()
       const attempt = {
         id: aid,

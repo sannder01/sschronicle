@@ -61,6 +61,28 @@
 .guild-folder-btn:hover {
   filter: brightness(1.15);
 }
+.guild-signs[data-tall] {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: calc(8px * var(--s));
+}
+.guild-signs[data-tall] .guild-sign {
+  width: calc(148px * var(--s));
+  height: calc(82px * var(--s));
+}
+.guild-signs[data-tall] .guild-sign > span {
+  gap: 4px;
+  padding-top: calc(8px * var(--s));
+  font: 400 max(12px, calc(20px * var(--s))) / 1.05 var(--title);
+}
+.guild-signs[data-tall] .guild-sign small {
+  padding: 1px 5px;
+  font: 600 max(11px, calc(15px * var(--s))) / 1.2 var(--text);
+}
+.guild-signs[data-tall] .guild-folder-btn {
+  padding: calc(8px * var(--s)) calc(18px * var(--s));
+  font: 400 max(13px, calc(20px * var(--s))) / 1.15 var(--title);
+}
 
 .guild-board {
   display: flex;

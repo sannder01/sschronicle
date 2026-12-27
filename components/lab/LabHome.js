@@ -7,8 +7,6 @@ import { useApp } from '../AppContext'
 import { Button, EmptyState, ErrorState, Input, LoadingState } from '../ui'
 import Icon from '../Icon'
 import { useIndicator } from '../motion'
-import { labFlask } from '../matter/numbers'
-import { Stage, useMatterData } from '../matter/store'
 import { ExperimentCard } from './shared'
 import './lab.css'
 
@@ -77,8 +75,6 @@ export default function LabHome() {
     )
   }, [items, status, tag, query])
 
-  useMatterData('lab', items && labFlask(counts.published, counts.draft))
-
   async function create() {
     setCreating(true)
     try {
@@ -92,7 +88,6 @@ export default function LabHome() {
 
   return (
     <div className="lab lab-home">
-      <Stage className="lab-stage" />
       <header className="page-header lab-hero">
         <div>
           <p className="eyebrow">{t('Лаборатория', 'The lab')}</p>

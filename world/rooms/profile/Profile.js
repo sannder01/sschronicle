@@ -499,6 +499,19 @@ function TelegramSheet({ telegram, api, say, onClose }) {
   const [linkInfo, setLinkInfo] = useState(null)
   const [r1h, setR1h] = useState(telegram?.reminders_1h ?? true)
   const [r1d, setR1d] = useState(telegram?.reminders_1d ?? true)
+  const [busy, setBusy] = useState(false)
+
+  const toggleReminder = async (patch, revert) => {
+    if (!telegram?.connected) return
+    try {
+      await api('/api/profile/telegram', { method: 'PATCH', body: patch })
+    } catch {
+      revert()
+      say({ text: t('Не удалось обновить настройки Telegram', 'Could not update Telegram reminders'), tone: 'bad' })
+    }
+  }
+
+  const connectUrl = linkInfo?.url || linkInfo?.deep_link || ''
 
   return (
     <Sheet title="Telegram" closeLabel={t('Закрыть', 'Close')} kind={2} onClose={onClose}>
@@ -508,29 +521,74 @@ function TelegramSheet({ telegram, api, say, onClose }) {
             ? t('Бот подключён и присылает напоминания.', 'Bot is connected and sending reminders.')
             : t('Подключите бота Telegram, чтобы получать напоминания о сроках и утреннюю сводку.', 'Connect the Telegram bot for deadline reminders and morning digests.')}
         </p>
-        {linkInfo && (
+        {connectUrl && (
           <Paper kind={1} className="attic-key-card">
-            <p>{t('Код привязки:', 'Link code:')} <b>{linkInfo.code}</b></p>
-            {linkInfo.deep_link && (
-              <a href={linkInfo.deep_link} target="_blank" rel="noreferrer">
-                {t('Открыть бота в Telegram', 'Open bot in Telegram')}
-              </a>
-            )}
+            <p>{t('Откройте ссылку в Telegram, чтобы привязать аккаунт:', 'Open this link in Telegram to connect your account:')}</p>
+            <a href={connectUrl} target="_blank" rel="noreferrer">
+              {t('Открыть бота в Telegram', 'Open bot in Telegram')}
+            </a>
           </Paper>
         )}
-        <Tick checked={r1h} onChange={async (v) => { setR1h(v); await api('/api/profile/telegram', { method: 'PATCH', body: { reminders_1h: v } }) }}>
-          {t('Напоминать за 1 час до срока', 'Remind 1 hour before due')}
-        </Tick>
-        <Tick checked={r1d} onChange={async (v) => { setR1d(v); await api('/api/profile/telegram', { method: 'PATCH', body: { reminders_1d: v } }) }}>
-          {t('Напоминать за 1 день до срока', 'Remind 1 day before due')}
-        </Tick>
+        {telegram?.connected && (
+          <>
+            <Tick
+              checked={r1h}
+              onChange={(v) => {
+                const prev = r1h
+                setR1h(v)
+                toggleReminder({ reminders_1h: v }, () => setR1h(prev))
+              }}
+            >
+              {t('Напоминать за 1 час до срока', 'Remind 1 hour before due')}
+            </Tick>
+            <Tick
+              checked={r1d}
+              onChange={(v) => {
+                const prev = r1d
+                setR1d(v)
+                toggleReminder({ reminders_1d: v }, () => setR1d(prev))
+              }}
+            >
+              {t('Напоминать за 1 день до срока', 'Remind 1 day before due')}
+            </Tick>
+          </>
+        )}
         <div className="row">
           {!telegram?.connected ? (
-            <Button tone="wax" onClick={async () => { const res = await api('/api/profile/telegram', { method: 'POST' }); setLinkInfo(res) }}>
-              {t('Получить код подключения', 'Generate link code')}
+            <Button
+              tone="wax"
+              busy={busy}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  const res = await api('/api/profile/telegram', { method: 'POST' })
+                  setLinkInfo(res)
+                } catch {
+                  say({ text: t('Бот Telegram не настроен на сервере', 'Telegram bot is not configured on this server'), tone: 'bad' })
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              {t('Получить ссылку подключения', 'Generate link')}
             </Button>
           ) : (
-            <Button tone="danger" onClick={async () => { await api('/api/profile/telegram', { method: 'DELETE' }); say(t('Telegram отключён', 'Telegram disconnected')); onClose() }}>
+            <Button
+              tone="danger"
+              busy={busy}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  await api('/api/profile/telegram', { method: 'DELETE' })
+                  say(t('Telegram отключён', 'Telegram disconnected'))
+                  onClose()
+                } catch {
+                  say({ text: t('Не удалось отключить Telegram', 'Could not disconnect Telegram'), tone: 'bad' })
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
               {t('Отключить Telegram', 'Disconnect Telegram')}
             </Button>
           )}
@@ -585,10 +643,14 @@ function AiSheet({ settings, save, api, say, onClose }) {
             tone="wax"
             disabled={!apiKey.trim()}
             onClick={async () => {
-              await api('/api/profile/ai', { method: 'PUT', body: { provider, model, api_key: apiKey.trim() } })
-              setApiKey('')
-              load()
-              say(t('Ключ ИИ сохранён', 'AI key saved'))
+              try {
+                await api('/api/profile/ai', { method: 'PUT', body: { provider, model, api_key: apiKey.trim() } })
+                setApiKey('')
+                load()
+                say(t('Ключ ИИ сохранён', 'AI key saved'))
+              } catch {
+                say({ text: t('Ключ или модель не прошли проверку', 'AI key or model could not be verified'), tone: 'bad' })
+              }
             }}
           >
             {t('Сохранить ключ ИИ', 'Save AI key')}

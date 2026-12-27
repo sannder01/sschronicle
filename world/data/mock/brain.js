@@ -5,6 +5,7 @@ export default function brain({ db, serve, refuse, today, id }) {
   const start = today()
   const now = new Date().toISOString()
   db.brainTeam = structuredClone(DEFAULT_TEAM)
+  db.brainTeamVersion = 1
   db.brainFiles = [
     { id: 1, path: 'projects/chronicle.md', content: '# Chronicle\n\nЛичный планировщик, построенный как живой фэнтези-мир.\n- Главная: башня с часами дня\n- Дневник: каминная комната\n', version: 3, updated_by: 'Рабочий ПК', updated_at: now },
     { id: 2, path: 'web/libraries.md', content: '# Библиотеки\n\nИспользуем только бесплатные открытые библиотеки (MIT / Apache-2.0 / CC0).\n', version: 2, updated_by: 'Ноутбук', updated_at: `${addDays(start, -1)}T16:10:00.000Z` },
@@ -72,15 +73,16 @@ export default function brain({ db, serve, refuse, today, id }) {
       db.brainFiles = db.brainFiles.filter((x) => x !== f)
       return { ok: true }
     },
-    'GET /api/brain/team': () => ({ document: db.brainTeam, markdown: teamMarkdown(db.brainTeam) }),
+    'GET /api/brain/team': () => ({ document: db.brainTeam, version: db.brainTeamVersion, markdown: teamMarkdown(db.brainTeam) }),
     'PUT /api/brain/team': ({ body }) => {
       if (body.document) db.brainTeam = body.document
+      db.brainTeamVersion += 1
       const teamFile = db.brainFiles.find((f) => f.path === 'team.md')
       if (teamFile) {
         teamFile.content = teamMarkdown(db.brainTeam)
         teamFile.version += 1
       }
-      return { document: db.brainTeam, markdown: teamMarkdown(db.brainTeam) }
+      return { document: db.brainTeam, version: db.brainTeamVersion, markdown: teamMarkdown(db.brainTeam) }
     },
     'GET /api/office': () => ({ devices: db.officeDevices, agents: db.officeAgents }),
     'POST /api/office/devices': ({ body }) => {
@@ -122,7 +124,7 @@ export default function brain({ db, serve, refuse, today, id }) {
     'GET /api/profile/sessions': () => db.sessions,
     'DELETE /api/profile/sessions': () => ({ ok: true }),
     'GET /api/profile/export': () => ({ exported_at: new Date().toISOString(), profile: db.profile, tasks: db.tasks, habits: db.habits, notes: db.notes, diary: db.diary }),
-    'POST /api/profile/telegram': () => ({ code: 'DEMO-4821', bot_username: 'example_bot', deep_link: 'https://t.me/example_bot?start=DEMO-4821' }),
+    'POST /api/profile/telegram': () => ({ url: 'https://t.me/example_bot?start=link_demo', expires_at: new Date(Date.now() + 600000).toISOString() }),
     'PATCH /api/profile/telegram': ({ body }) => {
       Object.assign(db.profile.telegram, body)
       return db.profile.telegram

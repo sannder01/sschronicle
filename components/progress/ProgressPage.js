@@ -7,7 +7,6 @@ import { addDays, displayDate } from '@/lib/dates'
 import { DAILY_COMBO_XP, STATS, STAT_INFO, XP_BY_PRIORITY, renderQuest } from '@/lib/quests'
 import { useApp } from '../AppContext'
 import { useTasks } from '../tasks/TasksContext'
-import { Stage, useMatterData } from '../matter/store'
 import { useMotionOff } from '../motion'
 import Icon from '../Icon'
 import { plural } from '../plural'
@@ -231,16 +230,6 @@ export default function ProgressPage() {
     xp = season?.xp ?? 0
   const { index, rank, progress } = rankFor(xp)
   const best = bestRank([xp, ...past.map((item) => item.xp)], total)
-  // in matter the relic is a medal: the season's own puts itself together, others are whole or not
-  const matter = style === 'matter',
-    shownIndex = preview === null ? index : preview
-  useMatterData(
-    'progress',
-    season && {
-      letter: RANKS[shownIndex].letter,
-      share: shownIndex === index ? Math.round(progress * 100) / 100 : shownIndex > best ? 0.02 : 1,
-    },
-  )
   useEffect(() => {
     if (!season) return
     if (lastRank.current !== null && index > lastRank.current) {
@@ -347,16 +336,12 @@ export default function ProgressPage() {
           className={`panel progress-hero${levelUp ? ' level-up' : ''}`}
           style={{ '--glow': shown.glow }}
         >
-          {matter ? (
-            <Stage className="medal-stage" />
-          ) : (
-            <RankRelic
-              rank={shown}
-              motionOff={motionOff}
-              still={style === 'plain'}
-              label={`${t('Реликвия ранга', 'Rank relic')} ${shown.letter}: ${t(shown.relicRu, shown.relicEn)}`}
-            />
-          )}
+          <RankRelic
+            rank={shown}
+            motionOff={motionOff}
+            still={style === 'plain'}
+            label={`${t('Реликвия ранга', 'Rank relic')} ${shown.letter}: ${t(shown.relicRu, shown.relicEn)}`}
+          />
           <div className="hero-info">
             {preview !== null && preview !== index ? (
               <>
@@ -712,7 +697,7 @@ export default function ProgressPage() {
                   window.scrollTo({ top: 0, behavior: motionOff ? 'auto' : 'smooth' })
                 }}
               >
-                {style !== 'plain' && !matter && (
+                {style !== 'plain' && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={`/ranks/${r.slug}.webp`}

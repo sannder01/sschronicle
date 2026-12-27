@@ -12,7 +12,13 @@ export const ART = '/world/art/'
 const options = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }
 
 async function bitmap(url) {
-  const response = await fetch(url)
+  let response
+  try {
+    response = await fetch(url)
+  } catch {
+    await new Promise((r) => setTimeout(r, 250))
+    response = await fetch(url)
+  }
   if (!response.ok) throw new Error(`${url}: ${response.status}`)
   const blob = await response.blob()
   try {

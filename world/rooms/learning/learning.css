@@ -143,6 +143,7 @@
   flex: 1;
   min-height: 0;
   border-radius: 50%;
+  touch-action: none;
 }
 .dome-lines {
   position: absolute;
@@ -163,9 +164,16 @@
   justify-items: center;
   gap: 6px;
   max-width: 170px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
   color: #eef6ff !important;
   text-shadow: 0 1px 8px #050a18, 0 0 12px #050a18;
   transition: transform 0.2s;
+}
+.dome-star:active {
+  cursor: grabbing;
+  z-index: 5;
 }
 .dome-star:hover {
   transform: scale(1.12);

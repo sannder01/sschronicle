@@ -175,7 +175,7 @@ function Archive() {
                   {n.pinned && <Icon name="pin" className="arc-pin" />}
                   <strong>{n.title || t('Без названия', 'Untitled')}</strong>
                   <p>{(n.content || '').slice(0, 110) || t('Пустой лист', 'Blank sheet')}</p>
-                  <small>{dayLabel(n.updated_at.slice(0, 10), today, t, lang)}</small>
+                  <small>{n.updated_at ? dayLabel(String(n.updated_at).slice(0, 10), today, t, lang) : ''}</small>
                 </Paper>
               </button>
             ))}
@@ -245,7 +245,7 @@ function NoteSheet({ note, folders, onSaved, onRemoved }) {
   const { t, api, say, ask } = useWorld()
   const computer = isComputerNote(note.title)
   const [title, setTitle] = useState(note.title ?? '')
-  const [version, setVersion] = useState(note.version)
+  const versionRef = useRef(note.version)
   const [pinned, setPinned] = useState(!!note.pinned)
   const [folderId, setFolderId] = useState(note.folder_id ?? null)
   const [deleted, setDeleted] = useState(!!note.deleted_at)
@@ -257,10 +257,11 @@ function NoteSheet({ note, folders, onSaved, onRemoved }) {
 
   const persist = useCallback(
     async (patch) => {
+      clearTimeout(timerRef.current)
       setStatus('saving')
       try {
-        const res = await api(`/api/notes/${note.id}`, { method: 'PATCH', body: { version, ...patch } })
-        setVersion(res.version)
+        const res = await api(`/api/notes/${note.id}`, { method: 'PATCH', body: { version: versionRef.current, ...patch } })
+        versionRef.current = res.version
         setPinned(!!res.pinned)
         setFolderId(res.folder_id ?? null)
         setDeleted(!!res.deleted_at)
@@ -278,7 +279,7 @@ function NoteSheet({ note, folders, onSaved, onRemoved }) {
         return null
       }
     },
-    [api, note.id, version, onSaved],
+    [api, note.id, onSaved],
   )
 
   const scheduleSave = useCallback(
@@ -316,7 +317,7 @@ function NoteSheet({ note, folders, onSaved, onRemoved }) {
   const burnForever = async () => {
     const yes = await ask({ title: t('Сжечь лист навсегда?', 'Burn note permanently?'), text: t('Восстановить его будет нельзя.', 'It cannot be restored.'), yes: t('Сжечь', 'Burn'), no: t('Оставить', 'Keep'), danger: true })
     if (!yes) return
-    await api(`/api/notes/${note.id}`, { method: 'DELETE', body: { confirm: 'DELETE', version } })
+    await api(`/api/notes/${note.id}`, { method: 'DELETE', body: { confirm: 'DELETE', version: versionRef.current } })
     sound.play('flame')
     say(t('Лист сожжён', 'Note permanently deleted'))
     onRemoved()
@@ -382,7 +383,7 @@ function NoteSheet({ note, folders, onSaved, onRemoved }) {
             <Button
               tone="wax"
               onClick={() => {
-                setVersion(conflict.version)
+                versionRef.current = conflict.version
                 setTitle(conflict.title)
                 setConflict(null)
                 setStatus('saved')
