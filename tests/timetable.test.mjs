@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { validateDoneDate, validateTimetableEntry } from '../lib/timetable.js'
 import { validateDayPlan } from '../lib/day-plans.js'
+import { lessonOf } from '../components/schedule/timetable-shape.js'
 
 const validEntry = {
   weekday: 1,
@@ -142,4 +143,16 @@ test('one-off items need a real date and keep the weekly limits', () => {
   for (const bad of [{ day: '2026-02-30' }, { day: undefined }, { end_min: 540 }, { title: '' }])
     assert.throws(() => validateDayPlan({ ...plan, ...bad }), { status: 400 })
   assert.throws(() => validateDayPlan({}, true), { status: 400 })
+})
+
+test('the type of a class is the first word of its note', () => {
+  const type = (note, kind = 'study') => lessonOf({ kind, note })?.value ?? null
+  assert.equal(type('Лекция · GR-1'), 'lecture')
+  assert.equal(type(' практика'), 'practice')
+  assert.equal(type('Lab 3'), 'lab')
+  assert.equal(type('Семинар'), 'seminar')
+  assert.equal(type('Взять тетрадь на лекцию'), null)
+  assert.equal(type(''), null)
+  assert.equal(type(undefined), null)
+  assert.equal(type('Практика', 'sport'), null)
 })

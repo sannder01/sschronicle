@@ -193,6 +193,64 @@ test('daily schedule: weekly items on several days, edit, copy, overlap, done ma
   expect(errors).toEqual([])
 })
 
+test('classes show whether they are a lecture or practice', async ({ page, playwright }) => {
+  const api = await client(playwright)
+  for (const e of await call(api, '/api/timetable'))
+    await call(api, '/api/timetable/' + e.id, 'DELETE')
+  const add = (start_min, title, note) =>
+    call(
+      api,
+      '/api/timetable',
+      'POST',
+      {
+        weekdays: [1, 2, 3, 4, 5, 6],
+        start_min,
+        end_min: start_min + 50,
+        title,
+        kind: 'study',
+        room: 'A-101',
+        note,
+      },
+      201,
+    )
+  await add(540, 'Computer Organisation and Architecture', 'Лекция · GR-1')
+  await add(600, 'Computer Organisation and Architecture', 'Практика · GR-1')
+  await add(660, 'Английский', '')
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/app/schedule')
+  const cards = page.locator('.tt-card')
+  await expect(cards.nth(0).locator('.tt-card-kind')).toContainText('Лекция')
+  await expect(cards.nth(1).locator('.tt-card-kind')).toContainText('Практика')
+  await expect(cards.nth(2).locator('.tt-card-kind')).toContainText('Учёба')
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/lesson-day.png', fullPage: true })
+
+  await page.getByRole('button', { name: 'Неделя', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: /^Понедельник, 09:00–09:50, .*, A-101, Лекция/ }),
+  ).toBeVisible()
+  // the type fits inside its block, on a small laptop too
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 1000 })
+    for (const label of await page.locator('.tt-block .tt-lesson').all()) {
+      const [inner, outer] = await label.evaluate((el) =>
+        [el, el.closest('.tt-block')].map((x) => {
+          const box = x.getBoundingClientRect()
+          return [box.right, box.bottom]
+        }),
+      )
+      expect(inner[0]).toBeLessThanOrEqual(outer[0])
+      expect(inner[1]).toBeLessThanOrEqual(outer[1])
+    }
+  }
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/lesson-week.png', fullPage: true })
+  await page.getByRole('button', { name: 'День', exact: true }).click()
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(cards.nth(0).locator('.tt-card-kind')).toContainText('Лекция')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/lesson-phone.png', fullPage: true })
+})
+
 test('accent colour: picked in profile, applied everywhere, persisted', async ({
   page,
   playwright,
