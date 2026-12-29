@@ -614,6 +614,25 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+/* lecture or practice: the lecture stands out, the rest keeps the ink */
+.tt-lesson {
+  color: var(--text);
+  font-weight: 600;
+}
+.tt-lesson.lecture {
+  color: var(--accent);
+}
+.tt-entry-time .tt-lesson::before {
+  content: '·';
+  margin: 0 4px;
+  color: var(--muted);
+}
+/* narrow week columns: the type stays readable, the height of the block shows the end */
+@media (max-width: 1399px) {
+  .tt-entry-time:has(.tt-lesson) .tt-entry-end {
+    display: none;
+  }
+}
 .tt-live-pill {
   padding: 1px 8px;
   border-radius: 999px;

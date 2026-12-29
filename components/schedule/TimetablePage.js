@@ -13,7 +13,16 @@ import { api } from '@/lib/client'
 import { todayInZone as dateInZone } from '@/lib/dates'
 import TimetableEditor from './TimetableEditor'
 import FilmSchedule from './FilmSchedule'
-import { DAYS, KINDS, entryLanes, fmt, kindLabel, todayInZone, breakLabel } from './timetable-shape'
+import {
+  DAYS,
+  KINDS,
+  entryLanes,
+  fmt,
+  kindLabel,
+  lessonOf,
+  todayInZone,
+  breakLabel,
+} from './timetable-shape'
 import './timetable.css'
 
 const HOUR_PX = 76
@@ -48,6 +57,12 @@ function freeBetween(list) {
     end = end == null ? e.end_min : Math.max(end, e.end_min)
   }
   return free
+}
+
+/** "Lecture" or "Practice" next to a class; a lecture takes the accent colour. */
+function Lesson({ entry, t }) {
+  const lesson = lessonOf(entry)
+  return lesson && <span className={`tt-lesson ${lesson.value}`}>{t(lesson.ru, lesson.en)}</span>
 }
 
 function DoneButton({ entry, done, onToggle, t }) {
@@ -268,6 +283,11 @@ export default function TimetablePage() {
       : n === (now.weekday % 7) + 1
         ? t('завтра', 'tomorrow')
         : dayName(n).toLowerCase()
+  // the exact type of a class says more than "Study"
+  const typeLabel = (e) => {
+    const lesson = lessonOf(e)
+    return lesson ? t(lesson.ru, lesson.en) : kindLabel(e.kind, t)
+  }
   const hoursLabel = (min) => breakLabel(min, t)
 
   // ---------- side column ----------
@@ -306,7 +326,7 @@ export default function TimetablePage() {
       </strong>
       <span className="tt-hero-sub">
         {current
-          ? [current.room, kindLabel(current.kind, t)].filter(Boolean).join(' · ')
+          ? [typeLabel(current), current.room].filter(Boolean).join(' · ')
           : !today.length
             ? t('На сегодня ничего не запланировано', 'Nothing planned for today')
             : laterToday
@@ -362,6 +382,7 @@ export default function TimetablePage() {
           <span className="tt-next-text">
             <strong>{upcoming.title}</strong>
             <span className="muted">
+              {lessonOf(upcoming) && typeLabel(upcoming) + ' · '}
               {whenLabel(upcomingDay)}
               {upcomingDay === now.weekday
                 ? ' · ' + t('через ', 'in ') + breakLabel(upcoming.start_min - now.minutes, t)
@@ -530,11 +551,13 @@ export default function TimetablePage() {
                     <button
                       className="tt-block-body"
                       onClick={() => setEditing(e)}
-                      aria-label={`${dayName(d.n)}, ${fmt(e.start_min)}–${fmt(e.end_min)}, ${e.title}${e.room ? ', ' + e.room : ''}${ticked ? ', ' + t('сделано', 'done') : ''}`}
+                      aria-label={`${dayName(d.n)}, ${fmt(e.start_min)}–${fmt(e.end_min)}, ${e.title}${e.room ? ', ' + e.room : ''}${lessonOf(e) ? ', ' + typeLabel(e) : ''}${ticked ? ', ' + t('сделано', 'done') : ''}`}
                     >
                       <strong className="tt-entry-title">{e.title}</strong>
                       <span className="tt-entry-time">
-                        {fmt(e.start_min)} – {fmt(e.end_min)}
+                        {fmt(e.start_min)}
+                        <span className="tt-entry-end"> – {fmt(e.end_min)}</span>
+                        <Lesson entry={e} t={t} />
                       </span>
                       {height >= 84 && e.room && lane.count === 1 && (
                         <span className="tt-entry-meta">
@@ -632,7 +655,7 @@ export default function TimetablePage() {
                     >
                       <button className="tt-card-body" onClick={() => setEditing(e)}>
                         <span className="tt-card-kind">
-                          {kindLabel(e.kind, t)}
+                          {lessonOf(e) ? <Lesson entry={e} t={t} /> : kindLabel(e.kind, t)}
                           {live && <span className="tt-live-pill">{t('Сейчас', 'Now')}</span>}
                         </span>
                         <strong className="tt-entry-title">{e.title}</strong>

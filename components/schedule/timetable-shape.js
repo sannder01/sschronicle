@@ -1,5 +1,5 @@
 // Pure helpers for the weekly daily-routine schedule (shared by the page and the editor).
-export { fmt, parseTime } from './time'
+export { fmt, parseTime } from './time.js'
 
 export const DAYS = [
   { n: 1, ru: 'Пн', en: 'Mon', ruFull: 'Понедельник', enFull: 'Monday' },
@@ -22,6 +22,16 @@ export const kindLabel = (value, t) => {
   const k = KINDS.find((x) => x.value === value) || KINDS[KINDS.length - 1]
   return t(k.ru, k.en)
 }
+
+const LESSONS = [
+  { value: 'lecture', start: /^(лекц|lect)/i, ru: 'Лекция', en: 'Lecture' },
+  { value: 'practice', start: /^(практ|pract)/i, ru: 'Практика', en: 'Practice' },
+  { value: 'lab', start: /^(лаб|lab)/i, ru: 'Лаба', en: 'Lab' },
+  { value: 'seminar', start: /^(семин|semin)/i, ru: 'Семинар', en: 'Seminar' },
+]
+/** Lecture, practice, lab or seminar: the first word of a class's note. Null when it has none. */
+export const lessonOf = (entry) =>
+  (entry.kind === 'study' && LESSONS.find((x) => x.start.test((entry.note || '').trim()))) || null
 
 /** Weekday (1 = Monday … 7 = Sunday) and minutes since midnight in a time zone. */
 export function todayInZone(timezone = 'UTC') {
