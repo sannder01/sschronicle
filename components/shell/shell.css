@@ -104,6 +104,12 @@
   --site-1: #5bb8c9;
   --site-2: #c98a5b;
 }
+[data-site='room'],
+.app-icon--room,
+.site-tile--room {
+  --site-1: #8a8f98;
+  --site-2: #d98b4a;
+}
 [data-site='progress'],
 .app-icon--progress,
 .site-tile--progress {

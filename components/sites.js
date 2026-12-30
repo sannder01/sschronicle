@@ -165,6 +165,19 @@ export const SITES = [
   },
 ]
 
+/** Only for those who uploaded a 3D room of their own: `profile.room`. A full window without a header. */
+export const ROOM_SITE = {
+  key: 'room',
+  href: '/room',
+  icon: 'room',
+  name: ['Комната', 'Room'],
+  tagline: ['Моя комната в 3D', 'My room in 3D'],
+  about: [
+    'Походить по своей комнате и посмотреться в зеркало. Видна только вам',
+    'Walk around your own room and look in the mirror. Only you can see it',
+  ],
+}
+
 export const SITE_BY_KEY = Object.fromEntries(SITES.map((site) => [site.key, site]))
 
 /** The site a path belongs to: /app -> home, /app/tasks/... -> tasks. */

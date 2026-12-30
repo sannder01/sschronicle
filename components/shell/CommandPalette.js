@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useApp } from '../AppContext'
 import { api } from '@/lib/client'
-import { SITES } from '../sites'
+import { ROOM_SITE, SITES } from '../sites'
 import { useTasks } from '../tasks/TasksContext'
 import { describeQuickAdd } from '../tasks/quick'
 import { parseQuickAdd } from '@/lib/quick-add'
@@ -49,7 +49,7 @@ function score(text, needle) {
  * Arrows move, Enter opens, Esc closes. The same in every style, dressed up in vivid.
  */
 export default function CommandPalette({ onClose }) {
-  const { t, language, settings, notify } = useApp(),
+  const { profile, t, language, settings, notify } = useApp(),
     { folders, saveTask } = useTasks(),
     router = useRouter(),
     pathname = usePathname(),
@@ -119,18 +119,20 @@ export default function CommandPalette({ onClose }) {
       if (title) out.push(makeTask(title))
       return out
     }
-    const spaces = SITES.map((site) => {
-      const best = Math.max(
-        score(t(...site.name), needle),
-        score(site.name[0], needle),
-        score(site.name[1], needle),
-        needle ? score(t(...site.tagline), needle) - 1 : 0,
-      )
-      return { site, best }
-    })
+    const sites = profile?.room ? [...SITES, ROOM_SITE] : SITES
+    const spaces = sites
+      .map((site) => {
+        const best = Math.max(
+          score(t(...site.name), needle),
+          score(site.name[0], needle),
+          score(site.name[1], needle),
+          needle ? score(t(...site.tagline), needle) - 1 : 0,
+        )
+        return { site, best }
+      })
       .filter(({ best }) => !needle || best > 0)
       .sort((a, b) => b.best - a.best)
-      .slice(0, needle ? 5 : SITES.length)
+      .slice(0, needle ? 5 : sites.length)
     for (const { site } of spaces)
       out.push({
         id: `space-${site.key}`,
@@ -183,7 +185,7 @@ export default function CommandPalette({ onClose }) {
     return out
     // makeTask and go only read the latest props when run
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, index, t, pathname, folders])
+  }, [text, index, t, pathname, folders, profile?.room])
 
   const current = Math.min(active, Math.max(0, items.length - 1))
   useEffect(() => setActive(0), [text])

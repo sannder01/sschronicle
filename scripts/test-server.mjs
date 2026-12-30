@@ -1,6 +1,7 @@
 import pg from 'pg'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
+import { testRoomKeys } from './testing/room.mjs'
 import { createTestCluster, migrateTestDatabase, projectRoot } from './testing/postgres.mjs'
 
 const cluster = await createTestCluster('e2e', 55440)
@@ -88,6 +89,8 @@ try {
         TELEGRAM_BOT_USERNAME: '',
         GROQ_API_KEY: '',
         CRON_SECRET: 'local-cron-test',
+        // rooms of the specs are signed by a key of their own; ROOM_PUBLIC_KEY= checks a real one
+        ROOM_PUBLIC_KEY: process.env.ROOM_PUBLIC_KEY ?? testRoomKeys().publicKey,
         // empty: the server generates its own VAPID keys and keeps them in the database
         VAPID_PUBLIC_KEY: '',
         VAPID_PRIVATE_KEY: '',

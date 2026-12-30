@@ -405,6 +405,9 @@
 :root[data-style='plain'] .relic-card.current {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
 }
+:root[data-style='plain'] .room-bar > div {
+  border-radius: 10px;
+}
 :root[data-style='plain'] .tt-hero {
   box-shadow: none;
 }

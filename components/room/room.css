@@ -1,0 +1,239 @@
+/* The room is a stage of its own: dark in both themes, without the site's header. */
+.room {
+  --room-ink: #f1efec;
+  --room-dim: #a9a6a1;
+  --room-panel: rgb(20 20 22 / 0.78);
+  --room-line: rgb(255 255 255 / 0.12);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #17181b;
+  color: var(--room-ink);
+  font:
+    500 14px/1.35 'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+.room *,
+.room *::before {
+  box-sizing: border-box;
+  margin: 0;
+}
+.room canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  filter: contrast(1.03) saturate(1.1);
+  transition: opacity 0.22s ease;
+}
+.room canvas:active {
+  cursor: grabbing;
+}
+.room[data-playing] canvas {
+  cursor: default;
+}
+.room-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.room button,
+.room-home,
+.room-file {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.room button:hover,
+.room-home:hover {
+  background: rgb(255 255 255 / 0.09);
+}
+.room button[aria-pressed='true'] {
+  background: var(--room-ink);
+  color: #161617;
+}
+.room button:focus-visible,
+.room-home:focus-visible,
+.room-file:focus-within {
+  outline: 2px solid #ffb066;
+  outline-offset: 1px;
+}
+.room-home {
+  position: absolute;
+  /* the way back works while the room is loading too */
+  z-index: 1;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  background: var(--room-panel);
+  border: 1px solid var(--room-line);
+}
+.room-home:hover {
+  background: rgb(44 44 47 / 0.9);
+}
+.room-hint {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  max-width: calc(100% - 190px);
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--room-panel);
+  pointer-events: none;
+  animation: room-hint 9s forwards;
+}
+@keyframes room-hint {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.room-bar {
+  position: absolute;
+  inset: auto 0 max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px;
+  pointer-events: none;
+}
+.room-bar > div {
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--room-line);
+  border-radius: 12px;
+  background: var(--room-panel);
+  pointer-events: auto;
+  scrollbar-width: none;
+}
+.room-stick {
+  position: absolute;
+  bottom: 92px;
+  left: max(22px, env(safe-area-inset-left));
+  width: 124px;
+  height: 124px;
+  border: 1px solid var(--room-line);
+  border-radius: 50%;
+  background: rgb(20 20 22 / 0.42);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.room-stick i {
+  position: absolute;
+  inset: 36px;
+  border-radius: 50%;
+  background: rgb(241 239 236 / 0.86);
+}
+.room .room-eye {
+  position: absolute;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: 100px;
+  border: 1px solid var(--room-line);
+  background: var(--room-panel);
+}
+.room-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: #17181b;
+}
+.room-wait p {
+  color: var(--room-dim);
+}
+.room-wait button {
+  background: rgb(255 255 255 / 0.09);
+}
+.room progress {
+  width: 220px;
+  height: 3px;
+  appearance: none;
+  border: 0;
+  background: var(--room-line);
+  accent-color: #ffb066;
+}
+.room progress::-webkit-progress-bar {
+  background: var(--room-line);
+}
+.room progress::-webkit-progress-value {
+  background: #ffb066;
+  transition: width 0.3s;
+}
+.room progress::-moz-progress-bar {
+  background: #ffb066;
+}
+.room-upload section {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 440px;
+  margin: 22vh auto 0;
+  padding: 0 24px;
+}
+.room-upload h1 {
+  font-size: 26px;
+  line-height: 1.2;
+}
+.room-upload p {
+  color: var(--room-dim);
+  font-size: 15px;
+}
+.room-upload [role='alert'] {
+  color: #ff9d8a;
+}
+.room-file {
+  background: var(--room-ink);
+  color: #161617;
+}
+.room-file[data-busy] {
+  opacity: 0.5;
+  cursor: default;
+}
+.room-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+@media (max-width: 700px) {
+  .room button {
+    padding: 0 12px;
+  }
+  .room-bar {
+    gap: 8px;
+  }
+  .room-hint {
+    font-size: 13px;
+  }
+}

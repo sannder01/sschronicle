@@ -59,6 +59,8 @@ try {
     'brain_teams',
     'office_devices',
     'office_agents',
+    'room_packs',
+    'room_parts',
   ]
   for (const table of expected)
     assert.equal(

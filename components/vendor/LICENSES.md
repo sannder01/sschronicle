@@ -52,7 +52,7 @@ Copyright (c) starc007. https://github.com/starc007/ui-components
 
 Copyright (c) webkid GmbH. https://github.com/xyflow/xyflow/blob/main/LICENSE
 
-## Lucide ("brain" icon) - ISC
+## Lucide ("brain", "armchair", "door-open" icons) - ISC
 
 Copyright (c) Lucide Contributors. https://lucide.dev/license
 

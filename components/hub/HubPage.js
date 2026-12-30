@@ -7,7 +7,7 @@ import { useHub } from '../shell/useHub'
 import AppIcon from '../shell/AppIcon'
 import Icon from '../Icon'
 import { plural } from '../plural'
-import { SITES, SITE_BY_KEY } from '../sites'
+import { ROOM_SITE, SITES, SITE_BY_KEY } from '../sites'
 import { api } from '@/lib/client'
 import { celebrate, taskXp } from '../rewards'
 // motion-driven pieces load only when shown: the plain style renders plain elements instead
@@ -189,7 +189,7 @@ export function TodayHabits({ list, today, t, onDone, limit = 4 }) {
 }
 
 export default function HubPage() {
-  const { user, t, language, settings, theme, style } = useApp(),
+  const { user, profile, t, language, settings, theme, style } = useApp(),
     { hub, loaded, refresh } = useHub(),
     locale = language === 'en' ? 'en-US' : 'ru-RU',
     zone = settings.timezone || 'UTC',
@@ -549,7 +549,10 @@ export default function HubPage() {
           <p>{t('У каждого раздела своя цель', 'Each space has its own purpose')}</p>
         </div>
         <div className="hub-index-grid">
-          {SITES.filter((site) => site.key !== 'home').map((site) => (
+          {[
+            ...SITES.filter((site) => site.key !== 'home'),
+            ...(profile?.room ? [ROOM_SITE] : []),
+          ].map((site) => (
             <Link key={site.key} href={site.href} className="hub-index-item" data-site={site.key}>
               <AppIcon site={site} size={44} />
               <span className="hub-index-text">
