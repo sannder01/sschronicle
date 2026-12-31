@@ -6,15 +6,12 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { aim } from '@/world/rooms/diary/place'
 import { dropRoom, keepRoom, keptRoom, leaveRoom, openDesk, siteLook } from './desk'
 import { fetchPack } from './transfer'
 import './room.css'
 
-// the living book of the closed "new world". Without it the room is still a room
-const DiaryBook = dynamic(() => import('@/world/rooms/diary/Solo').catch(() => () => null), {
-  ssr: false,
-})
+// the living pages of the 3D book. Without them the room is still a room
+const Diary = dynamic(() => import('./diary/Diary').catch(() => () => null), { ssr: false })
 
 const HINTS = {
   overview: [
@@ -28,7 +25,7 @@ const HINTS = {
     ],
     ['Слева ходить, справа смотреть', 'Walk on the left, look on the right'],
   ],
-  window: [
+  yard: [
     [
       'Нажмите, и полетит снежок. Попробуйте попасть в фару',
       'Click to throw a snowball. Try to hit a headlight',
@@ -114,7 +111,8 @@ export default function RoomPage({ room, user, language, timezone, motion }) {
     [light, setLight] = useState('day'),
     [near, setNear] = useState(null),
     [scene, setScene] = useState(null),
-    [covered, setCovered] = useState(false), // the pages of the diary lie on the 3D book
+    [book, setBook] = useState(null), // the 3D diary on the desk
+    [written, setWritten] = useState(false), // its living pages lie on it
     [touch, setTouch] = useState(false),
     [attempt, setAttempt] = useState(0)
 
@@ -137,6 +135,7 @@ export default function RoomPage({ room, user, language, timezone, motion }) {
       keepRoom(own)
       engine.current = own.engine
       setCan(own.engine.can)
+      setBook(own.engine.book ?? null)
       setViews(own.views)
       setView(own.view)
       setNear(own.near)
@@ -171,7 +170,6 @@ export default function RoomPage({ room, user, language, timezone, motion }) {
           pack,
           motion,
           fine: !matchMedia('(pointer: coarse)').matches,
-          paper: '/world/props/leaf-right.webp',
           signal: stop.signal,
           on: own.on,
           onProgress: (part) => setProgress(0.8 + part * 0.2),
@@ -193,23 +191,16 @@ export default function RoomPage({ room, user, language, timezone, motion }) {
     }
   }, [room, motion, attempt])
 
-  // the camera comes to the 3D diary so that the pages of the site lie exactly on it
-  useEffect(() => {
-    if (state !== 'ready') return undefined
-    const tell = () => engine.current?.placeBook(aim(innerWidth, innerHeight))
-    tell()
-    addEventListener('resize', tell)
-    return () => removeEventListener('resize', tell)
-  }, [state])
-
-  // the diary is read when everything else is ready, so that he does not wait for it at the desk
+  // the diary is read when everything else is ready, so that he does not wait for it at the desk.
+  // Then it stays: it may keep a page that could not be saved
   const [warm, setWarm] = useState(false),
-    hasDiary = state === 'ready' && can.acts.includes('diary')
+    hasDiary = state === 'ready' && can.acts.includes('diary'),
+    needsDiary = near === 'diary' || scene?.key === 'diary'
   useEffect(() => {
     if (!hasDiary) return undefined
-    const timer = setTimeout(() => setWarm(true), 4500)
+    const timer = setTimeout(() => setWarm(true), needsDiary ? 0 : 4500)
     return () => clearTimeout(timer)
-  }, [hasDiary])
+  }, [hasDiary, needsDiary])
 
   // he sits before the monitor: the site opens on it (on a phone, instead of the room)
   const sitting = scene?.key === 'pc' && scene.phase === 'here'
@@ -248,11 +239,7 @@ export default function RoomPage({ room, user, language, timezone, motion }) {
   const act = (key) => {
     engine.current?.act(key)
   }
-  const coverBook = useCallback((value) => {
-      setCovered(value)
-      engine.current?.showBook(!value)
-    }, []),
-    standUp = useCallback(() => engine.current?.leave(), [])
+  const standUp = useCallback(() => engine.current?.leave(), [])
   // walking keys must not press the button again
   const press = (run) => (event) => {
     run()
@@ -266,7 +253,7 @@ export default function RoomPage({ room, user, language, timezone, motion }) {
     ...(thumbs ? [] : [{ key: 'play', name: ['Играть', 'Play'] }]),
     ...(playing ? [] : views),
   ]
-  const hint = scene ? (scene.key === 'window' && scene.phase === 'here' ? 'window' : null) : view
+  const hint = scene ? (scene.key === 'window' && scene.phase === 'here' ? 'yard' : null) : view
   return (
     <main
       className="room"
@@ -357,7 +344,7 @@ export default function RoomPage({ room, user, language, timezone, motion }) {
           {t('Вернуться в комнату', 'Back to the room')}
         </button>
       )}
-      {scene?.key === 'diary' && scene.phase === 'here' && !covered && (
+      {scene?.key === 'diary' && scene.phase === 'here' && !written && (
         <div className="room-late">
           <p>{t('Дневник ещё не загрузился', 'The diary has not loaded yet')}</p>
           <button type="button" onClick={standUp}>
@@ -365,15 +352,14 @@ export default function RoomPage({ room, user, language, timezone, motion }) {
           </button>
         </div>
       )}
-      {(warm || near === 'diary' || scene?.key === 'diary') && (
-        <DiaryBook
+      {book && (warm || needsDiary) && (
+        <Diary
+          book={book}
           user={user}
           language={language}
           timezone={timezone}
-          motion={motion}
-          light={light}
           phase={scene?.key === 'diary' ? scene.phase : ''}
-          onCover={coverBook}
+          onReady={setWritten}
           onClosed={standUp}
         />
       )}

@@ -32,8 +32,7 @@ const PHOTO_FOV = 53.3
 
 /**
  * `motion: false` makes the camera jump instead of flying between the views, `fine: false` is for
- * phones, `paper` is a picture for the pages of the diary, `signal` stops the work when the page has
- * gone. `on.view(key)` tells when the view changes by itself (a walking key pressed in the overview),
+ * phones, `signal` stops the work when the page has gone. `on.view(key)` tells when the view changes by itself (a walking key pressed in the overview),
  * `on.near(key)` what the hero can use from where he stands, `on.scene({ key, phase })` how his act
  * goes (acts.js).
  */
@@ -48,7 +47,7 @@ export async function createRoom(options) {
 }
 
 async function build(
-  { canvas, pack, motion = true, fine = true, paper, signal, on: tell = {}, onProgress },
+  { canvas, pack, motion = true, fine = true, signal, on: tell = {}, onProgress },
   stop,
 ) {
   const { meta } = pack,
@@ -115,7 +114,7 @@ async function build(
       meta.sun &&
       new Sun({ renderer, scene, uniforms: rays, look: meta.sun, room: meta.size, at, fine }),
     sash = meta.window && new Window({ scene, groups, look: meta.window }),
-    diary = meta.book && new Diary({ scene, groups, look: meta.book, uniforms, paper }),
+    diary = meta.book && new Diary({ scene, groups, look: meta.book, uniforms }),
     seats =
       meta.seats &&
       new Seats({
@@ -317,6 +316,46 @@ async function build(
         tell.scene?.(state)
       },
     })
+  const over = new THREE.PerspectiveCamera()
+  /** The diary on the desk, for those who write in it (components/room/diary). */
+  const book = diary && {
+    /** The living pages lie on it, the key Escape is theirs. */
+    taken: false,
+    /** Is called when the camera has moved over the book. */
+    onMove: null,
+    size: diary.page,
+    /** How far up the picture is moved now, in pixels. */
+    get pan() {
+      return acts.reading.pan
+    },
+    /**
+     * The corners of the open pages in the pixels of the window: `{ left, right }`. `still`: as they
+     * are seen when the book lies open and the camera has come to its place over it.
+     */
+    corners(still) {
+      if (!still) return diary.corners(camera)
+      const { p, q, fov } = acts.bookView(1)
+      over.position.copy(p)
+      over.quaternion.copy(q)
+      Object.assign(over, { fov, aspect: camera.aspect })
+      over.updateProjectionMatrix()
+      over.updateMatrixWorld()
+      return diary.corners(over)
+    },
+    write: (pages) => diary.write(pages),
+    fade: (to, ms) => diary.fade(to, motion ? ms : 0),
+    turn: (options) => diary.turn({ ...options, ...(motion ? null : { ms: 1 }) }),
+    pull: (p) => diary.pull(p),
+    drop: (over) => diary.drop(over),
+    /** `{ side, pan }`: which page a narrow window shows, how far up the picture is moved. */
+    look(place, now) {
+      acts.read(place, now)
+      sliding = true
+    },
+    /** Draws it right now, so that the page and the book change in the same frame. */
+    draw: () => frame(0),
+  }
+
   /** Begins an act: in the game he walks up to a thing near him, otherwise he is already there. */
   function act(key = acts?.close) {
     if (!acts || !key || acts.key) return false
@@ -353,7 +392,7 @@ async function build(
     if (acts?.key) {
       const { key, phase } = acts,
         // when the site or the pages of the diary have come, the way back is on them
-        free = key === 'window' || phase === 'going' || (key === 'diary' && diary.visible)
+        free = key === 'window' || phase === 'going' || (key === 'diary' && !book.taken)
       if (free && (event.code === 'Escape' || (key === 'window' && event.code === 'KeyE')))
         acts.leave()
       return
@@ -516,7 +555,8 @@ async function build(
   // he must not stand before his own eyes
   const hides = () => {
     if (mode === 'play') return player.hide
-    if (view === 'screen' || view === 'book' || view === 'out') {
+    if (view === 'book') return true // his hands would lie on the page
+    if (view === 'screen' || view === 'out') {
       const { x, y, z } = camera.position
       return Math.hypot(x - player.p.x, z - player.p.z) < 0.52 && y < 1.9
     }
@@ -531,7 +571,21 @@ async function build(
   }
   let time = 0,
     last = 0,
-    asleep = false
+    asleep = false,
+    sliding = false, // the camera goes to the other page, or it has to be there at once
+    opened = 0 // how far the book was open when the camera took its place
+  /** The camera of an act in its place; the page that lies on the book moves with it. */
+  function stand() {
+    const { p, q, fov } = VIEWS[view]()
+    camera.position.copy(p)
+    camera.quaternion.copy(q)
+    camera.fov = fov
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    if (view !== 'book') return
+    opened = diary.k
+    book.onMove?.()
+  }
   function frame(dt) {
     time += dt
     light(dt)
@@ -549,8 +603,14 @@ async function build(
       if (seats.k > 0.6) player.gaze = seats.look
     }
     player.update(dt, playing())
+    diary?.update(dt)
     if (mode === 'fly') flight(dt)
-    else if (mode === 'orbit') orbit.update()
+    else if (mode === 'still' && view === 'book') {
+      const asked = sliding
+      sliding = acts.slide(dt)
+      // with the last step of the opening the act has already come to its end
+      if (asked || acts.phase !== 'here' || opened !== diary.k) stand()
+    } else if (mode === 'orbit') orbit.update()
     else if (mode === 'play') {
       player.camera(dt)
       camera.position.copy(player.eye)
@@ -582,16 +642,11 @@ async function build(
     if (mode === 'lean') camera.fov = acts.outFov()
     standAnew()
   }
-  /** The window has another size now, or the book another place on it: so has the camera. */
+  /** The window has another size now: the camera has another place. */
   function standAnew() {
     if (fly) fly.to = VIEWS[view]()
-    if (mode === 'still') {
-      const { p, q, fov } = VIEWS[view]()
-      camera.position.copy(p)
-      camera.quaternion.copy(q)
-      camera.fov = fov
-    }
     camera.updateProjectionMatrix()
+    if (mode === 'still') stand()
     last = 0
   }
   on(window, 'resize', resize)
@@ -616,8 +671,9 @@ async function build(
   ])
   last = performance.now()
   renderer.setAnimationLoop((now) => {
-    // under the site or the diary little is seen of the room: the video card may rest
-    if (asleep || (mode === 'still' && acts.phase === 'here' && now - last < 160)) return
+    // before the monitor and over the open diary nothing moves by itself: the video card may rest
+    const calm = mode === 'still' && acts.phase === 'here' && !sliding && !diary?.busy
+    if (asleep || (calm && now - last < 160)) return
     frame(clamp((now - last) / 1000, 0, 0.05))
     last = now
   })
@@ -639,17 +695,7 @@ async function build(
       gold: !!env.gold,
       acts: ['pc', 'diary', 'window'].filter((key) => acts?.can(key)),
     },
-    /** Where the page of the site wants to see the book, see Acts.bookView(). */
-    placeBook(place) {
-      if (!acts) return
-      acts.bookPlace = place
-      if (view === 'book') standAnew()
-    },
-    /** The pages of the site cover the whole book: what is under them is not drawn. */
-    showBook(value) {
-      if (diary) diary.visible = value
-      last = 0
-    },
+    book,
     /** Where the picture of the monitor is in the window when he sits at the computer. */
     screenBox: () => acts?.screenBox(),
     /** Nothing of the room is seen: no frames until it is woken. */

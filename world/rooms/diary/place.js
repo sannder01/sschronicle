@@ -16,10 +16,3 @@ export function place(w, h) {
   const y = Math.max(10, (h - height - 70) / 2)
   return [x, y, x + width, y + height]
 }
-
-/** The same for a camera over a real book: its fold, the middle and the height of its pages in parts of the screen. */
-export function aim(w, h) {
-  const [x0, y0, x1, y1] = place(w, h)
-  const [across, down] = [(x1 - x0) / W, (y1 - y0) / H]
-  return { fold: (x0 + FOLD * across) / w, middle: (y0 + 296 * down) / h, page: (566 * down) / h }
-}

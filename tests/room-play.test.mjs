@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import { BAR, onPage, placeOn } from '../components/room/place.js'
-import { FOLD, H, PAGE, W, aim, isSingle, place } from '../world/rooms/diary/place.js'
+import { FOLD, H, PAGE, W, isSingle, place } from '../world/rooms/diary/place.js'
 import { Seats } from '../components/room/engine/seats.js'
 import { Acts } from '../components/room/engine/acts.js'
 
@@ -255,7 +255,7 @@ test('onPage maps coordinates only when data-desk is set', (t) => {
   assert.deepEqual(onPage(420, 240), [640, 360])
 })
 
-test('diary place and aim fit desktop spreads and single mobile page', () => {
+test('the painted diary of the world fits desktop spreads and a single mobile page', () => {
   for (const [w, h] of [
     [1440, 900],
     [1920, 945],
@@ -265,16 +265,8 @@ test('diary place and aim fit desktop spreads and single mobile page', () => {
     assert.ok(x0 >= 0 && y0 >= 0 && x1 <= w && y1 <= h)
     assert.ok(x1 > x0 && y1 > y0)
     assert.ok(Math.abs((x1 - x0) / (y1 - y0) - W / H) < 1e-9)
-
-    const a = aim(w, h)
-    assert.ok(a.fold > 0 && a.fold < 1)
-    assert.ok(a.middle > 0 && a.middle < 1)
-    assert.ok(a.page > 0 && a.page < 1)
-    const across = (x1 - x0) / W
-    const leftSheet = x0 + (FOLD - PAGE) * across
-    const rightSheet = x0 + (FOLD + PAGE) * across
-    assert.ok(Math.abs(a.fold * w - (leftSheet + rightSheet) / 2) < 1e-9)
-    assert.ok(Math.abs(a.fold - 0.5) < 0.01)
+    const fold = x0 + (FOLD * (x1 - x0)) / W
+    assert.ok(Math.abs(fold / w - 0.5) < 0.01)
   }
 
   assert.equal(isSingle(390, 844), true)
@@ -283,11 +275,6 @@ test('diary place and aim fit desktop spreads and single mobile page', () => {
   const across = (x1 - x0) / W
   assert.ok(Math.abs(x0 + FOLD * across) < 1e-9)
   assert.ok(x0 + (FOLD + PAGE) * across <= 390)
-
-  const a = aim(390, 844)
-  assert.ok(Math.abs(a.fold) < 1e-9)
-  assert.ok(a.middle > 0 && a.middle < 1)
-  assert.ok(a.page > 0 && a.page < 1)
 })
 
 test('Seats.sit passes walk, turn, down, swing, sat and ends at the seat axis', () => {

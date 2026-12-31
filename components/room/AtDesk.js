@@ -3,7 +3,7 @@
 // the page, the site sits on the monitor of that room (desk.js).
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { keptRoom, seatPage } from './desk'
+import { keptRoom, seatPage, stayAtDesk } from './desk'
 
 export default function AtDesk({ children }) {
   const page = useRef(null),
@@ -16,7 +16,9 @@ export default function AtDesk({ children }) {
   }, [router])
   // the router scrolls the window, and here the page itself scrolls
   useEffect(() => {
-    if (keptRoom()) page.current.scrollTop = 0
+    if (!keptRoom()) return
+    page.current.scrollTop = 0
+    stayAtDesk()
   }, [path])
   return (
     <div ref={page} className="desk-page">

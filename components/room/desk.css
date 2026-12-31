@@ -34,17 +34,27 @@ html[data-desk='closing'] > body {
   transform-origin: 0 0;
   animation: desk-come 0.34s ease both;
 }
+/* the site has come before its window has grown */
+html[data-desk-grow='first'] > body {
+  visibility: hidden;
+  animation: none;
+}
+html[data-desk-grow='page'] > :is(body, .desk-sheet) {
+  transition: transform 0.46s cubic-bezier(0.3, 0, 0.1, 1);
+}
 html[data-desk='open'] .desk-page,
 html[data-desk='closing'] .desk-page {
   display: block;
   height: 100%;
   overflow: hidden auto;
 }
-html[data-desk='closing'] > body {
+html[data-desk='closing'] > :is(body, .desk) {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.16s;
-  animation: none;
+  animation: desk-go 0.18s ease;
+}
+[data-desk='closing'] .desk-sheet {
+  display: none;
 }
 /* what the browser draws above everything keeps the size and the place of the window */
 html[data-desk='open']:not([data-desk-full]) dialog[open] {
@@ -79,18 +89,10 @@ html[data-desk='open']:not([data-desk-full]) dialog::backdrop {
     sans-serif;
   animation: desk-open 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
-[data-theme='dark'] .desk {
+[data-theme='dark'] :is(.desk, .desk-sheet) {
   --desk-paper: #161618;
+  --desk-cap: #2a2a2e;
   color: #d6d6da;
-}
-[data-desk='closing'] .desk {
-  opacity: 0;
-  pointer-events: none;
-  scale: 0.97;
-  transition:
-    opacity 0.18s,
-    scale 0.18s;
-  animation: none;
 }
 .desk-bar {
   display: flex;
@@ -98,10 +100,7 @@ html[data-desk='open']:not([data-desk-full]) dialog::backdrop {
   gap: 8px;
   height: 34px;
   padding-left: 12px;
-  background: #e4e4e8;
-}
-[data-theme='dark'] .desk-bar {
-  background: #2a2a2e;
+  background: var(--desk-cap, #e4e4e8);
 }
 .desk-bar span {
   flex: 1;
@@ -129,36 +128,86 @@ html[data-desk='open']:not([data-desk-full]) dialog::backdrop {
   outline: 2px solid currentColor;
   outline-offset: -4px;
 }
-.desk-wait {
+/* the empty page of the window, exactly where the site will be */
+.desk-sheet {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
   display: grid;
   place-content: center;
-  height: calc(100% - 34px);
+  background: var(--desk-paper, #f5f5f7);
+  transform: translate(var(--desk-x), var(--desk-y)) scale(var(--desk-k));
+  transform-origin: 0 0;
 }
-.desk-wait img {
+html[data-desk-grow='first'] .desk-sheet {
+  animation: desk-grow 0.85s both;
+}
+/* its title bar leaves with it over the upper edge */
+html[data-desk-grow='first'] .desk-sheet::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: calc(34px / var(--desk-k));
+  background: var(--desk-cap, #e4e4e8);
+  animation: desk-cap 0.85s both;
+}
+.desk-sheet img {
   animation: desk-wait 1.3s ease-in-out infinite alternate;
 }
 
-/* the whole window for the site: only a small pill reminds of the room */
-html[data-desk-full] > canvas {
+/* the whole browser for the site. The bar says at the left edge what it can do, then it goes behind
+   the edge, and only its tab reminds of the room: the corners belong to the site */
+.desk-tab {
+  display: none;
+}
+html[data-desk-full]:not([data-desk-grow], [data-desk='closing']) > canvas {
   visibility: hidden;
 }
-html[data-desk='open'][data-desk-full] > body {
+html[data-desk-full] > :is(body, .desk-sheet) {
   border-radius: 0;
   transform: none;
 }
 html[data-desk-full] .desk {
   z-index: 3;
-  inset: auto auto 16px 16px;
+  inset: 50% auto auto 0;
+  display: flex;
   width: auto;
-  height: 34px;
+  height: 40px;
+  border-radius: 0 11px 11px 0;
+  background: var(--desk-cap, #e4e4e8);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.16),
+    0 4px 16px rgb(0 0 0 / 0.18);
+  transform: translate(calc(20px - 100%), -50%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation:
+    desk-come 0.3s 0.2s ease backwards,
+    desk-tuck 5s ease;
 }
-html[data-desk-full] .desk-wait,
-html[data-desk-full] .desk-bar :is(img, span) {
-  display: none;
+html[data-desk-full] .desk:is(:hover, :has(:focus-visible)) {
+  transform: translateY(-50%);
 }
 html[data-desk-full] .desk-bar {
   gap: 0;
+  height: 100%;
   padding: 0;
+}
+html[data-desk-full] .desk-bar :is(img, span) {
+  display: none;
+}
+html[data-desk-full] .desk-tab {
+  display: grid;
+  place-items: center;
+  width: 20px;
+}
+.desk-tab svg {
+  width: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
 }
 
 @keyframes desk-open {
@@ -167,9 +216,52 @@ html[data-desk-full] .desk-bar {
     scale: 0.94;
   }
 }
+@keyframes desk-grow {
+  0% {
+    opacity: 0;
+    transform: translate(
+        calc(var(--desk-x) + 3vw * var(--desk-k)),
+        calc(var(--desk-y) + 3vh * var(--desk-k))
+      )
+      scale(calc(var(--desk-k) * 0.94));
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(var(--desk-x), var(--desk-y)) scale(var(--desk-k));
+  }
+  36% {
+    transform: translate(var(--desk-x), var(--desk-y)) scale(var(--desk-k));
+    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes desk-cap {
+  0%,
+  36% {
+    opacity: 0;
+  }
+  48%,
+  100% {
+    opacity: 1;
+  }
+}
 @keyframes desk-come {
   from {
     opacity: 0;
+  }
+}
+@keyframes desk-tuck {
+  0%,
+  92% {
+    transform: translateY(-50%);
+  }
+}
+@keyframes desk-go {
+  from {
+    opacity: 1;
   }
 }
 @keyframes desk-wait {

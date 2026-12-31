@@ -1,0 +1,1230 @@
+/* The diary of the 3D room. A page (.diary-page) is flat here and is laid on the sheet of the 3D book
+   by a matrix; it is multiplied with the paper, so white is nothing and everything else is ink.
+   All sizes of a page are in em: 28 of them lie across it, 21 on a phone. What is drawn here must
+   look the same on a canvas (paint.js), so a page keeps to simple boxes, borders and letters. */
+@import '@fontsource/bad-script/cyrillic-400.css';
+@import '@fontsource/bad-script/latin-400.css';
+@import '@fontsource-variable/geologica/wght.css';
+@import '@fontsource-variable/alegreya/wght.css';
+
+.room .diary-page {
+  --ink: #23263a;
+  --grey: #857f74;
+  --rule: #c3ccd6;
+  --print: 'Alegreya Variable', Georgia, serif;
+  --letters: 'Bad Script', cursive;
+  --size: 1.12em;
+  /* letters stand on the lines */
+  --drop: -0.16em;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ink);
+  font-family: var(--print);
+  font-weight: 400;
+  line-height: 1.3;
+  transform-origin: 0 0;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: pan-y;
+  /* a pulled sheet must not leave its words selected: the next pull would drag them */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.room .diary-page :is(input, textarea) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.room .diary-page[data-hand='print'] {
+  --letters: 'Geologica Variable', 'Segoe UI', sans-serif;
+  --size: 0.94em;
+}
+.room .diary-page[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.16s;
+}
+/* while a page is read by paint.js it lies flat and nothing on it is tilted */
+.room .diary-page[data-paint] {
+  transform: none !important;
+  opacity: 1 !important;
+  transition: none;
+}
+.room .diary-page[data-paint] [data-tilt] {
+  rotate: none !important;
+}
+.diary-stills {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.room .diary-page :is(button, input, textarea) {
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: normal;
+}
+.room .diary-page button:is(:hover, [aria-pressed]) {
+  background: none;
+}
+.diary-page [data-live] {
+  transition: opacity 0.16s;
+}
+
+/* ---- the margins */
+.diary-edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1.7em;
+  cursor: grab;
+}
+.diary-page[data-side='left'] .diary-edge {
+  right: auto;
+  left: 0;
+}
+.diary-in {
+  position: absolute;
+  inset: 1.9em 2.2em 1.7em 2.4em;
+  display: flex;
+  flex-direction: column;
+}
+.diary-page[data-side='left'] .diary-in {
+  inset: 1.9em 2.4em 1.7em 2.2em;
+}
+.diary-day {
+  gap: 0.9em;
+}
+
+/* ---- the left page: the day */
+.diary-date h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  font-size: 1em;
+  font-weight: 400;
+}
+.diary-date b {
+  color: #37342f;
+  font-size: 4.4em;
+  font-weight: 400;
+  line-height: 0.8;
+}
+.diary-date span {
+  font-size: 1.3em;
+  line-height: 1.25;
+}
+.diary-date small {
+  display: block;
+  color: var(--grey);
+  font-size: 0.66em;
+}
+.diary-mood {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+}
+.diary-faces {
+  display: flex;
+  gap: 0.35em;
+  flex: none;
+}
+.diary-page .diary-faces button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.1em;
+  color: #6c675e;
+}
+.diary-faces button[aria-pressed='true'] {
+  color: var(--ink);
+}
+.diary-page .diary-faces button[aria-pressed='true']:hover {
+  background: none;
+  color: var(--ink);
+}
+.diary-page .diary-faces button:hover {
+  color: var(--ink);
+}
+.diary-faces svg {
+  width: 1.45em;
+  height: 1.45em;
+}
+.diary-faces .diary-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #2c56a4;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.diary-page .diary-mood input {
+  flex: 1;
+  min-width: 0;
+  height: 2em;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--letters);
+  font-size: var(--size);
+}
+.diary-page input::placeholder,
+.diary-page textarea::placeholder {
+  color: #a7a093;
+  opacity: 1;
+}
+.diary-drawing {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1000 / 560;
+  border: 1px solid var(--rule);
+  cursor: crosshair;
+}
+.diary-drawing[data-on] {
+  border-color: #6f86a6;
+  touch-action: none;
+}
+.diary-drawing svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.diary-page .diary-drawing button {
+  position: absolute;
+  right: 0.5em;
+  bottom: 0.35em;
+  padding: 0.2em 0.4em;
+  color: var(--grey);
+  font-size: 0.8em;
+  opacity: 0;
+}
+.diary-page .diary-drawing button[data-empty] {
+  inset: 0;
+  opacity: 1;
+  cursor: crosshair;
+}
+.diary-drawing:hover button,
+.diary-page .diary-drawing button:focus-visible {
+  opacity: 1;
+}
+.diary-photos {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 1em 1.1em;
+  min-height: 0;
+  padding: 0.3em 0.2em 0;
+}
+.diary-photos figure {
+  --high: 9.4em;
+  position: relative;
+  flex: none;
+  padding: 0.35em;
+  background: #fbfaf7;
+  box-shadow: 0 0.08em 0.35em rgb(40 32 20 / 0.36);
+}
+.diary-photos[data-count='3'] figure,
+.diary-photos[data-count='4'] figure {
+  --high: 5.2em;
+}
+.diary-photos[data-count='5'] figure,
+.diary-photos[data-count='6'] figure {
+  --high: 4.5em;
+}
+.diary-photos figure button {
+  display: block;
+  cursor: zoom-in;
+}
+.diary-photos img {
+  display: block;
+  width: auto;
+  max-width: 10em;
+  height: var(--high);
+  object-fit: cover;
+}
+.diary-photos[data-count='5'] img,
+.diary-photos[data-count='6'] img {
+  max-width: 6.2em;
+}
+/* a strip of tape over the upper edge */
+.diary-photos figure > i {
+  position: absolute;
+  top: -0.6em;
+  left: calc(50% - 1.7em);
+  width: 3.4em;
+  height: 1.1em;
+  background: rgb(233 219 178 / 0.82);
+}
+.room .diary-page .diary-off {
+  position: absolute;
+  top: -0.5em;
+  right: -0.5em;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border: 1px solid #b9b2a4;
+  border-radius: 50%;
+  background: #fff;
+  color: #6c675e;
+  opacity: 0;
+  cursor: pointer;
+}
+.room .diary-page .diary-off:hover {
+  background: #fff;
+  color: #a3281f;
+}
+.diary-photos figure:hover .diary-off,
+.room .diary-page .diary-off:focus-visible {
+  opacity: 1;
+}
+.room .diary-page .diary-glue {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.3em;
+  min-width: 6em;
+  height: 5.2em;
+  padding: 0 0.8em;
+  /* corners for a photo, as in an album */
+  --line: linear-gradient(#aaa293 0 0);
+  background:
+    var(--line) 0 0 / 1.2em 1px,
+    var(--line) 0 0 / 1px 1.2em,
+    var(--line) 100% 0 / 1.2em 1px,
+    var(--line) 100% 0 / 1px 1.2em,
+    var(--line) 0 100% / 1.2em 1px,
+    var(--line) 0 100% / 1px 1.2em,
+    var(--line) 100% 100% / 1.2em 1px,
+    var(--line) 100% 100% / 1px 1.2em;
+  background-repeat: no-repeat;
+  color: var(--grey);
+  font-size: 0.86em;
+  cursor: pointer;
+}
+.room .diary-page .diary-glue:hover {
+  color: var(--ink);
+}
+.diary-photos[data-count='0'] .diary-glue {
+  width: 100%;
+  height: min(100%, 13em);
+}
+
+/* ---- the right page: the words */
+.diary-head {
+  display: flex;
+  justify-content: space-between;
+  flex: none;
+  padding-bottom: 0.7em;
+  color: var(--grey);
+  font-size: 0.8em;
+}
+.diary-page[data-blank] .diary-head {
+  visibility: hidden;
+}
+.diary-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  /* big letters of the first line need the room above it */
+  margin-top: -0.5em;
+  margin-bottom: max(0px, var(--cut, 0px) - 1.7em);
+  padding-top: 0.5em;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c9c2b4 transparent;
+}
+.diary-page[data-paint] .diary-scroll {
+  scrollbar-color: transparent transparent;
+}
+.diary-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: max-content;
+  min-width: 0;
+}
+.diary-sheet > div:not([class]) {
+  flex: 1;
+}
+.diary-scroll > .diary-sheet {
+  min-height: 100% !important;
+}
+.diary-rules {
+  position: absolute;
+  inset: var(--drop) 0 0;
+  pointer-events: none;
+}
+.diary-rules[data-paper='ruled'] {
+  background: repeating-linear-gradient(
+    transparent 0 calc(var(--line) - 1px),
+    var(--rule) calc(var(--line) - 1px) var(--line)
+  );
+}
+.diary-rules[data-paper='grid'] {
+  --cell: calc(var(--line) / 2);
+  background:
+    repeating-linear-gradient(
+      transparent 0 calc(var(--cell) - 1px),
+      var(--rule) calc(var(--cell) - 1px) var(--cell)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--cell) - 1px),
+      var(--rule) calc(var(--cell) - 1px) var(--cell)
+    );
+}
+.diary-wait {
+  position: relative;
+  color: var(--grey);
+  line-height: var(--line);
+}
+.room .diary-prose {
+  position: relative;
+  min-height: calc(var(--line) * 12);
+  outline: none;
+  color: var(--ink);
+  caret-color: #2c56a4;
+  font: 400 var(--size) / var(--line) var(--letters);
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.diary-prose ::selection {
+  background: #bcd0ee;
+}
+.room .diary-prose :is(p, h1, h2, h3, h4, blockquote, ul, ol, pre, figure) {
+  margin: 0;
+}
+.diary-prose p {
+  min-height: var(--line);
+}
+.diary-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: #a7a093;
+  pointer-events: none;
+}
+.diary-prose :is(h1, h2, h3, h4) {
+  font-weight: 700;
+  line-height: var(--line);
+}
+.diary-prose h1 {
+  font-size: 1.5em;
+}
+.diary-prose h2 {
+  font-size: 1.3em;
+}
+.diary-prose h3 {
+  font-size: 1.14em;
+}
+.diary-prose h4 {
+  font-size: 1em;
+}
+/* sizes were chosen for a text of 17 pixels; here they are parts of the hand */
+.diary-prose [style*='font-size: 12px'] {
+  font-size: 0.75em !important;
+}
+.diary-prose [style*='font-size: 14px'] {
+  font-size: 0.86em !important;
+}
+.diary-prose [style*='font-size: 16px'] {
+  font-size: 0.95em !important;
+}
+.diary-prose [style*='font-size: 18px'] {
+  font-size: 1.06em !important;
+}
+.diary-prose [style*='font-size: 20px'] {
+  font-size: 1.18em !important;
+}
+.diary-prose [style*='font-size: 24px'] {
+  font-size: 1.4em !important;
+}
+.diary-prose [style*='font-size: 28px'] {
+  font-size: 1.64em !important;
+}
+.diary-prose [style*='font-size: 32px'] {
+  font-size: 1.88em !important;
+}
+.diary-prose [style*='font-size: 40px'] {
+  font-size: 2.3em !important;
+}
+.diary-prose
+  :is([style*='font-size: 28px'], [style*='font-size: 32px'], [style*='font-size: 40px']) {
+  line-height: calc(var(--line) * 2);
+}
+.diary-prose a {
+  color: #234f9a;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+.diary-prose :is(u, s) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+.diary-prose mark {
+  color: inherit;
+}
+.diary-prose ul {
+  padding-left: 1.3em;
+  list-style: '•\2002';
+}
+.diary-prose ol {
+  padding-left: 1.7em;
+  list-style: decimal;
+}
+.diary-prose ul[data-type='taskList'] {
+  padding-left: 0;
+  list-style: none;
+}
+.diary-prose ul[data-type='taskList'] li {
+  display: flex;
+  gap: 0.6em;
+}
+.diary-prose ul[data-type='taskList'] label {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--line);
+}
+.diary-prose ul[data-type='taskList'] label span {
+  display: none;
+}
+.diary-prose ul[data-type='taskList'] li > div {
+  flex: 1;
+  min-width: 0;
+}
+.diary-page .diary-prose input[type='checkbox'] {
+  appearance: none;
+  width: 0.92em;
+  height: 0.92em;
+  margin: 0;
+  border: 1.4px solid var(--ink);
+  border-radius: 0.14em;
+  color: #2c56a4;
+  cursor: pointer;
+}
+/* the same tick as in paint.js */
+.diary-page .diary-prose input[type='checkbox']:checked {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12.5C6 14.5 8.5 17.5 10 21C12.5 13.5 17 7 24 1' fill='none' stroke='%232c56a4' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    border-box center / 100% 100% no-repeat;
+}
+.diary-prose li[data-checked='true'] > div > p {
+  opacity: 0.6;
+}
+.diary-prose blockquote {
+  padding-left: 0.8em;
+  border-left: 2px solid #8fa3bf;
+}
+.diary-prose code {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.8em;
+}
+.diary-prose pre {
+  padding: 0 0.7em;
+  background: #efece4;
+  white-space: pre-wrap;
+}
+.room .diary-prose hr {
+  height: var(--line);
+  margin: 0;
+  border: 0;
+  border-top: 1.5px solid #8d8778;
+  margin-top: calc(var(--line) / 2);
+  margin-bottom: calc(var(--line) / -2);
+}
+.diary-prose .tableWrapper {
+  overflow-x: auto;
+}
+.diary-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.diary-prose :is(td, th) {
+  position: relative;
+  padding: 0 0.45em;
+  border: 1px solid #8d8778;
+  text-align: left;
+  vertical-align: top;
+}
+.diary-prose th {
+  font-weight: 700;
+}
+.diary-prose .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(44 86 164 / 0.14);
+  pointer-events: none;
+}
+.diary-prose .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: 0;
+  width: 3px;
+  background: #2c56a4;
+  pointer-events: none;
+}
+.diary-prose.resize-cursor {
+  cursor: col-resize;
+}
+/* pictures in the text: the boxes of DocImage.js */
+.diary-prose .doc-image {
+  position: relative;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.35em 0;
+}
+.diary-prose .doc-image.align-left {
+  margin-left: 0;
+}
+.diary-prose .doc-image.align-right {
+  margin-right: 0;
+}
+.diary-prose .doc-image.floating.align-left {
+  float: left;
+  margin-right: 0.8em;
+}
+.diary-prose .doc-image.floating.align-right {
+  float: right;
+  margin-left: 0.8em;
+}
+.diary-prose .doc-image figure {
+  position: relative;
+}
+.diary-prose .doc-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.diary-prose .doc-image.selected img {
+  outline: 2px solid #2c56a4;
+}
+.room .diary-page .doc-image-handle {
+  position: absolute;
+  top: calc(50% - 1em);
+  width: 0.5em;
+  height: 2em;
+  border-radius: 0.25em;
+  background: #2c56a4;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.room .diary-page .doc-image-handle.left {
+  left: -0.25em;
+}
+.room .diary-page .doc-image-handle.right {
+  right: -0.25em;
+}
+.diary-prose .doc-image-size {
+  position: absolute;
+  top: 0.4em;
+  left: 0.4em;
+  padding: 0 0.4em;
+  background: #fff;
+  font: 12px/1.6 var(--print);
+}
+.diary-prose .doc-image-bar {
+  position: absolute;
+  bottom: 0.5em;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  border: 1px solid #b9b2a4;
+  border-radius: 8px;
+  background: #fff;
+  font: 12px/1 var(--print);
+  translate: -50% 0;
+}
+.diary-page .diary-prose .doc-image-bar button {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 5px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.diary-page .diary-prose .doc-image-bar button:is(:hover, .active) {
+  background: #e4e9f1;
+}
+.diary-prose .doc-image-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: #cfc9bc;
+}
+
+/* ---- notes and stamps on the words */
+.diary-stickers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.diary-stickers > * {
+  position: absolute;
+  pointer-events: auto;
+}
+.diary-note {
+  --own: #ffe98a;
+  width: var(--own-width);
+  padding: 0.7em 0.7em 0.55em;
+  background: var(--own);
+  box-shadow: 0 0.12em 0.45em rgb(40 32 20 / 0.34);
+}
+.diary-page [data-color='pink'] {
+  --own: #ffc9d2;
+}
+.diary-page [data-color='blue'] {
+  --own: #bfe0f5;
+}
+.diary-page [data-color='green'] {
+  --own: #d1ecae;
+}
+.diary-page [data-color='purple'] {
+  --own: #dccdf5;
+}
+.diary-page [data-color='orange'] {
+  --own: #ffd3a3;
+}
+.diary-page [data-color='yellow'] {
+  --own: #ffe98a;
+}
+.diary-page .diary-note textarea {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  resize: none;
+  font: 400 calc(var(--size) * 0.78) / 1.3 var(--letters);
+}
+.diary-note-tools {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  width: max-content;
+  min-width: 100%;
+  padding: 0.25em 0.3em;
+  opacity: 0;
+}
+.diary-note-tools[data-end] {
+  right: 0;
+  left: auto;
+}
+.diary-note:is(:hover, :focus-within) .diary-note-tools,
+.diary-stamp:is(:hover, :focus-within) .diary-stamp-tools {
+  opacity: 1;
+}
+.diary-grip {
+  flex: 1;
+  min-width: 1.6em;
+  height: 1em;
+  border-top: 2px solid #8d8778;
+  border-bottom: 2px solid #8d8778;
+  scale: 1 0.45;
+  cursor: grab;
+  touch-action: none;
+}
+.room .diary-page button.diary-dot {
+  width: 1em;
+  height: 1em;
+  border: 1px solid #8d8778;
+  border-radius: 50%;
+  background: var(--own);
+  cursor: pointer;
+}
+.room .diary-page button.diary-dot:hover {
+  background: var(--own);
+}
+.room .diary-page .diary-dot[aria-pressed='true'] {
+  border: 2px solid var(--ink);
+  background: var(--own);
+}
+.room .diary-page :is(.diary-note-tools, .diary-stamp-tools) .diary-off {
+  position: static;
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  opacity: 1;
+}
+.diary-widen {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0.9em;
+  height: 0.9em;
+  background: linear-gradient(135deg, transparent 50%, rgb(60 50 30 / 0.28) 50%);
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.diary-note:is(:hover, :focus-within) .diary-widen {
+  opacity: 1;
+}
+.diary-stamp {
+  line-height: 1.15;
+}
+.diary-stamp > span {
+  display: block;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.diary-stamp-tools {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  font-size: 14px;
+  opacity: 0;
+  translate: -50% 0;
+}
+.diary-stamp-tools[data-end] {
+  right: 0;
+  left: auto;
+  translate: none;
+}
+.diary-page :is(button, [role='button'], a):focus-visible,
+.diary-page .diary-mood input:focus-visible {
+  outline: 2px solid #2c56a4;
+  outline-offset: 1px;
+}
+
+/* ---- what is around the book, in the style of the room */
+.diary-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: diary-in 0.3s both;
+}
+@keyframes diary-in {
+  from {
+    opacity: 0;
+  }
+}
+.diary-ui > * {
+  pointer-events: auto;
+}
+.diary-top,
+.diary-end {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.diary-top {
+  left: max(14px, env(safe-area-inset-left));
+}
+.diary-end {
+  right: max(14px, env(safe-area-inset-right));
+  gap: 14px;
+}
+.room .diary-ui button {
+  gap: 7px;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+.room .diary-ui button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.room :is(.diary-top, .diary-end) button {
+  background: rgb(20 20 22 / 0.5);
+}
+.room :is(.diary-top, .diary-end) button:hover {
+  background: rgb(44 44 47 / 0.86);
+}
+.room .diary-top button:not(.diary-pick, .diary-now) {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.room .diary-now {
+  margin-left: 8px;
+}
+.diary-end button > svg {
+  display: none;
+}
+.diary-status {
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: rgb(20 20 22 / 0.5);
+  color: rgb(241 239 236 / 0.86);
+  font-size: 13px;
+}
+.diary-status:is([data-status='error'], [data-status='conflict'], [data-status='recovered']) {
+  color: #ffb4a4;
+}
+.diary-bottom {
+  position: absolute;
+  right: 0;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--diary-cover, 0px));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.diary-tools,
+.diary-sides {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--room-line);
+  border-radius: 12px;
+  background: var(--room-panel);
+  pointer-events: auto;
+  scrollbar-width: none;
+}
+.diary-tools > div {
+  display: flex;
+  flex: none;
+  gap: 1px;
+}
+.diary-tools > div + div {
+  margin-left: 5px;
+  padding-left: 5px;
+  border-left: 1px solid var(--room-line);
+}
+.diary-tools > p {
+  align-self: center;
+  padding: 0 12px;
+  color: #ffb4a4;
+}
+.room .diary-tools button {
+  justify-content: center;
+  min-width: 38px;
+  padding: 0 9px;
+  text-shadow: none;
+}
+.room .diary-tools button[data-sure] {
+  color: #ffb4a4;
+}
+.room :is(.diary-tools, .diary-pop) button:is([aria-pressed='true'], [aria-checked='true']) {
+  background: rgb(255 255 255 / 0.17);
+  color: inherit;
+}
+.diary-tools :is(b, i, u, s) {
+  font-size: 15px;
+}
+.diary-drop {
+  display: block;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid rgb(255 255 255 / 0.75);
+  border-radius: 50%;
+  background: var(--own);
+}
+.diary-drop.diary-stroke {
+  width: 20px;
+  height: 11px;
+  border: 0;
+  border-radius: 3px;
+}
+.diary-nib {
+  display: block;
+  width: 20px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.room .diary-sides button {
+  padding: 0 12px;
+}
+.room .diary-pop {
+  position: fixed;
+  inset: auto;
+  max-width: calc(100vw - 16px);
+  padding: 8px;
+  border: 1px solid var(--room-line);
+  border-radius: 12px;
+  background: #1c1c1f;
+  color: inherit;
+  font: inherit;
+}
+.room .diary-pop:popover-open {
+  animation: diary-up 0.16s ease-out;
+}
+@keyframes diary-up {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.diary-drops {
+  display: grid;
+  grid-template-columns: repeat(5, 40px);
+}
+.room .diary-drops button {
+  justify-content: center;
+  padding: 0;
+}
+.diary-drops button::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+  background: var(--own);
+}
+.diary-own {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 9px;
+}
+.diary-own input {
+  width: 40px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.diary-stamps {
+  display: grid;
+  grid-template-columns: repeat(8, 40px);
+}
+.room .diary-stamps button {
+  justify-content: center;
+  padding: 0;
+  font-size: 20px;
+}
+.diary-more {
+  display: grid;
+  gap: 4px;
+}
+.diary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px;
+}
+.diary-row > span {
+  min-width: 66px;
+  padding: 0 8px;
+  color: var(--room-dim);
+  font-size: 13px;
+}
+.room .diary-row button {
+  justify-content: center;
+  min-width: 38px;
+  padding: 0 10px;
+}
+.diary-row input {
+  flex: 1;
+  min-width: 180px;
+  height: 38px;
+  margin-right: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--room-line);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  color: inherit;
+  font: inherit;
+}
+.diary-row input:focus-visible {
+  outline: 2px solid #ffb066;
+  outline-offset: 1px;
+}
+.diary-trouble {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  width: min(560px, calc(100% - 24px));
+  padding: 12px 14px;
+  border: 1px solid rgb(255 180 164 / 0.4);
+  border-radius: 12px;
+  background: rgb(28 24 24 / 0.95);
+  translate: -50% 0;
+}
+/* over the open book it lies where the last lines are: he compares it with his own text */
+.diary-ui ~ .diary-trouble {
+  top: auto;
+  bottom: calc(78px + var(--diary-cover, 0px));
+}
+.diary-trouble > :is(p, blockquote) {
+  flex: 1 1 100%;
+}
+.diary-trouble blockquote {
+  max-height: 5.4em;
+  overflow: auto;
+  color: var(--room-dim);
+}
+.room .diary-trouble button {
+  background: rgb(255 255 255 / 0.1);
+}
+.diary-say {
+  position: absolute;
+  bottom: calc(84px + var(--diary-cover, 0px));
+  left: 50%;
+  width: max-content;
+  max-width: min(520px, calc(100% - 24px));
+  padding: 10px 14px;
+  border: 1px solid var(--room-line);
+  border-radius: 10px;
+  background: rgb(28 28 31 / 0.96);
+  translate: -50% 0;
+  animation: diary-in 0.2s;
+}
+.diary-sr {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* ---- a phone: one page at a time, bigger letters */
+@media (max-width: 879px), (max-height: 559px), (max-aspect-ratio: 105/100) {
+  .diary-end kbd,
+  .diary-end button > span {
+    display: none;
+  }
+  .diary-end button > svg {
+    display: block;
+  }
+  .room .diary-end button {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .diary-end {
+    gap: 8px;
+  }
+  .diary-status:is([data-status='saved'], [data-status='pending']) {
+    display: none;
+  }
+  .diary-in,
+  .diary-page[data-side='left'] .diary-in {
+    inset: 1.4em 1.5em 1.2em;
+  }
+  /* what does not fit into a low window is scrolled */
+  .diary-page[data-side='left'] .diary-day {
+    inset: 1.4em 1.1em max(0.6em, var(--cut, 0px)) 1.1em;
+    gap: 0.6em;
+    padding: 0 0.4em;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .diary-day > * {
+    flex: none;
+  }
+  .diary-mood {
+    flex-wrap: wrap;
+    gap: 0.1em 0.9em;
+  }
+  .diary-faces {
+    gap: 0.9em;
+  }
+  .diary-page .diary-mood input {
+    flex: 1 0 100%;
+  }
+  /* photos lie in one row, one over another when there are many */
+  .diary-photos {
+    flex: 1 0 6.2em;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .diary-photos figure,
+  .diary-photos[data-count] figure {
+    --high: 4.2em;
+    --lap: -0.5em;
+    margin: 0 calc(var(--lap) / -2);
+  }
+  .diary-photos[data-count] img {
+    width: 4.5em;
+  }
+  .diary-photos[data-count='1'] img,
+  .diary-photos[data-count='2'] img {
+    width: auto;
+    max-width: 7em;
+  }
+  .diary-photos[data-count='4'] figure {
+    --lap: 1.1em;
+  }
+  .diary-photos[data-count='5'] figure {
+    --lap: 2.1em;
+  }
+  .diary-photos[data-count='6'] figure {
+    --lap: 2.7em;
+  }
+  .room .diary-photos:not([data-count='0']) .diary-glue {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 2.3em;
+    min-width: 0;
+    height: 2.3em;
+    padding: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0.05em 0.3em rgb(40 32 20 / 0.3);
+  }
+  .diary-photos:not([data-count='0']) .diary-glue span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .diary-bottom {
+    justify-content: start;
+    padding: 0 8px;
+  }
+  .diary-sides {
+    flex: none;
+  }
+  .diary-ui[data-keys] :is(.diary-sides, .diary-top, .diary-end) {
+    display: none;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .diary-ui ~ :is(.diary-trouble, .diary-say) {
+    bottom: calc(134px + var(--diary-cover, 0px));
+  }
+  .diary-bottom {
+    flex-direction: column;
+    align-items: center;
+  }
+}

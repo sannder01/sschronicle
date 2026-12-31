@@ -1,18 +1,26 @@
-// The site on the monitor of the 3D room. When the hero sits down at the computer, the room stays
-// alive behind the page and the page becomes a window on the screen of his monitor: the whole site
-// with all its sections. The page of the room and the pages of the site take turns, so the room is
-// kept here, outside both. This file comes with every page of the site: no React, no three.js.
+// The site on the monitor of the 3D room. When the hero sits down at the computer, a window opens on
+// the screen of his monitor and grows over the whole browser: the whole site with all its sections.
+// It can go back to the monitor, and the room is alive behind it. The page of the room and the pages
+// of the site take turns, so the room is kept here, outside both. This file comes with every page of
+// the site: no React, no three.js.
 import { placeOn } from './place'
 import './desk.css'
 
-const root = () => document.documentElement,
+const GROW = 850, // the window opens and grows, see desk-grow in desk.css
+  STEP = 460, // it goes to the monitor or from it
+  MONITOR =
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="7.6" rx="1.4"/><path d="M5.8 13.4h4.4M8 10.6v2.8"/></svg>',
+  root = () => document.documentElement,
+  still = () => root().dataset.motion === 'off',
   ROOM = /^\/room$/,
   SITE_OR_ROOM = /^\/(app(\/.*)?|room)$/
 let kept = null,
   desk = null,
   timer = 0,
   later = 0,
-  rising = 0
+  rising = 0,
+  growing = 0,
+  stuck = 0
 
 /**
  * The styles of the site stay in the tab when the site has gone, and the room and its painted diary
@@ -55,14 +63,14 @@ function waitFor(next, ms) {
   clearInterval(timer)
   const end = performance.now() + ms
   timer = setInterval(() => {
-    if (!next?.test(location.pathname) || performance.now() > end) dropRoom()
+    if (!next.test(location.pathname) || performance.now() > end) dropRoom()
   }, 60)
 }
 /**
  * The page of the room goes away. On the way to the site the room stays behind the monitor, and also
  * when the user changes his mind halfway.
  */
-export const leaveRoom = () => waitFor(desk && SITE_OR_ROOM, 20000)
+export const leaveRoom = () => waitFor(desk ? SITE_OR_ROOM : ROOM, 20000)
 
 function lay() {
   if (!desk) return
@@ -74,16 +82,16 @@ function lay() {
 }
 function shut() {
   if (!desk) return
-  clearTimeout(rising)
+  for (const one of [rising, growing, stuck]) clearTimeout(one)
   rising = 0
   kept?.engine.sleep(false)
   // without the window the picture of the room has no place behind a page
   if (kept?.canvas.parentNode === root()) kept.canvas.remove()
   removeEventListener('resize', lay)
+  desk.sheet.remove()
   desk.remove()
   desk = null
-  delete root().dataset.desk
-  delete root().dataset.deskFull
+  for (const name of ['desk', 'deskFull', 'deskGrow']) delete root().dataset[name]
   for (const name of ['--desk-k', '--desk-x', '--desk-y']) root().style.removeProperty(name)
 }
 
@@ -96,9 +104,28 @@ const button = (name, label, onClick) => {
   return made
 }
 
+/** The window takes the whole browser (the room under it sleeps) or goes back to the monitor. */
+function setFull(on) {
+  const { dataset } = root()
+  if (on) dataset.deskFull = ''
+  else {
+    delete dataset.deskFull
+    kept?.engine.sleep(false)
+  }
+  desk.size.textContent = on ? desk.small : desk.full
+  clearTimeout(growing)
+  growing = setTimeout(
+    () => {
+      delete dataset.deskGrow
+      if (on) kept?.engine.sleep(true)
+    },
+    still() || !dataset.deskGrow ? 0 : STEP,
+  )
+}
+
 /**
- * Opens an empty window on the monitor: the site is on its way. `onStand` is for the user who has
- * changed his mind before it came.
+ * Opens an empty window on the monitor, and it grows over the whole browser while the site is on its
+ * way. `onStand` is for the user who has changed his mind before it came.
  */
 export function openDesk({ stand, full, small, onStand }) {
   shut()
@@ -109,11 +136,15 @@ export function openDesk({ stand, full, small, onStand }) {
     logo = Object.assign(new Image(16, 16), { src: '/logo.svg', alt: '' }),
     name = document.createElement('span'),
     size = button('desk-size', full, () => {
-      if (root().dataset.desk !== 'open') return
-      const now = root().toggleAttribute('data-desk-full')
-      size.textContent = now ? small : full
-      kept?.engine.sleep(now)
-    })
+      const { dataset } = root()
+      if (dataset.desk === 'closing' || dataset.deskGrow) return
+      dataset.deskGrow = 'page'
+      setFull(!('deskFull' in dataset))
+    }),
+    // what is left of the bar at the edge of the browser when the site takes it whole
+    tab = document.createElement('i'),
+    // the empty page of the window: it grows, and the site takes its place
+    sheet = document.createElement('div')
   bar.className = 'desk-bar'
   name.textContent = 'Chronicle'
   bar.append(
@@ -122,14 +153,23 @@ export function openDesk({ stand, full, small, onStand }) {
     size,
     button('desk-stand', stand, () => desk?.leave?.()),
   )
-  const wait = document.createElement('div')
-  wait.className = 'desk-wait'
-  wait.append(Object.assign(new Image(64, 64), { src: '/logo.svg', alt: '' }))
-  desk.append(bar, wait)
+  tab.className = 'desk-tab'
+  tab.innerHTML = MONITOR
+  sheet.className = 'desk-sheet'
+  sheet.append(Object.assign(new Image(64, 64), { src: '/logo.svg', alt: '' }))
+  desk.append(bar, tab)
+  Object.assign(desk, { sheet, size, full, small })
   // the picture of the room goes behind the page and stays there when the page changes
-  root().insertBefore(kept.canvas, document.body)
-  root().insertBefore(desk, document.body)
+  for (const one of [kept.canvas, desk, sheet]) root().insertBefore(one, document.body)
   root().dataset.desk = 'opening'
+  root().dataset.deskGrow = 'first'
+  growing = setTimeout(
+    () => {
+      delete root().dataset.deskGrow
+      setFull(true)
+    },
+    still() ? 0 : GROW,
+  )
   desk.leave = () => {
     shut()
     onStand()
@@ -137,6 +177,9 @@ export function openDesk({ stand, full, small, onStand }) {
   addEventListener('resize', lay)
   lay()
 }
+
+/** He was getting up, but another page of the site has come instead of the room. */
+export const stayAtDesk = () => desk?.stay?.()
 
 /**
  * The site has come: `page`, the element around all of it, sits down in the window and scrolls inside.
@@ -147,16 +190,27 @@ export function seatPage(page, stand) {
   clearInterval(timer)
   clearTimeout(later)
   root().dataset.desk = 'open'
-  desk.leave = () => {
+  const leave = () => {
     desk.leave = null
+    clearTimeout(growing)
     kept.engine.sleep(false)
-    root().removeAttribute('data-desk-full')
+    delete root().dataset.deskGrow
     root().dataset.desk = 'closing'
     rising = setTimeout(() => {
       rising = 0
       stand()
+      stuck = setTimeout(desk.stay, 8000)
     }, 200)
   }
+  /** The page of the room does not come: the site takes its place again. */
+  desk.stay = () => {
+    if (root().dataset.desk !== 'closing' || rising) return
+    clearTimeout(stuck)
+    desk.leave = leave
+    root().dataset.desk = 'open'
+    if ('deskFull' in root().dataset) kept.engine.sleep(true)
+  }
+  desk.leave = leave
   // the parts of the site that follow the scroll of the window follow the scroll of the page here
   const { scrollTo } = window,
     own = Object.getOwnPropertyDescriptor(window, 'scrollY'),
@@ -165,6 +219,7 @@ export function seatPage(page, stand) {
   window.scrollTo = (...to) => page.scrollTo(...to)
   page.addEventListener('scroll', tell, { passive: true })
   return () => {
+    clearTimeout(stuck)
     page.removeEventListener('scroll', tell)
     window.scrollTo = scrollTo
     if (own) Object.defineProperty(window, 'scrollY', own)

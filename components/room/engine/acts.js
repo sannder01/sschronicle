@@ -3,9 +3,11 @@
 // then the page takes over (the site on the monitor, the pages of the diary, the yard).
 // Phases of an act: 'going', 'here', 'leaving'.
 import * as THREE from 'three'
+import { isSingle, lens, lensShut } from '../diary/lens.js'
 import { at } from './baked.js'
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
+  soft = (x) => x * x * (3 - 2 * x),
   WINDOW = {
     reach: 0.75,
     door: [0.64, 3.82], // near this point the window can be opened
@@ -24,6 +26,8 @@ export class Acts {
     this.time = 0
     this.close = null
     this.lean = { yaw: 0, pitch: 0 }
+    // the page a narrow window shows (0 left, 1 right) and how far the picture is moved up
+    this.reading = { side: 1, pan: 0, to: { side: 1, pan: 0 } }
     Object.assign(views, {
       screen: () => this.screenView(),
       book: () => this.bookView(),
@@ -116,8 +120,7 @@ export class Acts {
       }
     } else if (phase === 'leaving') {
       if (this.key === 'diary' && !this.done) {
-        // the page of the diary fades for a moment, then the book shuts
-        if (diary && (this.time < 0.25 || !diary.show(0, leaf))) return
+        if (diary && !diary.show(0, leaf)) return
         this.done = true
         this.back()
       }
@@ -185,24 +188,57 @@ export class Acts {
     return { x: (innerWidth - w) / 2, y: (innerHeight - h) / 2, w, h }
   }
 
-  /** Straight over the book; the page asks where the fold must be, in parts of the window. */
-  bookView() {
+  /**
+   * From the side of the reader: the shut book from the chair (`k` is 0), the open one from above
+   * it (1).
+   */
+  bookView(k = soft(this.diary?.k ?? 1)) {
     const { book } = this.frames,
-      { fold = 0.5, middle = 0.46, page = 0.66 } = this.bookPlace ?? {},
-      fov = 34,
-      tan = Math.tan((fov * Math.PI) / 360),
-      far = book.h / (2 * tan * page),
-      high = 2 * tan * far
+      { side, pan } = this.reading,
+      [w, h] = [innerWidth, innerHeight],
+      open = lens(w, h, book.page),
+      shut = lensShut(w, h, book.page),
+      mix = (name) => shut[name] + (open[name] - shut[name]) * k,
+      [far, tilt] = [mix('far'), mix('tilt')],
+      [s, c] = [Math.sin(tilt), Math.cos(tilt)],
+      out = book.normal.clone().multiplyScalar(c).addScaledVector(book.up, -s),
+      up = book.normal.clone().multiplyScalar(s).addScaledVector(book.up, c),
+      // on a narrow window one page is read
+      aside = isSingle(w, h) ? (side - 0.5) * book.page.w : 0,
+      pixel = (2 * far * Math.tan((open.fov * Math.PI) / 360)) / h
     return {
       p: book.fold
         .clone()
-        .addScaledVector(book.normal, far)
-        .addScaledVector(book.right, (0.5 - fold) * high * (innerWidth / innerHeight))
-        .addScaledVector(book.up, (middle - 0.5) * high),
-      q: basis(book.right, book.up, book.normal),
-      fov,
+        .addScaledVector(book.right, aside)
+        .lerp(book.shut, 1 - k)
+        .addScaledVector(out, far)
+        .addScaledVector(up, mix('lift') - pan * pixel),
+      q: basis(book.right, up, out),
+      fov: open.fov,
       ms: 1500,
     }
+  }
+
+  /** The other page, or the picture moved up by `pan` pixels: the camera slides there. */
+  read({ side, pan }, now = !this.motion) {
+    const { to } = this.reading
+    Object.assign(to, { side: side ?? to.side, pan: pan ?? to.pan })
+    if (now) Object.assign(this.reading, to)
+  }
+
+  /** One step of that slide; false when it is over. */
+  slide(dt) {
+    const { reading } = this,
+      { to } = reading
+    if (reading.side === to.side && reading.pan === to.pan) return false
+    const k = 1 - Math.exp(-dt * 11),
+      go = (name, near) => {
+        const left = to[name] - reading[name]
+        reading[name] = Math.abs(left) < near ? to[name] : reading[name] + left * k
+      }
+    go('side', 0.0008)
+    go('pan', 0.3)
+    return true
   }
 
   outFov() {
