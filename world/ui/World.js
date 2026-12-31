@@ -1,12 +1,12 @@
 'use client'
-import { Component, createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api as realApi } from '@/lib/client'
-import { todayInZone } from '@/lib/dates'
 import { PLACES, placeByKey } from '../data/places'
 import { createData, DataContext, useData, useStore } from '../data/store'
 import { Stage } from '../engine/stage'
 import { Back } from './back'
 import { Cheer } from './Cheer'
+import { useToday, useWorld, WorldContext } from './context'
 import { Timer } from './focus'
 import { Hud } from './Hud'
 import { Asking, Messages } from './Messages'
@@ -36,22 +36,7 @@ const rooms = {
   portals: lazy(() => import('../rooms/portals/Portals')),
 }
 
-const WorldContext = createContext(null)
-/** { user, profile, settings, save, lang, t, today, timezone, api, demo, say, ask, cheer } */
-export const useWorld = () => useContext(WorldContext)
-
 const DEFAULTS = { theme: 'system', language: 'ru', timezone: 'UTC', animations: true, daily_quests: true, accent: 'graphite' }
-
-function useToday(timezone) {
-  const [today, setToday] = useState(() => todayInZone(timezone))
-  useEffect(() => {
-    const read = () => setToday(todayInZone(timezone))
-    read()
-    const timer = setInterval(read, 20000)
-    return () => clearInterval(timer)
-  }, [timezone])
-  return today
-}
 
 /** Hours and minutes of the user's own day, renewed every 20 seconds: { minutes, weekday 1..7 }. */
 export function useNow() {
@@ -463,4 +448,4 @@ export default function World({ base = '', first, user = null, profile = null, d
   )
 }
 
-export { PLACES, cx }
+export { PLACES, cx, useWorld }

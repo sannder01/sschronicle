@@ -1,0 +1,179 @@
+/* The site as a window on the monitor of the 3D room, see desk.js. Without `data-desk` on <html>
+   nothing here touches a page. */
+.desk-page {
+  display: contents;
+}
+html[data-desk] {
+  overflow: hidden;
+  background: #17181b;
+}
+html[data-desk] > canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  filter: contrast(1.03) saturate(1.1);
+}
+html[data-desk='opening'] > body {
+  visibility: hidden;
+}
+html[data-desk='open'] > body,
+html[data-desk='closing'] > body {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0 0 10px 10px;
+  /* fixed parts of the site (its menus, buttons and notices) stay inside the window */
+  transform: translate(var(--desk-x), var(--desk-y)) scale(var(--desk-k));
+  transform-origin: 0 0;
+  animation: desk-come 0.34s ease both;
+}
+html[data-desk='open'] .desk-page,
+html[data-desk='closing'] .desk-page {
+  display: block;
+  height: 100%;
+  overflow: hidden auto;
+}
+html[data-desk='closing'] > body {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s;
+  animation: none;
+}
+/* what the browser draws above everything keeps the size and the place of the window */
+html[data-desk='open']:not([data-desk-full]) dialog[open] {
+  zoom: var(--desk-k);
+}
+html[data-desk='open']:not([data-desk-full]) dialog::backdrop {
+  zoom: calc(1 / var(--desk-k)); /* it takes the zoom of its dialog, and here it is not wanted */
+  clip-path: inset(
+    var(--desk-y) var(--desk-x) calc(100vh - var(--desk-y) - 100vh * var(--desk-k)) var(--desk-x)
+  );
+}
+
+.desk {
+  position: fixed;
+  z-index: 1;
+  top: calc(var(--desk-y) - 34px);
+  left: var(--desk-x);
+  width: calc(100vw * var(--desk-k));
+  height: calc(100vh * var(--desk-k) + 34px);
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--desk-paper, #f5f5f7);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 18px 50px rgb(0 0 0 / 0.45);
+  color: #3a3a3d;
+  font:
+    500 12.5px/1 'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  animation: desk-open 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+[data-theme='dark'] .desk {
+  --desk-paper: #161618;
+  color: #d6d6da;
+}
+[data-desk='closing'] .desk {
+  opacity: 0;
+  pointer-events: none;
+  scale: 0.97;
+  transition:
+    opacity 0.18s,
+    scale 0.18s;
+  animation: none;
+}
+.desk-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding-left: 12px;
+  background: #e4e4e8;
+}
+[data-theme='dark'] .desk-bar {
+  background: #2a2a2e;
+}
+.desk-bar span {
+  flex: 1;
+}
+.desk-bar button {
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.desk-bar button:hover {
+  background: rgb(128 128 134 / 0.22);
+}
+.desk-bar .desk-stand:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.desk-bar button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.desk-wait {
+  display: grid;
+  place-content: center;
+  height: calc(100% - 34px);
+}
+.desk-wait img {
+  animation: desk-wait 1.3s ease-in-out infinite alternate;
+}
+
+/* the whole window for the site: only a small pill reminds of the room */
+html[data-desk-full] > canvas {
+  visibility: hidden;
+}
+html[data-desk='open'][data-desk-full] > body {
+  border-radius: 0;
+  transform: none;
+}
+html[data-desk-full] .desk {
+  z-index: 3;
+  inset: auto auto 16px 16px;
+  width: auto;
+  height: 34px;
+}
+html[data-desk-full] .desk-wait,
+html[data-desk-full] .desk-bar :is(img, span) {
+  display: none;
+}
+html[data-desk-full] .desk-bar {
+  gap: 0;
+  padding: 0;
+}
+
+@keyframes desk-open {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes desk-come {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes desk-wait {
+  from {
+    opacity: 0.35;
+  }
+}

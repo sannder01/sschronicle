@@ -27,7 +27,8 @@ export class Player {
     this.sp = 0
     this.first = false
     this.near = 1
-    this.k = 0
+    this.mix = [1, 0, 0] // day, evening, sunset
+    this.busy = false // a scene moves him: sits down, stands up
     this.joy = [0, 0]
     this.key = {}
     this.run = false
@@ -131,6 +132,7 @@ export class Player {
     }
   }
   update(dt, active) {
+    if (this.busy) return this.pose(dt)
     const K = this.key,
       on = (...c) => (c.some((k) => K[k]) ? 1 : 0)
     let f = active ? on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - this.joy[1] : 0,
@@ -170,6 +172,32 @@ export class Player {
     const real = dt ? Math.hypot(this.p.x - ox, this.p.z - oz) / dt : 0
     this.v = (this.v || 0) + (Math.min(real, this.sp) - (this.v || 0)) * (1 - Math.exp(-dt * 14))
     if (this.v < 0.03 && !want) this.v = 0
+    this.pose(dt)
+  }
+  /** A step by itself to the point on the floor; true when he is there. */
+  walk(dt, x, z, speed = 1.12) {
+    const dx = x - this.p.x,
+      dz = z - this.p.z,
+      left = Math.hypot(dx, dz)
+    if (left < 0.012) {
+      this.v = this.sp = 0
+      return true
+    }
+    const step = Math.min(left, speed * Math.min(1, left * 4 + 0.15) * dt)
+    this.yaw = wrap(this.yaw + wrap(Math.atan2(dx, dz) - this.yaw) * (1 - Math.exp(-dt * 10)))
+    this.p.x += (dx / left) * step
+    this.p.z += (dz / left) * step
+    this.v = dt ? step / dt : 0
+    return false
+  }
+  /** Turns on the spot; true when he looks there. */
+  turn(dt, yaw) {
+    const left = wrap(yaw - this.yaw)
+    this.v = this.sp = 0
+    this.yaw = wrap(this.yaw + left * (1 - Math.exp(-dt * 9)))
+    return Math.abs(left) < 0.02
+  }
+  pose(dt) {
     const g = this.hero,
       r = g.root
     r.position.copy(this.p)
@@ -246,7 +274,8 @@ export class Player {
   }
   light(dt) {
     if (!this.P) return
-    const { x: X, y: Y, z: Zs, day, night } = this.P,
+    const { x: X, y: Y, day, night, gold } = this.P,
+      [kd, kn, kg] = this.mix,
       N = [X.length, Y.length],
       u = cl((this.p.x - X[0]) / (X[1] - X[0]), 0, N[0] - 1.001),
       v = cl((-this.p.z - Y[0]) / (Y[1] - Y[0]), 0, N[1] - 1.001),
@@ -254,8 +283,7 @@ export class Player {
       j = v | 0,
       a = u - i,
       b = v - j,
-      o = new Array(12).fill(0),
-      k = this.k
+      o = new Array(12).fill(0)
     for (const [p, q, w] of [
       [i, j, (1 - a) * (1 - b)],
       [i + 1, j, a * (1 - b)],
@@ -263,7 +291,8 @@ export class Player {
       [i + 1, j + 1, a * b],
     ]) {
       const n = q * N[0] + p
-      for (let c = 0; c < 12; c++) o[c] += w * (day[n][c] * (1 - k) + night[n][c] * k)
+      for (let c = 0; c < 12; c++)
+        o[c] += w * (day[n][c] * kd + night[n][c] * kn + (gold?.[n][c] ?? 0) * kg)
     }
     // a probe holds the mean rgb, then its gradients along x, y and z
     const lum = (i) => 0.3 * o[i] + 0.6 * o[i + 1] + 0.1 * o[i + 2],
@@ -285,8 +314,8 @@ export class Player {
       shd.push(Math.max(am - 0.7 * Math.max(0, gr), am * 0.3))
     }
     const tone = (q, ref) => {
-      const l = 0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2],
-        t = ref * Math.pow(l / (l + this.w0 * (1 - k) + this.w1 * k), 0.62),
+      const l = Math.max(1e-6, 0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2]),
+        t = ref * Math.pow(l / (l + this.w0 * kd + this.w1 * kn + this.w2 * kg), 0.62),
         sat = 0.62
       return q.map((x) => t * (1 + (x / l - 1) * sat))
     }
@@ -295,7 +324,7 @@ export class Player {
       e = this.lt ? 1 - Math.exp(-dt * 6) : 1
     this.lt = 1
     this.c.lerp(new THREE.Color(...C.map((x) => cl(x, 0, 1.03))), e)
-    const r = new THREE.Color(...C.map((x, i) => cl((D[i] / x) * 1.16, 0.62, 1.1)))
+    const r = new THREE.Color(...C.map((x, i) => cl((D[i] / Math.max(x, 1e-6)) * 1.16, 0.62, 1.1)))
     this.s.lerp(new THREE.Color(this.c.r * r.r, this.c.g * r.g, this.c.b * r.b), e)
     this.d.lerp(dir, e).normalize()
     this.hero.setLight(this.c, this.s, this.d)
@@ -303,3 +332,4 @@ export class Player {
 }
 Player.prototype.w0 = 0.16
 Player.prototype.w1 = 0.1
+Player.prototype.w2 = 0.34

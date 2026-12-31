@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
 import { AppProvider } from '@/components/AppContext'
 import AppShell from '@/components/AppShell'
+import AtDesk from '@/components/room/AtDesk'
 import { TasksProvider } from '@/components/tasks/TasksContext'
 import { FocusProvider } from '@/components/focus/FocusTimer'
 import { profileFor } from '@/lib/profile'
@@ -30,7 +31,9 @@ export default async function PrivateLayout({ children }) {
       />
       <TasksProvider>
         <FocusProvider>
-          <AppShell>{children}</AppShell>
+          <AtDesk>
+            <AppShell>{children}</AppShell>
+          </AtDesk>
         </FocusProvider>
       </TasksProvider>
     </AppProvider>

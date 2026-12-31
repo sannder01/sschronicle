@@ -966,6 +966,14 @@
 :root[data-style='terminal'] .relic-card.current {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
 }
+html[data-style='terminal'][data-desk='open'] > body,
+html[data-style='terminal'][data-desk='closing'] > body {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .desk {
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+}
 :root[data-style='terminal'] .room button,
 :root[data-style='terminal'] .room-home,
 :root[data-style='terminal'] .room-file {
@@ -981,6 +989,12 @@
   border-radius: 0;
 }
 :root[data-style='terminal'] .room-stick i {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .room kbd {
+  border-radius: 0;
+}
+:root[data-style='terminal'] .room-late {
   border-radius: 0;
 }
 :root[data-style='terminal'] .chip {

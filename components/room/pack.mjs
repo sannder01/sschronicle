@@ -9,7 +9,7 @@ const MAGIC = 0x4d4f4f52 // "ROOM"
 export const signedText = (parts) =>
   'chronicle-room-v1\n' + parts.map(({ size, sha256 }) => `${size}:${sha256}`).join('\n')
 
-/** Takes a pack apart: `{ meta, file(name) }`. */
+/** Takes a pack apart: `{ meta, has(name), file(name) }`. */
 export function openPack(buffer) {
   const view = new DataView(buffer)
   if (buffer.byteLength < 8 || view.getUint32(0, true) !== MAGIC) throw new Error('NOT_A_ROOM')
@@ -18,6 +18,7 @@ export function openPack(buffer) {
   const { meta, files } = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 8, start - 8)))
   return {
     meta,
+    has: (name) => name in files,
     file(name) {
       const place = files[name]
       if (!place) throw new Error(`NO_FILE ${name}`)

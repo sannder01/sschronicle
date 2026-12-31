@@ -119,3 +119,120 @@ test('the pages: closed to strangers, the owner uploads a file and gets to the r
   expect(policy).toEqual([])
   await mine.close()
 })
+
+/** The page of a whole made-up room, see scripts/testing/room-scene.mjs. */
+async function openRoom(browser, playwright, look = {}) {
+  const { boxRoom } = await import('../../scripts/testing/room-scene.mjs'),
+    api = await client(playwright, 'a')
+  await upload(api, await makeRoom(...(await boxRoom())))
+  // the same page in fewer dots: the machine of the checks draws without a video card
+  const context = await browser.newContext({ deviceScaleFactor: 0.4, ...look }),
+    page = await context.newPage(),
+    seen = { parts: 0, errors: [] }
+  await login(context, 'a')
+  page.on('request', (request) => (seen.parts += /\/api\/room\/[^/]+\/\d/.test(request.url())))
+  page.on('pageerror', (error) => seen.errors.push(String(error)))
+  await page.goto('/room')
+  await expect(page.locator('.room')).toHaveAttribute('data-state', 'ready', { timeout: 60000 })
+  return { api, context, page, seen }
+}
+const press = (page, name) => page.getByRole('button', { name, exact: true }).click()
+
+test('he sits down at the computer: the site is on the monitor, the room waits behind it', async ({
+  browser,
+  playwright,
+}) => {
+  const { api, context, page, seen } = await openRoom(browser, playwright),
+    html = page.locator('html')
+  await press(page, 'Компьютер')
+  await expect(page).toHaveURL(/\/app$/)
+  await expect(html).toHaveAttribute('data-desk', 'open')
+  const site = page.locator('body'),
+    inside = await site.boundingBox(),
+    { width, height } = page.viewportSize()
+  expect(inside.width).toBeLessThan(width)
+  expect(inside.y + inside.height).toBeLessThan(height)
+  expect(inside.width / inside.height).toBeCloseTo(width / height, 1)
+
+  // the site scrolls inside its window, and its parts that follow the scroll know it
+  await expect(page.locator('.hub-index-item').first()).toBeAttached()
+  await page.mouse.move(width / 2, height / 2)
+  await page.mouse.wheel(0, 300)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+  await page.locator('.site-fab-button').click()
+  await page.locator('.site-fab a[href="/app/tasks"]').click()
+  await expect(page).toHaveURL(/\/app\/tasks$/)
+  await expect(html).toHaveAttribute('data-desk', 'open')
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+  await press(page, 'На весь экран')
+  expect((await site.boundingBox()).width).toBe(width)
+  await press(page, 'На монитор')
+  await press(page, 'Встать')
+  await expect(page).toHaveURL(/\/room$/)
+  await expect(page.locator('.room-bar')).toBeVisible()
+  await expect(html).not.toHaveAttribute('data-desk')
+  // it is the same room: nothing was loaded for the second time
+  expect(seen).toEqual({ parts: 1, errors: [] })
+  await expect(page.locator('canvas')).toHaveCount(1)
+
+  // the room sleeps under the whole site, and the browser's own way back wakes it
+  await press(page, 'Компьютер')
+  await expect(html).toHaveAttribute('data-desk', 'open')
+  await press(page, 'На весь экран')
+  await page.goBack()
+  await expect(page.locator('.room-bar')).toBeVisible()
+  await expect(html).not.toHaveAttribute('data-desk')
+  expect(seen).toEqual({ parts: 1, errors: [] })
+
+  // a page that is not the site has no monitor around it
+  await press(page, 'Компьютер')
+  await expect(html).toHaveAttribute('data-desk', 'open')
+  await page.evaluate(() => window.next.router.push('/room/upload'))
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(html).not.toHaveAttribute('data-desk')
+  await expect(page.locator('html > canvas')).toHaveCount(0)
+
+  // the usual way back leaves nothing of the room behind
+  await page.goto('/room')
+  await expect(page.locator('.room')).toHaveAttribute('data-state', 'ready')
+  const canvas = await page.locator('.room canvas').elementHandle()
+  await page.getByRole('link', { name: 'В Chronicle' }).click()
+  await expect(page).toHaveURL(/\/app$/)
+  await expect(html).not.toHaveAttribute('data-desk')
+  await expect(page.locator('html > canvas, .room canvas')).toHaveCount(0)
+  // nor in the memory of the video card
+  await expect
+    .poll(() => canvas.evaluate((element) => element.getContext('webgl2').isContextLost()))
+    .toBe(true)
+  expect(await page.evaluate(() => getComputedStyle(document.body).transform)).toBe('none')
+  await Promise.all([context.close(), api.dispose()])
+})
+
+test('the diary on the white desk is the real one', async ({ browser, playwright }) => {
+  const { api, context, page, seen } = await openRoom(browser, playwright),
+    book = page.locator('.solo[data-shown]'),
+    words = `Пишу за белым столом, WASD ${Date.now()}`
+  await press(page, 'Дневник')
+  await expect(book).toBeVisible({ timeout: 40000 })
+  await page.locator('.page-words [contenteditable]').first().click()
+  await page.keyboard.type(words)
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Qyzylorda' }).format()
+  await expect
+    .poll(async () => JSON.stringify(await call(api, `/api/diary/${today}`)))
+    .toContain(words)
+
+  await page.keyboard.press('Escape')
+  await press(page, 'Закрыть дневник')
+  await expect(book).toHaveCount(0)
+  await expect(page.locator('.room-bar')).toBeVisible()
+  expect(seen.errors).toEqual([])
+
+  // on a phone there is one page, and nothing sticks out
+  await page.setViewportSize({ width: 390, height: 844 })
+  await press(page, 'Дневник')
+  await expect(book).toBeVisible()
+  await expect(page.locator('.page-words').getByText(words)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await Promise.all([context.close(), api.dispose()])
+})

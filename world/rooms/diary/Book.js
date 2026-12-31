@@ -1,5 +1,6 @@
 'use client'
-// The diary before the eyes. `day` is the page it must be open at, null means closed.
+// The diary before the eyes. `day` is the page it must be open at, null means closed. The keys turn its pages while it
+// is `awake`.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { addDays, daysBetween, displayDate } from '@/lib/dates'
 import { PAPERS } from '@/lib/diary/format.mjs'
@@ -10,37 +11,20 @@ import { useRouter } from '../../ui/router'
 import { Spot, useArrived, useBox, useRoom, useStage } from '../../ui/scene'
 import { sound } from '../../ui/sound'
 import { Choice, Icon, Pocket, Prop, useKeys } from '../../ui/things'
-import { useWorld } from '../../ui/World'
+import { useWorld } from '../../ui/context'
 import { MAX_STICKERS, newSticker, Quills } from '../../ui/writing'
 import { snapshot, turnPages } from './leaf'
 import { Pages } from './Pages'
+import { H, isSingle, PAGE, place, W } from './place'
 import { Spread, stillBook } from './Spread'
 import { LIST, urlOf, usePage } from './usePage'
 
-// the painting of the open book is 1057x668: the fold is at 528, a page is 458 wide
-const [W, H, FOLD, PAGE] = [1057, 668, 528, 458]
 export const FIRST = '0001-01-01'
 export const LAST = '9999-12-31'
 const PAPER_NAMES = { ruled: ['Линии', 'Lines'], grid: ['Клетка', 'Grid'], plain: ['Чистый лист', 'Plain'] }
 const HAND = 'chronicle-world-hand'
 
-/** One page fills a narrow or a low screen, otherwise the whole book lies in the middle. */
-const isSingle = (w, h) => w < 880 || h < 560 || w / h < 0.9
-function place(w, h) {
-  if (isSingle(w, h)) {
-    const u = (w - 8) / PAGE
-    const [top, bottom] = [h < 560 ? 8 : 56, h < 560 ? 52 : 62]
-    const v = (h - top - bottom) / 566
-    return [-FOLD * u, top - 13 * v, (W - FOLD) * u, top - 13 * v + H * v]
-  }
-  const width = Math.min(w * 0.86, ((h - 92) * W) / H, 1900)
-  const height = (width * H) / W
-  const x = (w - width) / 2
-  const y = Math.max(10, (h - height - 70) / 2)
-  return [x, y, x + width, y + height]
-}
-
-export function Book({ day, onClosed }) {
+export function Book({ day, awake = true, onOpened, onClosed }) {
   const { t, lang, today, say } = useWorld()
   const { room, go } = useRoom()
   const stage = useStage()
@@ -142,7 +126,8 @@ export function Book({ day, onClosed }) {
       if (gone) return
       inside.current.replaceChildren()
       setState(opening ? 'open' : 'closed')
-      if (!opening) onClosed()
+      if (opening) onOpened?.()
+      else onClosed()
     }
     run()
     return () => {
@@ -259,7 +244,7 @@ export function Book({ day, onClosed }) {
   const dragged = useRef(0)
 
   useEffect(() => {
-    if (state !== 'open') return
+    if (state !== 'open' || !awake) return
     const key = (e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open], [popover]:popover-open')) return
       if (e.target.closest?.('input, textarea, select, [contenteditable="true"], [role=slider], .scrap, .stamp, [role=radiogroup]')) return
@@ -270,7 +255,7 @@ export function Book({ day, onClosed }) {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [state, day, visit])
+  }, [state, day, awake, visit])
 
   const stick = (emoji) => {
     const stickers = page?.stickers ?? []

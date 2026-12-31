@@ -8,7 +8,8 @@
 @import '@fontsource/bad-script/cyrillic-400.css';
 @import '@fontsource/bad-script/latin-400.css';
 
-:root {
+.world,
+.world ~ * {
   --title: 'Kurale', 'Alegreya Variable', Georgia, serif;
   --text: 'Alegreya Variable', Georgia, serif;
   --hand: 'Neucha', 'Comic Sans MS', cursive;
@@ -28,8 +29,8 @@
   --sky: #2f5f86;
   --night: #0b0908;
 }
-html,
-body {
+html:has(.world),
+body:has(.world) {
   margin: 0;
   background: #0b0908;
 }

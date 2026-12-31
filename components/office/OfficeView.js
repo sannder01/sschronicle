@@ -125,11 +125,11 @@ export default function OfficeView({ agents, selected, onSelect }) {
   const find = (event) => {
     const { life, zoom, margin } = office.current
     if (!life) return null
-    const rect = canvas.current.getBoundingClientRect()
-    return (
-      personAt(life, (event.clientX - rect.left - margin) / zoom, (event.clientY - rect.top) / zoom)
-        ?.id ?? null
-    )
+    const rect = canvas.current.getBoundingClientRect(),
+      scale = rect.width / canvas.current.offsetWidth || 1, // less than 1 on the monitor of the 3D room
+      x = (event.clientX - rect.left) / scale - margin,
+      y = (event.clientY - rect.top) / scale
+    return personAt(life, x / zoom, y / zoom)?.id ?? null
   }
   const summary = agents.length
     ? agents.map((agent) => `${agent.name}: ${doing(agent, t).toLowerCase()}`).join(', ')

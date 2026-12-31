@@ -15,5 +15,13 @@ export default async function Page() {
   const room = await roomOf(session.user.id)
   if (!room) notFound()
   const { settings } = await profileFor(session.user.id)
-  return <RoomPage room={room} language={settings.language} motion={settings.animations} />
+  return (
+    <RoomPage
+      room={room}
+      user={{ id: session.user.id, name: session.user.name }}
+      language={settings.language}
+      timezone={settings.timezone}
+      motion={settings.animations}
+    />
+  )
 }

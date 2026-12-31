@@ -2,22 +2,55 @@
 // an opened pack (components/room/pack.mjs) and gets a small set of controls back.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { at, gltf, loadRoom, reflections, texture } from './baked.js'
+import { Acts, sheetFrame } from './acts.js'
+import { at, gltf, loadRoom, pause, reflections, texture, upload } from './baked.js'
+import { Diary } from './book.js'
 import { Hero } from './hero.js'
 import { Mirror } from './mirror.js'
+import { Outside } from './outside.js'
 import { Player } from './player.js'
+import { Seats } from './seats.js'
+import { Sun, sunUniforms } from './sun.js'
+import { Window } from './window.js'
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-const DAY = { back: new THREE.Color(0x17181b), exposure: 1.36, sky: new THREE.Color(0xf2f7ff) }
-const NIGHT = { back: new THREE.Color(0x08080c), exposure: 1.45, sky: new THREE.Color(0x0b1226) }
+// what the light is made of: the colour behind the room, the exposure, the plain sky before the yard
+const LIGHTS = {
+  day: { back: new THREE.Color(0x17181b), exposure: 1.36, sky: new THREE.Color(0xf2f7ff) },
+  night: { back: new THREE.Color(0x08080c), exposure: 1.45, sky: new THREE.Color(0x0b1226) },
+  gold: {
+    back: new THREE.Color(0x130f0e),
+    exposure: 1.12,
+    sky: new THREE.Color(0xf0b070),
+    // the shade is darker than it was baked, so that the sun stands out
+    soft: 0.42,
+  },
+}
+const TIMES = ['day', 'night', 'gold']
 const PHOTO_FOV = 53.3
 
 /**
- * `motion: false` makes the camera jump instead of flying between the views.
- * `onView(key)` tells when the view changes by itself (a walking key pressed in the overview).
+ * `motion: false` makes the camera jump instead of flying between the views, `fine: false` is for
+ * phones, `paper` is a picture for the pages of the diary, `signal` stops the work when the page has
+ * gone. `on.view(key)` tells when the view changes by itself (a walking key pressed in the overview),
+ * `on.near(key)` what the hero can use from where he stands, `on.scene({ key, phase })` how his act
+ * goes (acts.js).
  */
-export async function createRoom({ canvas, pack, motion = true, onView, onProgress }) {
+export async function createRoom(options) {
+  const stop = new AbortController()
+  try {
+    return await build(options, stop)
+  } catch (error) {
+    stop.abort()
+    throw error
+  }
+}
+
+async function build(
+  { canvas, pack, motion = true, fine = true, paper, signal, on: tell = {}, onProgress },
+  stop,
+) {
   const { meta } = pack,
     { w: W, l: L, h: H } = meta.size
   const renderer = new THREE.WebGLRenderer({
@@ -26,56 +59,113 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
     powerPreference: 'high-performance',
   })
   renderer.toneMapping = THREE.AgXToneMapping
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, fine ? 2 : 1.75))
   renderer.autoClear = false
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(PHOTO_FOV, 1, 0.02, 60),
-    uniforms = { mixv: { value: 0 }, spec: { value: 1 }, amb: { value: 0.16 } },
-    back = DAY.back.clone(),
-    stop = new AbortController(),
+    rays = sunUniforms(),
+    uniforms = {
+      mixw: { value: new THREE.Vector3(1, 0, 0) },
+      spec: { value: 1 },
+      amb: { value: 0.16 },
+      ...rays,
+    },
+    back = LIGHTS.day.back.clone(),
     on = (target, type, listener, options) =>
-      target.addEventListener(type, listener, { signal: stop.signal, ...options })
+      target.addEventListener(type, listener, { signal: stop.signal, ...options }),
+    // what has to be done when the room goes. Not with on(): a signal takes the listeners that hang
+    // on it off before it tells them anything
+    atEnd = (run) => stop.signal.addEventListener('abort', run, { once: true }),
+    // everything the room has given to the video card goes with its context
+    free = () => {
+      renderer.dispose()
+      renderer.forceContextLoss()
+    }
+  let outside = null
+  atEnd(() => {
+    renderer.setAnimationLoop(null)
+    // the yard that is being made needs the video card to the end
+    if (outside) outside.gone = true
+    if (outside?.asked) outside.asked.then(free)
+    else free()
+  })
 
   const env = await reflections(renderer, pack)
   scene.environment = env.day
+  signal?.throwIfAborted()
   onProgress?.(0.3)
-  const { scene: room, groups, spins, sky, glass } = await loadRoom(renderer, pack, uniforms)
+  const loaded = await loadRoom(renderer, pack, uniforms, { max: fine ? 4096 : 1536 }),
+    { scene: room, groups, spins, sky, glass, screen } = loaded
+  signal?.throwIfAborted()
   scene.add(room, ...spins)
   onProgress?.(0.8)
   const folds = await texture(pack.file('folds'))
   folds.generateMipmaps = true
   folds.minFilter = THREE.LinearMipmapLinearFilter
   folds.anisotropy = 8
-  const hero = new Hero(await gltf(pack.file('hero')), folds),
+  upload(renderer, folds)
+  const hero = new Hero(await gltf(pack.file('hero')), folds, rays),
     player = new Player(scene, hero, pack.file('nav'), meta),
     mirror = glass && new Mirror(glass, scene, renderer)
+  signal?.throwIfAborted()
   onProgress?.(0.95)
+
+  // ---- what moves in the room and what is behind its window
+  const sun =
+      meta.sun &&
+      new Sun({ renderer, scene, uniforms: rays, look: meta.sun, room: meta.size, at, fine }),
+    sash = meta.window && new Window({ scene, groups, look: meta.window }),
+    diary = meta.book && new Diary({ scene, groups, look: meta.book, uniforms, paper }),
+    seats =
+      meta.seats &&
+      new Seats({
+        player,
+        scene,
+        seats: meta.seats,
+        chair: groups.vc_spinchair,
+      })
+  if (meta.sky) outside = new Outside({ renderer, scene, sheet: meta.sky, fine, motion })
+  if (sun) {
+    for (const mesh of [...(groups.fx_W ?? []), ...(groups.fx_dsh_W ?? [])])
+      mesh.userData.noShadow = true
+    scene.traverse((mesh) => {
+      if (mesh.isMesh && mesh.material.transparent) mesh.userData.noShadow = true
+    })
+    sun.cast(scene)
+    sun.cast(hero.root, true)
+    if (seats?.chair) sun.cast(seats.chair, true)
+  }
+
+  // out of the window only the sheet of the yard is drawn
+  const yardOnly = new THREE.Scene(),
+    alone = new THREE.Camera()
+  if (outside) yardOnly.add(outside.cover)
 
   // ---- walls hide when the camera looks from behind them, like in a doll's house
   const walls = []
-  const wall = (name, hidden) =>
+  const wall = (name, hidden, window) =>
     walls.push({
       hidden,
+      window,
       meshes: Object.entries(groups)
         .filter(([key]) => name.test(key))
         .flatMap(([, meshes]) => meshes),
     })
-  const outside = (c) => c.y > H || c.x < 0 || c.x > W || -c.z < -1.8 || -c.z > L + 0.3
+  const around = (c) => c.y > H || c.x < 0 || c.x > W || -c.z < -1.8 || -c.z > L + 0.3
   wall(/_L$/, (c) => c.x < -0.01)
   wall(/_R$/, (c) => c.x > W + 0.02)
   wall(/_D$/, (c) => -c.z < -0.02)
-  wall(/_W$/, (c) => -c.z > L + 0.02)
+  wall(/_W$/, (c) => -c.z > L + 0.02, true)
   wall(/_ceil$/, (c) => c.y > H - 0.02)
-  wall(/_B$/, outside)
+  wall(/_B$/, around)
   wall(/^fx_W$/, () => false)
+  wall(/^fx_dsh_W$/, () => false)
+  // the sheet of the yard is in the place of the painted sky
   for (const mesh of groups.fx_W ?? [])
-    if (mesh.material.name === 'sky') walls.push({ hidden: outside, meshes: [mesh], sky: true })
-  if (sky && meta.sky) {
-    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(...meta.sky.size), sky)
-    sheet.position.copy(at(...meta.sky.at))
-    scene.add(sheet)
-    walls.push({ hidden: (c) => !outside(c) || -c.z > L, meshes: [sheet], sky: true })
-  }
+    if (mesh.material.name === 'sky') {
+      if (outside) mesh.removeFromParent()
+      else walls.push({ hidden: around, meshes: [mesh], sky: true })
+    }
 
   // ---- views
   const orbit = new OrbitControls(camera, canvas)
@@ -125,7 +215,9 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
       return { p, q: turn(p, at(...view.look)), fov: view.fov }
     }
 
-  let mode = 'fly', // fly: between two views, orbit: around the room, look: from a point, play: the game
+  // fly: between two views, orbit: around the room, look: from a point, play: the game,
+  // still: an act holds the camera, lean: out of the window
+  let mode = 'fly',
     view = '',
     fly = null,
     fade = 0,
@@ -147,11 +239,14 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
       played = true
       player.face = 1
     }
-    if (key !== 'play' && document.pointerLockElement === canvas) document.exitPointerLock()
+    if (key !== 'play') {
+      if (locked()) document.exitPointerLock()
+      letGo()
+    }
     view = key
     const to = VIEWS[key]()
     // a sharp turn would only smear: cross-fade instead
-    if (!now && camera.quaternion.angleTo(to.q) > 1.6) {
+    if (!now && !to.ms && camera.quaternion.angleTo(to.q) > 1.6) {
       canvas.style.opacity = 0
       mode = 'fly'
       fly = null
@@ -172,15 +267,18 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
   function flight(dt) {
     if (!fly) return
     const { from, to } = fly
-    fly.t = Math.min(1, fly.t + dt / 1.25)
+    fly.t = Math.min(1, fly.t + (dt * 1000) / (to.ms ?? 1250))
     if (playing()) {
       player.camera(dt)
       to.p.copy(player.eye)
       to.q.copy(player.q)
     }
     const k = ease(fly.t),
-      fov = view === 'overview' || playing() ? to.fov : fit(to.fov)
-    camera.position.lerpVectors(from.p, to.p, k)
+      fov = view === 'overview' || playing() || to.ms ? to.fov : fit(to.fov)
+    if (to.over) {
+      const [a, b] = [from.p.clone().lerp(to.over, k), to.over.clone().lerp(to.p, k)]
+      camera.position.lerpVectors(a, b, k)
+    } else camera.position.lerpVectors(from.p, to.p, k)
     camera.quaternion.slerpQuaternions(from.q, to.q, k)
     camera.fov = from.fov + (fov - from.fov) * k
     camera.updateProjectionMatrix()
@@ -192,6 +290,7 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
       orbit.enabled = true
       orbit.update()
     } else if (playing()) mode = 'play'
+    else if (to.ms) mode = view === 'out' ? 'lean' : 'still'
     else {
       mode = 'look'
       euler.setFromQuaternion(camera.quaternion)
@@ -199,56 +298,109 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
     }
   }
 
+  // ---- acts of the hero
+  const acts =
+    seats &&
+    new Acts({
+      player,
+      seats,
+      sash,
+      outside,
+      diary,
+      frames: { screen: screen && sheetFrame(screen), book: diary?.frame },
+      views: VIEWS,
+      motion,
+      setView,
+      onNear: (key) => tell.near?.(key),
+      onScene(state) {
+        if (state?.phase === 'going') letGo()
+        tell.scene?.(state)
+      },
+    })
+  /** Begins an act: in the game he walks up to a thing near him, otherwise he is already there. */
+  function act(key = acts?.close) {
+    if (!acts || !key || acts.key) return false
+    if (locked()) document.exitPointerLock()
+    if (key === 'window') outside?.load()
+    const game = playing(),
+      begun = acts.begin(key, game ? 'play' : 'overview', game && acts.close === key)
+    // from a close view of a thing it ends in the overview: he would stand right before the camera
+    if (begun && !game) tell.view?.('overview')
+    return begun
+  }
+
   // ---- controls
-  const keys = {}
-  const typing = (event) => event.target.closest?.('input, textarea, select, [contenteditable]')
+  const keys = {},
+    pointers = new Map(),
+    typing = ({ target }) => target.isContentEditable || target.closest?.('input, textarea, select')
+  let pinch = 0,
+    tap = null
+  /** As if every key and every finger went up: their own events may never come. */
+  function letGo() {
+    for (const code in keys) keys[code] = 0
+    player.joy = [0, 0]
+    player.run = false
+    pointers.clear()
+    pinch = 0
+    tap = null
+  }
   const changeEye = () => {
     player.first = !player.first
     if (!player.first) player.dist = Math.max(player.dist, 1.5)
   }
   on(window, 'keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || typing(event)) return
+    if (acts?.key) {
+      const { key, phase } = acts,
+        // when the site or the pages of the diary have come, the way back is on them
+        free = key === 'window' || phase === 'going' || (key === 'diary' && diary.visible)
+      if (free && (event.code === 'Escape' || (key === 'window' && event.code === 'KeyE')))
+        acts.leave()
+      return
+    }
     keys[event.code] = 1
     if (!playing()) {
       if (/^(Key[WASD]|Arrow)/.test(event.code)) {
         setView('play')
-        onView?.('play')
+        tell.view?.('play')
       }
       return
     }
     if (event.code === 'KeyV' && !event.repeat) changeEye()
+    if (event.code === 'KeyE' && !event.repeat) act()
     if (event.code.startsWith('Arrow')) event.preventDefault()
   })
   on(window, 'keyup', (event) => (keys[event.code] = 0))
-  on(window, 'blur', () => Object.keys(keys).forEach((code) => (keys[code] = 0)))
+  on(window, 'blur', letGo)
 
-  const locked = () => document.pointerLockElement === canvas,
-    pointers = new Map()
-  let pinch = 0
+  const locked = () => document.pointerLockElement === canvas
   const zoom = (by) => {
-    camera.fov = clamp(camera.fov + by, 16, 88)
+    camera.fov = mode === 'lean' ? clamp(camera.fov + by, 18, 60) : clamp(camera.fov + by, 16, 88)
     camera.updateProjectionMatrix()
   }
   on(canvas, 'click', (event) => {
-    if (mode !== 'play' || event.pointerType === 'touch' || locked()) return
+    if (mode !== 'play' || acts?.key || event.pointerType === 'touch' || locked()) return
     // refused lock is fine: dragging works too
     canvas.requestPointerLock?.()?.catch?.(() => {})
   })
   on(window, 'mousemove', (event) => {
     if (locked() && mode === 'play') player.look(event.movementX * 0.0024, event.movementY * 0.0024)
   })
+  const held = () => mode === 'look' || mode === 'lean' || (playing() && !acts?.key)
   on(canvas, 'pointerdown', (event) => {
-    if ((mode !== 'look' && !playing()) || locked()) return
+    if (!held() || locked()) return
+    tap = mode === 'lean' && !pointers.size ? [event.clientX, event.clientY] : null
     pointers.set(event.pointerId, [event.clientX, event.clientY])
     canvas.setPointerCapture(event.pointerId)
     pinch = 0
   })
   on(canvas, 'pointermove', (event) => {
     const old = pointers.get(event.pointerId)
-    if (!old || (mode !== 'look' && !playing())) return
+    if (!old || !held()) return
     const dx = event.clientX - old[0],
       dy = event.clientY - old[1]
     pointers.set(event.pointerId, [event.clientX, event.clientY])
+    if (tap && Math.hypot(event.clientX - tap[0], event.clientY - tap[1]) > 8) tap = null
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()],
         apart = Math.hypot(a[0] - b[0], a[1] - b[1])
@@ -258,21 +410,30 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
     } else if (playing()) player.look(dx * 0.0052, dy * 0.0052)
     else {
       const k = ((camera.fov / innerHeight) * Math.PI) / 180
+      if (mode === 'lean') return acts.turnHead(dx * k, dy * k)
       head.yaw += dx * k
       head.pitch = clamp(head.pitch + dy * k, -1.45, 1.45)
       head.roll *= 0.9
     }
   })
-  for (const type of ['pointerup', 'pointercancel'])
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
     on(canvas, type, (event) => {
       pointers.delete(event.pointerId)
       pinch = 0
+      // a press without a move is a snowball
+      if (tap && type === 'pointerup' && mode === 'lean')
+        acts.throwBall(
+          camera,
+          (event.clientX / innerWidth) * 2 - 1,
+          1 - (event.clientY / innerHeight) * 2,
+        )
+      tap = null
     })
   on(
     canvas,
     'wheel',
     (event) => {
-      if (mode === 'orbit') return
+      if (mode === 'orbit' || mode === 'still') return
       event.preventDefault()
       if (playing()) player.zoom(event.deltaY * 0.0016)
       else zoom(event.deltaY * 0.03)
@@ -281,47 +442,111 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
   )
 
   // ---- light
-  let night = 0,
-    nightTo = 0
+  const share = [1, 0, 0], // of the day, the evening and the sunset
+    goal = [1, 0, 0]
+  let asked = 'day'
+  /** 'day', 'night' or 'gold'. The light of the sunset is read when it is wanted for the first time. */
+  async function setLight(time) {
+    asked = time
+    if (time === 'gold') await loaded.gold()
+    if (asked !== time || stop.signal.aborted) return
+    TIMES.forEach((name, i) => (goal[i] = name === time ? 1 : 0))
+  }
+  const blend = (key) => share.reduce((sum, part, i) => sum + part * LIGHTS[TIMES[i]][key], 0)
+  const paint = (color, key) => {
+    color.setRGB(0, 0, 0)
+    share.forEach((part, i) => {
+      const from = LIGHTS[TIMES[i]][key]
+      color.r += from.r * part
+      color.g += from.g * part
+      color.b += from.b * part
+    })
+    return color
+  }
+  let mood = ''
   function light(dt) {
-    night += (nightTo - night) * (motion ? Math.min(1, dt * 3.2) : 1)
-    if (Math.abs(nightTo - night) < 0.002) night = nightTo
-    uniforms.mixv.value = night
-    uniforms.spec.value = 0.25 + 0.75 * Math.abs(night * 2 - 1)
+    const pace = motion ? Math.min(1, dt * 2.6) : 1
+    let moving = false
+    share.forEach((part, i) => {
+      const next = part + (goal[i] - part) * pace
+      share[i] = Math.abs(goal[i] - next) < 0.002 ? goal[i] : next
+      moving ||= share[i] !== goal[i]
+    })
+    const top = Math.max(...share),
+      [day, night, gold] = share
+    uniforms.mixw.value.set(day, night, gold * LIGHTS.gold.soft)
+    uniforms.spec.value = 0.25 + 0.75 * Math.abs(top * 2 - 1)
     // seen from outside, the dark corners of a doll's house need a little light
-    const dark = view === 'overview' ? 0.16 - 0.11 * night : 0.004
+    const dark = view === 'overview' ? 0.16 * day + 0.05 * night + 0.07 * gold : 0.004
     uniforms.amb.value += (dark - uniforms.amb.value) * Math.min(1, dt * 4)
-    scene.environment = night > 0.5 ? env.night : env.day
-    renderer.toneMappingExposure = DAY.exposure + (NIGHT.exposure - DAY.exposure) * night
-    back.lerpColors(DAY.back, NIGHT.back, night)
-    renderer.setClearColor(back, 1)
+    scene.environment = env[TIMES[share.indexOf(top)]] ?? env.day
+    renderer.toneMappingExposure = blend('exposure')
+    renderer.setClearColor(paint(back, 'back'), 1)
     mirror?.bg.material.uniforms.c.value.copy(back)
-    sky?.emissive.lerpColors(DAY.sky, NIGHT.sky, night)
-    player.k = night
+    if (outside) paint(outside.uniforms.plain.value, 'sky')
+    else if (sky) paint(sky.emissive, 'sky')
+    player.mix = share
+    if (sun) sun.power = gold
+    if (sash && sash.up !== gold) {
+      sash.setBlinds(gold)
+      if (sun) sun.dirty = true
+    }
+    const now = share.map((part) => part.toFixed(3)).join()
+    if (now !== mood) outside?.setMood(share)
+    mood = now
+    return moving
   }
 
   // ---- frames
+  let out = false // the camera of the act looks out into the yard, not back into the room
   const show = () => {
-    for (const { meshes, hidden, sky: far } of walls) {
+    for (const { meshes, hidden, sky: far, window } of walls) {
       const passing =
         !far && fly && ((fly.t < 0.8 && hidden(fly.from.p)) || (fly.t > 0.2 && hidden(fly.to.p)))
-      const visible = !hidden(camera.position) && !passing
+      // through the open door one goes past the frame, not through a wall
+      const inside = !hidden(camera.position),
+        frame = window && acts?.key === 'window' && (inside || out)
+      const visible = frame || (inside && !passing)
       for (const mesh of meshes) mesh.visible = visible
     }
-    hero.body.visible = !(mode === 'play' && player.hide)
+    hero.body.visible = !hides()
+    if (sun) sun.air.visible = sun.dust.visible = sun.power > 0.001
+    if (outside) outside.uniforms.asPhoto.value = 0
+  }
+  // he must not stand before his own eyes
+  const hides = () => {
+    if (mode === 'play') return player.hide
+    if (view === 'screen' || view === 'book' || view === 'out') {
+      const { x, y, z } = camera.position
+      return Math.hypot(x - player.p.x, z - player.p.z) < 0.52 && y < 1.9
+    }
+    return false
   }
   // the mirror always sees the whole room and the hero, even when he looks with his own eyes
   const showAll = () => {
     for (const { meshes } of walls) for (const mesh of meshes) mesh.visible = true
     hero.body.visible = true
+    if (sun) sun.air.visible = false
+    if (outside) outside.uniforms.asPhoto.value = 1
   }
+  let time = 0,
+    last = 0,
+    asleep = false
   function frame(dt) {
+    time += dt
     light(dt)
     for (const axis of spins) axis.rotation.x -= dt * 17
     player.key = keys
     if (!playing()) {
       player.gaze = camera.position
       player.eye.copy(camera.position)
+    }
+    if (acts) {
+      const swung = sash?.open
+      acts.update(dt, mode !== 'fly')
+      if (sun && swung !== sash?.open) sun.dirty = true
+      // at the desk he looks at what he does
+      if (seats.k > 0.6) player.gaze = seats.look
     }
     player.update(dt, playing())
     if (mode === 'fly') flight(dt)
@@ -330,8 +555,19 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
       player.camera(dt)
       camera.position.copy(player.eye)
       camera.quaternion.copy(player.q)
-    } else camera.quaternion.setFromEuler(euler.set(head.pitch, head.yaw, head.roll))
-    if (mirror) mirror.draw(renderer, scene, camera, showAll, show)
+    } else if (mode === 'lean') acts.leanOut(camera)
+    else if (mode === 'look')
+      camera.quaternion.setFromEuler(euler.set(head.pitch, head.yaw, head.roll))
+    camera.updateMatrixWorld()
+    sun?.update(time, camera, showAll)
+    out = acts?.key === 'window' && camera.matrixWorld.elements[10] > 0
+    outside?.draw(camera, dt, out)
+    if (outside?.wide) {
+      // behind the frame there is nothing of the room to draw
+      renderer.clear()
+      alone.layers.set(0)
+      renderer.render(yardOnly, alone)
+    } else if (mirror) mirror.draw(renderer, scene, camera, showAll, show)
     else {
       renderer.clear()
       show()
@@ -343,42 +579,105 @@ export async function createRoom({ canvas, pack, motion = true, onView, onProgre
     camera.aspect = innerWidth / innerHeight
     if (mode === 'look') camera.fov = fit(baseFov)
     if (mode === 'play') camera.fov = playFov()
+    if (mode === 'lean') camera.fov = acts.outFov()
+    standAnew()
+  }
+  /** The window has another size now, or the book another place on it: so has the camera. */
+  function standAnew() {
+    if (fly) fly.to = VIEWS[view]()
+    if (mode === 'still') {
+      const { p, q, fov } = VIEWS[view]()
+      camera.position.copy(p)
+      camera.quaternion.copy(q)
+      camera.fov = fov
+    }
     camera.updateProjectionMatrix()
+    last = 0
   }
   on(window, 'resize', resize)
   resize()
   scene.updateMatrixWorld(true)
   setView('overview', true)
-  let last = performance.now()
-  renderer.setAnimationLoop((time) => {
-    frame(clamp((time - last) / 1000, 0, 0.05))
-    last = time
+  // pictures and shaders are made ready one by one in the background: the page must not stop
+  // while its bar is filling, nor right after the room has appeared
+  const pictures = new Set()
+  scene.traverse(({ material }) => {
+    for (const value of Object.values(material ?? {}))
+      if (value?.isTexture && value.image && !value.isRenderTargetTexture) pictures.add(value)
   })
+  for (const picture of pictures) {
+    renderer.initTexture(picture)
+    await pause()
+    signal?.throwIfAborted()
+  }
+  await Promise.all([
+    renderer.compileAsync(scene, camera),
+    outside && renderer.compileAsync(yardOnly, alone),
+  ])
+  last = performance.now()
+  renderer.setAnimationLoop((now) => {
+    // under the site or the diary little is seen of the room: the video card may rest
+    if (asleep || (mode === 'still' && acts.phase === 'here' && now - last < 160)) return
+    frame(clamp((now - last) / 1000, 0, 0.05))
+    last = now
+  })
+  frame(0)
   onProgress?.(1)
+  // the yard is heavy: it comes when the room is already there
+  const later = setTimeout(() => outside?.load(), 400)
+  atEnd(() => [fade, later].forEach(clearTimeout))
 
   return {
     setView,
     changeEye,
-    setNight: (value) => (nightTo = value ? 1 : 0),
+    setLight,
+    /** 'pc', 'diary' or 'window'; without a name, the thing next to the hero. */
+    act,
+    leave: () => acts?.leave(),
+    /** What this room can do: an old file has no sunset and no seats. */
+    can: {
+      gold: !!env.gold,
+      acts: ['pc', 'diary', 'window'].filter((key) => acts?.can(key)),
+    },
+    /** Where the page of the site wants to see the book, see Acts.bookView(). */
+    placeBook(place) {
+      if (!acts) return
+      acts.bookPlace = place
+      if (view === 'book') standAnew()
+    },
+    /** The pages of the site cover the whole book: what is under them is not drawn. */
+    showBook(value) {
+      if (diary) diary.visible = value
+      last = 0
+    },
+    /** Where the picture of the monitor is in the window when he sits at the computer. */
+    screenBox: () => acts?.screenBox(),
+    /** Nothing of the room is seen: no frames until it is woken. */
+    sleep: (value) => (asleep = value),
     /** The stick of a phone: -1..1 both ways, `run` when it is pulled far. */
     stick(x, y, run) {
       player.joy = [x, y]
       player.run = run
     },
-    inside: { camera, frame, mirror, player, renderer, scene },
+    inside: {
+      LIGHTS,
+      acts,
+      camera,
+      diary,
+      frame,
+      mirror,
+      outside,
+      player,
+      renderer,
+      sash,
+      scene,
+      seats,
+      sun,
+    },
     dispose() {
-      stop.abort()
-      clearTimeout(fade)
-      renderer.setAnimationLoop(null)
       if (locked()) document.exitPointerLock()
       orbit.dispose()
-      scene.traverse(({ geometry, material }) => {
-        geometry?.dispose()
-        for (const value of Object.values(material ?? {})) if (value?.isTexture) value.dispose()
-        material?.dispose?.()
-      })
-      for (const map of Object.values(env)) map.dispose()
-      renderer.dispose()
+      stop.abort()
     },
   }
 }

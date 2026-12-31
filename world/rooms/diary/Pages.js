@@ -7,7 +7,7 @@ import { useData } from '../../data/store'
 import { count, fold } from '../../data/words'
 import { useRouter } from '../../ui/router'
 import { Button, Field, Line, Prop, Sheet } from '../../ui/things'
-import { useWorld } from '../../ui/World'
+import { useWorld } from '../../ui/context'
 import { LIST } from './usePage'
 
 export const weekdayOf = (day, lang) => displayDate(day, lang, { weekday: 'long', day: undefined, month: undefined })

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { DiaryWriter } from '@/lib/diary/autosave.mjs'
 import { cardColor, emptyDiary, textToRich } from '@/lib/diary/format.mjs'
 import { useStore } from '../../data/store'
-import { useWorld } from '../../ui/World'
+import { useWorld } from '../../ui/context'
 
 export const LIST = '/api/diary'
 export const urlOf = (day) => `/api/diary/${day}`

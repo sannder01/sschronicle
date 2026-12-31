@@ -5,7 +5,7 @@ import { STICKER_COLORS } from '@/lib/learning-docs/format.mjs'
 import { clamp } from '../../engine/math'
 import { sound } from '../sound'
 import { Icon } from '../things'
-import { useWorld } from '../World'
+import { useWorld } from '../context'
 
 export const STAMPS = ['⭐', '❗', '❓', '✅', '❌', '💡', '📌', '🔥', '👍', '🎯', '⚠️', '🧠', '📝', '🏆', '❤️', '😊']
 export const SCRAPS = { yellow: '#f5dd85', pink: '#efbdb8', blue: '#b9d5e2', green: '#c6d8a4', purple: '#d3c2e2', orange: '#f2c28d' }

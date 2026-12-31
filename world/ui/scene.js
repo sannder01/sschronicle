@@ -10,8 +10,8 @@ import { useRouter } from './router'
 
 export const StageContext = createContext(null)
 export const FrameContext = createContext(null)
-const RoomContext = createContext(null)
-const ViewContext = createContext(null)
+export const RoomContext = createContext(null)
+export const ViewContext = createContext(null)
 
 export const useStage = () => useContext(StageContext)
 export const useView = () => useContext(ViewContext)

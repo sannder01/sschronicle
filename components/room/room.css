@@ -21,6 +21,10 @@
   box-sizing: border-box;
   margin: 0;
 }
+.room-stage {
+  position: absolute;
+  inset: 0;
+}
 .room canvas {
   position: absolute;
   inset: 0;
@@ -160,6 +164,58 @@
   border: 1px solid var(--room-line);
   background: var(--room-panel);
 }
+/* what the thing next to him is for */
+.room :is(.room-near, .room-back) {
+  position: absolute;
+  bottom: 24%;
+  left: 50%;
+  gap: 10px;
+  border: 1px solid var(--room-line);
+  background: var(--room-panel);
+  translate: -50% 0;
+  animation: room-near 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.room .room-back {
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+.room :is(.room-near, .room-back):hover {
+  background: rgb(44 44 47 / 0.9);
+}
+.room kbd {
+  display: grid;
+  place-content: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: -4px;
+  border-radius: 5px;
+  background: var(--room-ink);
+  color: #161617;
+  font: inherit;
+  font-size: 12px;
+}
+/* seen only when the pages of the diary do not come for too long */
+.room-late {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  padding: 4px 4px 4px 16px;
+  border: 1px solid var(--room-line);
+  border-radius: 12px;
+  background: var(--room-panel);
+  translate: -50% 0;
+  animation: room-near 0.28s 1.6s both;
+}
+@keyframes room-near {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    translate: -50% 10px;
+  }
+}
 .room-wait {
   position: absolute;
   inset: 0;
@@ -232,6 +288,9 @@
   }
   .room-bar {
     gap: 8px;
+  }
+  .room .room-near {
+    bottom: 232px; /* over the stick */
   }
   .room-hint {
     font-size: 13px;

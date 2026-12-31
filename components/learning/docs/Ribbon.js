@@ -4,6 +4,7 @@
 // scrolling ribbon on phones never clips them.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { onPage } from '@/components/room/place'
 import { Select } from '@/components/ui'
 import { STAMPS } from './Stickers'
 
@@ -92,10 +93,11 @@ function Popover({ label, button, children, className = '', disabled }) {
   useLayoutEffect(() => {
     if (!open || !panel.current || !root.current) return
     const r = root.current.getBoundingClientRect(),
+      [x, y] = onPage(r.left, r.bottom),
       p = panel.current
-    const left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8))
+    const left = Math.max(8, Math.min(x, innerWidth - p.offsetWidth - 8))
     p.style.left = left + 'px'
-    p.style.top = r.bottom + 6 + 'px'
+    p.style.top = y + 6 + 'px'
   }, [open])
   return (
     <span className={`rb-pop ${className}`} ref={root}>

@@ -219,16 +219,18 @@ export default function ConceptMap({
     if (zoomLabel.current) zoomLabel.current.textContent = Math.round(k * 100) + '%'
     setFar(k < 0.55)
   }, [])
+  // `s`: how much smaller the page is drawn (it may stand on the monitor of the room, see room/desk.js)
   const size = () => {
-    const r = boardRef.current?.getBoundingClientRect()
-    return r
-      ? { w: r.width, h: r.height, left: r.left, top: r.top }
-      : { w: 1, h: 1, left: 0, top: 0 }
+    const el = boardRef.current,
+      r = el?.getBoundingClientRect()
+    if (!r) return { w: 1, h: 1, left: 0, top: 0, s: 1 }
+    const s = r.width / el.clientWidth || 1
+    return { w: r.width / s, h: r.height / s, left: r.left, top: r.top, s }
   }
   const toWorld = (cx, cy) => {
-    const { left, top } = size(),
+    const { left, top, s } = size(),
       { x, y, k } = cam.current
-    return { x: (cx - left - x) / k, y: (cy - top - y) / k }
+    return { x: ((cx - left) / s - x) / k, y: ((cy - top) / s - y) / k }
   }
   const camAnim = useRef(0)
   function animateCamera(target) {
@@ -330,10 +332,10 @@ export default function ConceptMap({
     if (g.kind === 'pinch') {
       const [p1, p2] = [...pointers.current.values()]
       if (!p2) return
-      const { left, top } = size()
+      const { left, top, s } = size()
       zoomAt(
-        (p1.x + p2.x) / 2 - left,
-        (p1.y + p2.y) / 2 - top,
+        ((p1.x + p2.x) / 2 - left) / s,
+        ((p1.y + p2.y) / 2 - top) / s,
         g.k * (Math.hypot(p1.x - p2.x, p1.y - p2.y) / g.dist),
       )
       return
@@ -351,8 +353,9 @@ export default function ConceptMap({
       if (g.kind === 'card') cardEls.current.get(g.id)?.setAttribute('data-lifted', '')
     }
     if (g.kind === 'pan') {
-      cam.current.x = g.camX + (e.clientX - g.startX)
-      cam.current.y = g.camY + (e.clientY - g.startY)
+      const { s } = size()
+      cam.current.x = g.camX + (e.clientX - g.startX) / s
+      cam.current.y = g.camY + (e.clientY - g.startY) / s
       applyCamera()
     } else if (g.kind === 'card') {
       const w = toWorld(e.clientX, e.clientY),
@@ -411,11 +414,15 @@ export default function ConceptMap({
     const onWheel = (e) => {
       e.preventDefault()
       cancelAnimationFrame(camAnim.current)
-      const { left, top } = size()
+      const { left, top, s } = size()
       // the wheel zooms around the pointer; trackpad pinch arrives as ctrl+wheel
       if (e.deltaY) {
         const speed = e.ctrlKey || e.metaKey ? 0.01 : 0.0015
-        zoomAt(e.clientX - left, e.clientY - top, cam.current.k * Math.exp(-e.deltaY * speed))
+        zoomAt(
+          (e.clientX - left) / s,
+          (e.clientY - top) / s,
+          cam.current.k * Math.exp(-e.deltaY * speed),
+        )
       }
       if (e.deltaX) {
         cam.current.x -= e.deltaX

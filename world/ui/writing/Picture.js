@@ -5,7 +5,7 @@ import Image from '@tiptap/extension-image'
 import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react'
 import { clamp } from '../../engine/math'
 import { Icon } from '../things'
-import { useWorld } from '../World'
+import { useWorld } from '../context'
 
 const percent = (element) => {
   const raw = element.getAttribute('data-width') || element.style.width || ''

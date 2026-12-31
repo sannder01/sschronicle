@@ -1,0 +1,93 @@
+/* The diary on somebody else's table, see Solo.js. The table itself is seen around the book. */
+.world.solo {
+  z-index: 2;
+  background: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.26s ease,
+    visibility 0s 0.26s;
+}
+/* almost clear, but painted: the pictures are unpacked while he is still sitting down */
+.world.solo[data-ready] {
+  visibility: visible;
+  opacity: 0.001;
+  transition: opacity 0.26s ease;
+}
+/* a sheet of paper lies under the book for the same reason: the first turn must be as smooth as the others */
+.world.solo .book::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(70 * var(--u));
+  width: calc(916 * var(--u));
+  background:
+    url('/world/props/leaf-left.webp') 0 0 / 50% 100% no-repeat,
+    url('/world/props/leaf-right.webp') 100% 0 / 50% 100% no-repeat;
+}
+.world.solo[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.26s ease;
+}
+/* the hour of the room falls on the pages too */
+.world.solo .diary-book {
+  filter: brightness(0.97) saturate(0.9);
+}
+.world.solo[data-light='gold'] .diary-book {
+  filter: brightness(0.93) saturate(0.96) sepia(0.1);
+}
+.world.solo[data-light='night'] .diary-book {
+  filter: brightness(0.84) saturate(0.92);
+}
+/* the shadow of a sheet in the air stays on the paper: this table is white */
+.world.solo .page-shade[data-side='right'] {
+  clip-path: polygon(0% 8%, 3% 5%, 7% 3%, 14% 1%, 20% -0%, 29% -1%, 38% -1%, 48% -0%, 57% 1%, 68% 2%, 82% 2%, 94% 1%, 95% 9%, 96% 33%, 98% 61%, 100% 86%, 100% 99%, 100% 99%, 88% 100%, 77% 99%, 64% 98%, 51% 97%, 35% 97%, 22% 98%, 13% 99%, 7% 101%, 2% 103%, 0% 104%);
+}
+.world.solo .page-shade[data-side='left'] {
+  clip-path: polygon(100% 8%, 97% 5%, 93% 3%, 86% 1%, 80% -0%, 71% -1%, 62% -1%, 52% -0%, 43% 1%, 32% 2%, 18% 2%, 6% 1%, 5% 9%, 4% 33%, 2% 61%, 0% 86%, -0% 99%, -0% 99%, 12% 100%, 23% 99%, 36% 98%, 49% 97%, 65% 97%, 78% 98%, 87% 99%, 93% 101%, 98% 103%, 100% 104%);
+}
+/* no candle stands on this table */
+.world.solo .book-light {
+  background: linear-gradient(200deg, #fff0 30%, #3a2a1c2b 100%);
+  animation: none;
+}
+
+.world .solo-back {
+  position: absolute;
+  z-index: 8;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 8px;
+  background: rgb(20 20 22 / 0.78);
+  color: #f1efec;
+  font:
+    500 14px/1.35 'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  transition: background 0.2s;
+}
+.world .solo-back:hover {
+  background: rgb(44 44 47 / 0.9);
+}
+.world .solo-back kbd {
+  padding: 3px 7px;
+  margin-left: -4px;
+  border-radius: 5px;
+  background: #f1efec;
+  color: #161617;
+  font: inherit;
+  font-size: 12px;
+}
+@media (pointer: coarse) {
+  .world .solo-back kbd {
+    display: none;
+  }
+}

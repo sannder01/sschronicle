@@ -6,7 +6,7 @@ import { PHOTO_TYPES, prepareDiaryPhoto } from '@/lib/diary/photos.mjs'
 import { hash } from '../../engine/math'
 import { sound } from '../../ui/sound'
 import { Button, Icon, useHaze } from '../../ui/things'
-import { useWorld } from '../../ui/World'
+import { useWorld } from '../../ui/context'
 
 export function Photos({ photos, onChange, editable }) {
   const { t, say } = useWorld()

@@ -5,7 +5,7 @@ import { getStroke } from 'perfect-freehand'
 import { LIMITS } from '@/lib/diary/format.mjs'
 import { clamp } from '../../engine/math'
 import { Button, Icon } from '../../ui/things'
-import { useWorld } from '../../ui/World'
+import { useWorld } from '../../ui/context'
 
 export const INK = { ink: '#2b2a3d', blue: '#28589e', rose: '#b2476a', sage: '#3f7a4d' }
 export const INK_NAMES = { ink: ['Чернила', 'Ink'], blue: ['Синий', 'Blue'], rose: ['Розовый', 'Rose'], sage: ['Зелёный', 'Green'] }

@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useApp } from '../AppContext'
 import { motionReduced, useMotionOff } from '../motion'
 import { REWARD_EVENT } from '../rewards'
+import { onPage } from '../room/place'
 import { siteForPath } from '../sites'
 import Grainient from '../vendor/react-bits/Grainient'
 
@@ -136,9 +137,11 @@ function usePointerEffects(enabled) {
       if (card) {
         const box = card.getBoundingClientRect(),
           x = event.clientX - box.left,
-          y = event.clientY - box.top
-        card.style.setProperty('--vv-x', `${x}px`)
-        card.style.setProperty('--vv-y', `${y}px`)
+          y = event.clientY - box.top,
+          [left, top] = onPage(box.left, box.top),
+          [px, py] = onPage(event.clientX, event.clientY)
+        card.style.setProperty('--vv-x', `${px - left}px`)
+        card.style.setProperty('--vv-y', `${py - top}px`)
         if (card.matches(TILT) && box.width < 640 && box.height < 520) {
           card.style.setProperty('--vv-rx', `${((y / box.height - 0.5) * -6).toFixed(2)}deg`)
           card.style.setProperty('--vv-ry', `${((x / box.width - 0.5) * 6).toFixed(2)}deg`)
@@ -214,11 +217,12 @@ function useCursorRing(ref, labelRef, words, enabled, pathname) {
       shown = false,
       labelled = null
     const tick = () => {
-      rx += (x - rx) * 0.2
-      ry += (y - ry) * 0.2
+      const [px, py] = onPage(x, y)
+      rx += (px - rx) * 0.2
+      ry += (py - ry) * 0.2
       // position goes in translate, not transform: the hover scale must not scale the offset too
       ring.style.translate = label.style.translate = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`
-      frame = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(tick) : 0
+      frame = Math.abs(px - rx) + Math.abs(py - ry) > 0.2 ? requestAnimationFrame(tick) : 0
     }
     const setLabel = (element) => {
       if (element === labelled) return
@@ -249,8 +253,7 @@ function useCursorRing(ref, labelRef, words, enabled, pathname) {
       x = event.clientX
       y = event.clientY
       if (!shown) {
-        rx = x
-        ry = y
+        ;[rx, ry] = onPage(x, y)
         shown = true
         ring.dataset.on = ''
       }
@@ -518,7 +521,8 @@ function Rewards({ t }) {
       const { x, y, xp, kind, site, allDone } = event.detail || {},
         id = ++count.current
       const text = kind === 'habit' || !xp ? '✓' : `+${xp} XP`
-      setChips((list) => [...list.slice(-4), { id, x, y, text, site }])
+      const [left, top] = onPage(x, y)
+      setChips((list) => [...list.slice(-4), { id, x: left, y: top, text, site }])
       later(() => setChips((list) => list.filter((chip) => chip.id !== id)), 1500)
       if (allDone) later(() => setFinale({ id, site, kind }), 520)
     }

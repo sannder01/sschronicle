@@ -92,11 +92,14 @@ export default function SiteDock({ current, t }) {
     }
   }, [open, close])
 
-  const nearest = (event, { cx, cy }) => {
+  const nearest = (event, { cx, cy, scale }) => {
     let best = null,
       bestDistance = HIT
     for (const item of items) {
-      const distance = Math.hypot(event.clientX - (cx + item.x), event.clientY - (cy + item.y))
+      const distance = Math.hypot(
+        event.clientX - (cx + item.x * scale),
+        event.clientY - (cy + item.y * scale),
+      )
       if (distance < bestDistance) {
         best = item.key
         bestDistance = distance
@@ -111,6 +114,7 @@ export default function SiteDock({ current, t }) {
     press.current = {
       cx: box.left + box.width / 2,
       cy: box.top + box.height / 2,
+      scale: box.width / button.current.offsetWidth || 1, // less on the monitor of the 3D room
       x: event.clientX,
       y: event.clientY,
       wasOpen: open,

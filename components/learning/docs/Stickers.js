@@ -144,21 +144,22 @@ export default function Stickers({ stickers, editable, onChange, sheetRef, t }) 
     event.preventDefault()
     const sheet = sheetRef.current
     if (!sheet) return
-    const rect = sheet.getBoundingClientRect()
+    // on the monitor of the 3D room the sheet is drawn smaller than it is: everything here is in its own pixels
+    const { offsetWidth: width, offsetHeight: height } = sheet,
+      scale = sheet.getBoundingClientRect().width / width || 1
     const start = { x: event.clientX, y: event.clientY }
     const target = event.currentTarget
     target.setPointerCapture?.(event.pointerId)
     let current = sticker
     const move = (e) => {
-      const dx = e.clientX - start.x,
-        dy = e.clientY - start.y
+      const dx = (e.clientX - start.x) / scale,
+        dy = (e.clientY - start.y) / scale
       if (mode === 'move') {
-        const maxX =
-          sticker.kind === 'note' ? 1 - Math.min(sticker.w, rect.width) / rect.width : 0.97
+        const maxX = sticker.kind === 'note' ? 1 - Math.min(sticker.w, width) / width : 0.97
         current = {
           ...sticker,
-          x: Math.min(Math.max(0, sticker.x + dx / rect.width), Math.max(0, maxX)),
-          y: Math.max(0, Math.min(rect.height - 20, sticker.y + dy)),
+          x: Math.min(Math.max(0, sticker.x + dx / width), Math.max(0, maxX)),
+          y: Math.max(0, Math.min(height - 20, sticker.y + dy)),
         }
       } else current = { ...sticker, w: Math.round(Math.min(420, Math.max(120, sticker.w + dx))) }
       setLive(current)

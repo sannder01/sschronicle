@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef } from 'react'
 import { useEditor } from '@tiptap/react'
-import { useWorld } from '../World'
+import { useWorld } from '../context'
 import { countImages, imageFiles, prepareImage } from './images'
 import { pen } from './pen'
 

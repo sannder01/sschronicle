@@ -1,9 +1,11 @@
-// The room itself: a glTF whose light is baked for day and for evening. Big surfaces keep the light
-// in textures (lm_*), small things in their vertices (vc_*), glass and lamps glow on their own (fx).
+// The room itself: a glTF whose light is baked for day, evening and sunset. Big surfaces keep the
+// light in textures (lm_*), small things in their vertices (vc_*), glass and lamps glow on their own
+// (fx). At sunset only the soft light is baked: the sun itself shines live (sun.js).
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { SUN, SUN_SOFT } from './sun.js'
 
 const ATLASES = ['furn', 'prop', 'shell', 'win']
 
@@ -16,25 +18,44 @@ export function gltf(buffer) {
   return loader.parseAsync(buffer, '')
 }
 
-export async function texture(buffer) {
-  const url = URL.createObjectURL(new Blob([buffer], { type: 'image/webp' }))
-  try {
-    const map = await new THREE.TextureLoader().loadAsync(url)
-    map.flipY = false
-    map.colorSpace = THREE.NoColorSpace
-    map.generateMipmaps = false
-    map.minFilter = THREE.LinearFilter
-    return map
-  } finally {
-    URL.revokeObjectURL(url)
+/**
+ * A picture is unpacked in the background, not in the middle of a frame.
+ * `max` makes it smaller while it is read: a phone does not need all of it.
+ */
+export async function texture(buffer, max = 4096) {
+  const raw = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }
+  let image = await createImageBitmap(new Blob([buffer], { type: 'image/webp' }), raw)
+  if (image.width > max) {
+    const big = image,
+      size = { resizeWidth: max, resizeHeight: Math.round((big.height * max) / big.width) }
+    image = await createImageBitmap(big, { ...raw, ...size, resizeQuality: 'high' })
+    big.close()
   }
+  const map = new THREE.Texture(image)
+  map.needsUpdate = true
+  map.flipY = false
+  map.colorSpace = THREE.NoColorSpace
+  map.generateMipmaps = false
+  map.minFilter = THREE.LinearFilter
+  return map
 }
 
-/** Blurred reflections of the room: `{ day, night }`. */
+/** Gives the picture to the video card and frees the memory it took. */
+export function upload(renderer, map) {
+  renderer.initTexture(map)
+  map.image.close()
+  return map
+}
+
+/** Lets the page breathe between two heavy steps. */
+export const pause = () => globalThis.scheduler?.yield?.() ?? new Promise((go) => setTimeout(go))
+
+/** Blurred reflections of the room: `{ day, night, gold }`. */
 export async function reflections(renderer, pack) {
   const generator = new THREE.PMREMGenerator(renderer),
     out = {}
-  for (const time of ['day', 'night']) {
+  for (const time of ['day', 'night', 'gold']) {
+    if (!pack.has(`pano_${time}`)) continue
     const { data, width, height, type } = new HDRLoader().parse(pack.file(`pano_${time}`))
     const map = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, type)
     map.mapping = THREE.EquirectangularReflectionMapping
@@ -49,50 +70,71 @@ export async function reflections(renderer, pack) {
   return out
 }
 
-// three's own light is replaced by the baked one: day and evening are mixed in the shader
+// three's own light is replaced by the baked one: day, evening and sunset are mixed in the shader
+const MAPS = `vec3 lmI=vec3(0.),q_;
+      if(mixw.x>0.){q_=texture2D(lightMap,vLightMapUv).rgb;lmI+=q_*q_*q_*mixw.x;}
+      if(mixw.y>0.){q_=texture2D(tN,vLightMapUv).rgb;lmI+=q_*q_*q_*mixw.y;}
+      if(mixw.z>0.){q_=texture2D(tG,vLightMapUv).rgb;lmI+=q_*q_*q_*mixw.z;}`
+const VERTICES = `vec3 a_=vec3(vL1.x,1.-vL1.y,vL2.x),b_=vec3(1.-vL2.y,vL3.x,1.-vL3.y),c_=vec3(vL4.x,1.-vL4.y,vL5.x);
+      vec3 lmI=a_*a_*a_*mixw.x+b_*b_*b_*mixw.y+c_*c_*c_*mixw.z;`
+const SUNLIGHT = `
+      if(sunK>0.){
+        vec3 sunV=normalize(mat3(viewMatrix)*sunDir);
+        if(dot(geometryNormal,sunV)>0.){
+          float sunA=sunLit(vSun);
+          if(sunA>0.){
+            IncidentLight sunL;sunL.direction=sunV;sunL.color=sunC*(sunK*sunA);sunL.visible=true;
+            RE_Direct(sunL,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+          }
+        }
+      }`
 function bakedLight(kind) {
-  const read =
-    kind === 'lm'
-      ? 'vec3 a_=texture2D(lightMap,vLightMapUv).rgb;vec3 b_=texture2D(tN,vLightMapUv).rgb;'
-      : 'vec3 a_=vec3(vL1.x,1.-vL1.y,vL2.x);vec3 b_=vec3(1.-vL2.y,vL3.x,1.-vL3.y);'
-  return THREE.ShaderChunk.lights_fragment_maps
-    .replace('irradiance += getIBLIrradiance( geometryNormal );', '')
-    .replace(
-      /#ifdef USE_LIGHTMAP[\s\S]*?#endif/,
-      `${read}
-      vec3 lmI=mix(a_*a_*a_,b_*b_*b_,mixv)*8.;lmI+=amb*exp(-14.*dot(lmI,vec3(.3,.6,.1)));
+  return (
+    THREE.ShaderChunk.lights_fragment_maps
+      .replace('irradiance += getIBLIrradiance( geometryNormal );', '')
+      .replace(
+        /#ifdef USE_LIGHTMAP[\s\S]*?#endif/,
+        `${kind === 'lm' ? MAPS : VERTICES}
+      lmI*=8.;lmI+=amb*exp(-14.*dot(lmI,vec3(.3,.6,.1)));
       float lmL=dot(lmI,vec3(.3,.6,.1));float so=clamp(sqrt(lmL)*.85,.02,1.1);
       irradiance+=lmI*3.14159265;`,
-    )
-    .replace(
-      'radiance += iblRadiance;',
-      'radiance += mix(iblRadiance*so*spec,lmI*.75,smoothstep(.35,.9,material.roughness));',
-    )
-    .replace('clearcoatRadiance += getIBLRadiance', 'clearcoatRadiance += so*spec*getIBLRadiance')
+      )
+      .replace(
+        'radiance += iblRadiance;',
+        'radiance += mix(iblRadiance*so*spec,lmI*.75,smoothstep(.35,.9,material.roughness));',
+      )
+      .replace(
+        'clearcoatRadiance += getIBLRadiance',
+        'clearcoatRadiance += so*spec*getIBLRadiance',
+      ) + SUNLIGHT
+  )
 }
 
 function bake(material, kind, maps, uniforms) {
   if (kind === 'lm') {
-    material.lightMap = maps[0]
+    material.lightMap = maps.day
     material.lightMap.channel = 1
   }
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
-    let head = 'uniform float mixv;uniform float spec;uniform float amb;\n'
+    let head = `uniform vec3 mixw;uniform float spec;uniform float amb;varying vec3 vSun;\n${SUN}${SUN_SOFT}`,
+      vertex = 'uniform mat4 sunM;uniform vec3 sunDir;varying vec3 vSun;\n'
+    // the point is moved a little to the light, or a surface would shade itself
+    let body =
+      'vSun=(sunM*(modelMatrix*vec4(transformed,1.)+vec4(normalize(mat3(modelMatrix)*objectNormal)*.0035+sunDir*.004,0.))).xyz;'
     if (kind === 'lm') {
-      shader.uniforms.tN = { value: maps[1] }
-      head += 'uniform sampler2D tN;\n'
+      shader.uniforms.tN = maps.night
+      shader.uniforms.tG = maps.gold
+      head += 'uniform sampler2D tN;uniform sampler2D tG;\n'
     } else {
-      const light = 'varying vec2 vL1;varying vec2 vL2;varying vec2 vL3;\n'
+      const light = 'varying vec2 vL1,vL2,vL3,vL4,vL5;\n'
       head += light
-      shader.vertexShader =
-        'attribute vec2 lA;attribute vec2 lB;attribute vec2 lC;\n' +
-        light +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\nvL1=lA;vL2=lB;vL3=lC;',
-        )
+      vertex += 'attribute vec2 lA,lB,lC,lD,lE;\n' + light
+      body += 'vL1=lA;vL2=lB;vL3=lC;vL4=lD;vL5=lE;'
     }
+    shader.vertexShader =
+      vertex +
+      shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + body)
     shader.fragmentShader =
       head +
       shader.fragmentShader.replace('#include <lights_fragment_maps>', () => bakedLight(kind))
@@ -100,11 +142,30 @@ function bake(material, kind, maps, uniforms) {
   material.customProgramCacheKey = () => 'room-' + kind
 }
 
+/**
+ * A thing that was not in the room when its light was baked. It gets the mean light of a mesh that
+ * was: `geometry` is what to light, `near` is that mesh.
+ */
+export function litLike(material, geometry, near, uniforms) {
+  const { count } = geometry.attributes.position
+  for (const name of ['lA', 'lB', 'lC', 'lD', 'lE']) {
+    const from = near.geometry.attributes[name],
+      sum = [0, 0]
+    for (let i = 0; i < from.count; i++) {
+      sum[0] += from.getX(i) / from.count
+      sum[1] += from.getY(i) / from.count
+    }
+    const data = new Float32Array(count * 2)
+    for (let i = 0; i < count; i++) data.set(sum, i * 2)
+    geometry.setAttribute(name, new THREE.BufferAttribute(data, 2))
+  }
+  if (!material.userData.baked) bake(material, 'vc', null, uniforms)
+  material.userData.baked = true
+}
+
 const GLASS = {
   glass: { opacity: 0.1, color: 0xffffff, roughness: 0.04, envMapIntensity: 0.7 },
   smoke: { opacity: 0.2, color: 0x0c0c10, roughness: 0.04, envMapIntensity: 0.35 },
-  lid: { opacity: 0.07, roughness: 0.06, envMapIntensity: 0.6 },
-  lidedge: { opacity: 0.34, roughness: 0.06, envMapIntensity: 0.6 },
   fanblur: { opacity: 0.34, color: 0x8f86a8, envMapIntensity: 0.35 },
 }
 function glow(material) {
@@ -122,21 +183,39 @@ function glow(material) {
 }
 
 /**
- * Loads the room: `{ scene, groups, spins, sky, glass }`. `groups` are meshes by the name of their
- * group, `spins` turn by themselves, `glass` is the sheet of the mirror.
+ * Loads the room: `{ scene, groups, spins, sky, glass, screen, gold }`. `groups` are meshes by the
+ * name of their group, `spins` turn by themselves, `glass` is the sheet of the mirror, `screen` is the
+ * picture on the monitor, `gold()` reads the light of the sunset, which few open right away.
  */
-export async function loadRoom(renderer, pack, uniforms) {
-  const maps = {}
-  for (const atlas of ATLASES)
-    maps[atlas] = [
-      await texture(pack.file(`lm_${atlas}_day`)),
-      await texture(pack.file(`lm_${atlas}_night`)),
-    ]
+export async function loadRoom(renderer, pack, uniforms, { max } = {}) {
+  const maps = {},
+    none = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1)
+  none.needsUpdate = true
+  const read = async (name) => {
+    const map = await texture(pack.file(name), max)
+    await pause()
+    return upload(renderer, map)
+  }
+  await Promise.all(
+    ATLASES.map(async (atlas) => {
+      const [day, night] = await Promise.all(
+        ['day', 'night'].map((time) => read(`lm_${atlas}_${time}`)),
+      )
+      maps[atlas] = { day, night: { value: night }, gold: { value: none } }
+    }),
+  )
+  let golden
+  const gold = () =>
+    (golden ??= Promise.all(
+      ATLASES.map(async (atlas) => {
+        maps[atlas].gold.value = await read(`lm_${atlas}_gold`)
+      }),
+    ))
   const { scene } = await gltf(pack.file('room')),
     materials = new Map(),
     groups = {},
     sharp = Math.min(8, renderer.capabilities.getMaxAnisotropy())
-  let sky, glass
+  let sky, glass, screen
   scene.traverse((mesh) => {
     if (!mesh.isMesh) return
     let name = mesh.name
@@ -159,7 +238,11 @@ export async function loadRoom(renderer, pack, uniforms) {
         ['uv1', 'lA'],
         ['uv2', 'lB'],
         ['uv3', 'lC'],
+        ['texcoord_4', 'lD'],
+        ['texcoord_5', 'lE'],
       ]) {
+        // an old file knows nothing of the sunset
+        if (!geometry.attributes[from]) continue
         geometry.setAttribute(to, geometry.attributes[from])
         geometry.deleteAttribute(from)
       }
@@ -187,6 +270,7 @@ export async function loadRoom(renderer, pack, uniforms) {
     mesh.material = materials.get(key)
     if (mesh.material.name === 'sky') sky = mesh.material
     if (mesh.material.name === 'mirror') glass = mesh
+    if (mesh.material.name === 'screen') screen = mesh
     mesh.frustumCulled = false
     ;(groups[name] ??= []).push(mesh)
   })
@@ -200,5 +284,5 @@ export async function loadRoom(renderer, pack, uniforms) {
     axis.attach(blades)
     return [axis]
   })
-  return { scene, groups, spins, sky, glass }
+  return { scene, groups, spins, sky, glass, screen, gold }
 }

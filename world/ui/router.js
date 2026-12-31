@@ -2,7 +2,7 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
 import { placeByKey, placeFor } from '../data/places'
 
-const RouterContext = createContext(null)
+export const RouterContext = createContext(null)
 const EVENT = 'chronicle:world-go'
 
 const subscribe = (fn) => {

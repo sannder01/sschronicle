@@ -1,5 +1,5 @@
 /* Ink on paper: the text of the diary, of notes and of learning, and the tools that make it. */
-.writing {
+:where(.world) .writing {
   --line: 30px;
   --size: 20px;
   --ink-now: #2b2a3d;
@@ -17,8 +17,8 @@
   -webkit-user-select: text;
   tab-size: 4;
 }
-.writing::selection,
-.writing *::selection {
+:where(.world) .writing::selection,
+:where(.world) .writing *::selection {
   background: #e3b34a80;
 }
 .world .writing :is(p, h1, h2, h3, h4) {
@@ -216,7 +216,7 @@
   background: #c99a4a;
   pointer-events: none;
 }
-.resize-cursor {
+:where(.world) .resize-cursor {
   cursor: col-resize;
 }
 .world .writing p.is-editor-empty:first-child::before,
@@ -229,8 +229,8 @@
   pointer-events: none;
 }
 /* the plain printed hand, for those who find the handwriting hard to read */
-.writing[data-hand='print'],
-[data-hand='print'] .writing {
+:where(.world) .writing[data-hand='print'],
+:where(.world) [data-hand='print'] .writing {
   font-family: var(--text);
   -webkit-text-stroke: 0;
   --size: 19px;
@@ -274,10 +274,10 @@
   float: right;
   margin-left: 16px;
 }
-.picture[data-active] figure {
+:where(.world) .picture[data-active] figure {
   outline: 2px solid #c99a4a;
 }
-.picture-side {
+:where(.world) .picture-side {
   position: absolute;
   top: 50%;
   width: 16px;
@@ -289,13 +289,13 @@
   cursor: ew-resize;
   touch-action: none;
 }
-.picture-side[data-side='left'] {
+:where(.world) .picture-side[data-side='left'] {
   left: 0;
 }
-.picture-side[data-side='right'] {
+:where(.world) .picture-side[data-side='right'] {
   left: 100%;
 }
-.picture-size {
+:where(.world) .picture-size {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -306,7 +306,7 @@
   color: #ffe7b8;
   font: 400 17px/1.4 var(--text);
 }
-.picture-tools {
+:where(.world) .picture-tools {
   position: absolute;
   z-index: 5;
   left: 50%;
@@ -332,20 +332,20 @@
 }
 
 /* scraps and stamps */
-.stickers {
+:where(.world) .stickers {
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
 }
-.scrap,
-.stamp {
+:where(.world) .scrap,
+:where(.world) .stamp {
   position: absolute;
   pointer-events: auto;
   rotate: var(--rot);
   transform-origin: 50% 0;
 }
-.scrap {
+:where(.world) .scrap {
   --edge: 12px;
   padding: 20px 14px 14px;
   background:
@@ -353,7 +353,7 @@
     var(--own);
   clip-path: polygon(0 2%, 14% 0, 33% 1.5%, 61% 0, 83% 1.500%, 100% 0, 99.300% 24%, 100% 61%, 99% 97%, 81% 100%, 58% 98.500%, 29% 100%, 9% 98.500%, 1% 100%, 0.600% 63%, 1.200% 31%);
 }
-.scrap::before {
+:where(.world) .scrap::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -362,10 +362,10 @@
   opacity: 0.35;
   pointer-events: none;
 }
-.stickers > .scrap {
+:where(.world) .stickers > .scrap {
   filter: none;
 }
-.scrap textarea {
+:where(.world) .scrap textarea {
   position: relative;
   display: block;
   width: 100%;
@@ -378,7 +378,7 @@
   color: #3a2a1c;
   font: 400 17px/1.25 var(--hand);
 }
-.scrap-tape {
+:where(.world) .scrap-tape {
   position: absolute;
   z-index: 2;
   left: 0;
@@ -388,7 +388,7 @@
   cursor: grab;
   touch-action: none;
 }
-.scrap-tape::before {
+:where(.world) .scrap-tape::before {
   content: '';
   position: absolute;
   left: 34%;
@@ -399,10 +399,10 @@
   box-shadow: 0 1px 2px #3a241033;
   transform: rotate(-2deg);
 }
-.scrap-tape:active {
+:where(.world) .scrap-tape:active {
   cursor: grabbing;
 }
-.scrap-tools {
+:where(.world) .scrap-tools {
   position: absolute;
   z-index: 4;
   top: 1px;
@@ -414,10 +414,10 @@
   opacity: 0;
   transition: opacity 0.15s;
 }
-.scrap:hover .scrap-tools,
-.scrap:focus-within .scrap-tools,
-.stamp:hover .scrap-tools,
-.stamp:focus-within .scrap-tools {
+:where(.world) .scrap:hover .scrap-tools,
+:where(.world) .scrap:focus-within .scrap-tools,
+:where(.world) .stamp:hover .scrap-tools,
+:where(.world) .stamp:focus-within .scrap-tools {
   opacity: 1;
 }
 .world .scrap-tools button {
@@ -438,7 +438,7 @@
   margin-left: 4px;
   background: #3f2715;
 }
-.scrap-corner {
+:where(.world) .scrap-corner {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -448,16 +448,16 @@
   touch-action: none;
   background: linear-gradient(135deg, transparent 50%, #3a24101f 50%, #fff8 62%);
 }
-.stamp {
+:where(.world) .stamp {
   line-height: 1.1;
 }
-.stamp > span:first-child {
+:where(.world) .stamp > span:first-child {
   display: block;
   cursor: grab;
   touch-action: none;
   filter: drop-shadow(1.5px 0 #fffaf0) drop-shadow(-1.5px 0 #fffaf0) drop-shadow(0 1.5px #fffaf0) drop-shadow(0 -1.5px #fffaf0) drop-shadow(0 2px 2px #3a241066);
 }
-.stamp .scrap-tools {
+:where(.world) .stamp .scrap-tools {
   top: calc(100% + 2px);
   left: 50%;
   right: auto;
@@ -471,7 +471,7 @@
 }
 
 /* the pen case */
-.quills {
+:where(.world) .quills {
   --edge: 16px;
   position: relative;
   max-width: 100%;
@@ -483,7 +483,7 @@
   color: #f3dfb4;
   filter: drop-shadow(0 6px 12px #000a);
 }
-.quills-row {
+:where(.world) .quills-row {
   display: flex;
   align-items: center;
   gap: 3px;
@@ -493,12 +493,12 @@
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
-.quills-part {
+:where(.world) .quills-part {
   flex: none;
   display: inline-flex;
   align-items: center;
 }
-.quills-part + .quills-part {
+:where(.world) .quills-part + .quills-part {
   margin-left: 2px;
   padding-left: 5px;
   background: linear-gradient(#0000, #0007 25% 75%, #0000) 0 / 1px 100% no-repeat, linear-gradient(#0000, #ffe7b830 25% 75%, #0000) 1px / 1px 100% no-repeat;
@@ -534,19 +534,19 @@
 .world .quill:disabled {
   opacity: 0.36;
 }
-.quill-mark {
+:where(.world) .quill-mark {
   display: grid;
   justify-items: center;
   gap: 1px;
   font-size: 16px;
 }
-.quill-mark i {
+:where(.world) .quill-mark i {
   width: 18px;
   height: 4px;
   border-radius: 2px;
   box-shadow: 0 0 0 1px #0006;
 }
-.quills .pick {
+:where(.world) .quills .pick {
   --line: #f3dfb480;
   color: #f3dfb4;
   font-size: 15px;
@@ -555,16 +555,16 @@
   max-width: 8.6em;
   color: inherit;
 }
-.quills .pick option {
+:where(.world) .quills .pick option {
   color: #33241a;
   background: #f8eed6;
 }
 
 /* a pocket with colours, a link, stamps */
-.pocket {
+:where(.world) .pocket {
   display: inline-flex;
 }
-.pocket-paper {
+:where(.world) .pocket-paper {
   --edge: 20px;
   position: fixed;
   inset: auto;
@@ -575,10 +575,10 @@
   background: none;
   font: 400 16px/1.3 var(--text);
 }
-.pocket-paper[popover]:not([data-placed]) {
+:where(.world) .pocket-paper[popover]:not([data-placed]) {
   visibility: hidden;
 }
-.pocket-paper[data-placed] {
+:where(.world) .pocket-paper[data-placed] {
   animation: slip-in 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 .world .pocket-paper .quill,
@@ -591,15 +591,15 @@
   display: inline-flex;
   padding: 6px 12px !important;
 }
-.drops {
+:where(.world) .drops {
   display: grid;
   gap: 10px;
   justify-items: start;
 }
-.drops b {
+:where(.world) .drops b {
   font: 400 17px/1 var(--title);
 }
-.drops-grid {
+:where(.world) .drops-grid {
   display: grid;
   grid-template-columns: repeat(5, 34px);
   gap: 8px;
@@ -619,7 +619,7 @@
     0 0 0 3px #f8eed6,
     0 0 0 5px #33241a;
 }
-.drops-own {
+:where(.world) .drops-own {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -631,12 +631,12 @@
   border: 0;
   background: none;
 }
-.drops-row {
+:where(.world) .drops-row {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.drops-link {
+:where(.world) .drops-link {
   width: min(340px, 78vw);
   justify-items: stretch;
 }
@@ -656,7 +656,7 @@
 .world .drops-table button:disabled {
   opacity: 0.4;
 }
-.stamps {
+:where(.world) .stamps {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
 }
@@ -671,7 +671,7 @@
   transform: scale(1.15);
 }
 @media (max-width: 640px) {
-  .stamps {
+  :where(.world) .stamps {
     grid-template-columns: repeat(6, 1fr);
   }
   .world .quill,
