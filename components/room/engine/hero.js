@@ -352,7 +352,15 @@ export class Hero {
         az = -(heel - (heel * Math.cos(b) - hgt * Math.sin(b)))
         ay = heel * Math.sin(b) + hgt * Math.cos(b) - hgt
       }
-      const T3 = ank.clone().add(new V(-s * w * 0.018, y + ay, z + az + (k ? sit.feet * k : 0))),
+      const T3 = ank
+          .clone()
+          .add(
+            new V(
+              -s * w * 0.018 + (k ? (sit.across ?? 0) * k : 0),
+              y + ay,
+              z + az + (k ? sit.feet * k : 0),
+            ),
+          ),
         H = this.rp['LegU' + n].clone().sub(this.rp.Hips).applyQuaternion(hq).add(hP),
         l1 = A0.distanceTo(this.rp['LegU' + n]),
         l2 = ank.distanceTo(A0)

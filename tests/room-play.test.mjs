@@ -347,6 +347,68 @@ test('Seats.stand called mid-sit still frees the hero', () => {
   }
 })
 
+// A desk behind the seat: the chair may turn 82 degrees from it, and he stands aside from the desk.
+function deskSeats() {
+  const { pc } = seatMap()
+  return { pc: { ...pc, facing: 180, now: 148, sides: [-98, 98], aside: 0.14 } }
+}
+
+test('the chair never turns its back into the desk, from whatever side he comes', () => {
+  const player = fakePlayer(2, -3, 0)
+  const seats = new Seats({
+    player,
+    seats: deskSeats(),
+    scene: new THREE.Scene(),
+    chair: [new THREE.Object3D()],
+  })
+  const facing = Math.PI
+  let widest = 0
+  const watch = (dt) => {
+    seats.update(dt)
+    const off = seats.angle - facing
+    widest = Math.max(widest, Math.abs(Math.atan2(Math.sin(off), Math.cos(off))))
+  }
+  for (const y of [3, 1, 3]) {
+    player.p.set(2, 0, -y)
+    assert.equal(seats.sit('pc'), true)
+    assert.equal(Math.sign(seats.side.deg), y > 2 ? 1 : -1)
+    runUntil(watch, () => seats.phase === 'sat')
+    seats.stand()
+    runUntil(watch, () => seats.phase === 'free')
+  }
+  assert.ok(widest > 1.4, 'the chair does turn')
+  assert.ok(widest <= (82 * Math.PI) / 180 + 1e-6, `turned ${(widest * 180) / Math.PI}`)
+})
+
+test('he stands aside from the desk, and his feet stay there while he sits down', () => {
+  for (const y of [3, 1]) {
+    const player = fakePlayer(2, -y, 0)
+    const seats = new Seats({ player, seats: deskSeats() })
+    seats.sit('pc')
+    const { x, y: away } = seats.side
+    assert.ok(Math.abs(x - (1 + 0.45 * Math.cos((98 * Math.PI) / 180) + 0.14)) < 1e-9)
+    let seen = 0
+    runUntil(
+      (dt) => {
+        seats.update(dt)
+        if (seats.phase !== 'down') return
+        const { sit } = player.hero,
+          sin = Math.sin(player.yaw),
+          cos = Math.cos(player.yaw)
+        assert.ok(Math.abs(player.p.x + seats.k * (sit.across * cos + sit.feet * sin) - x) < 1e-6)
+        assert.ok(
+          Math.abs(player.p.z + seats.k * (sit.feet * cos - sit.across * sin) + away) < 1e-6,
+        )
+        seen++
+      },
+      () => seats.phase === 'sat',
+    )
+    assert.ok(seen > 5)
+    assert.ok(Math.abs(player.hero.sit.across) < 1e-9)
+    assert.ok(Math.abs(player.hero.sit.feet - 0.45) < 1e-9)
+  }
+})
+
 test('Seats.sit returns false while a sit is already in progress', () => {
   const player = fakePlayer(2, -2, 0)
   const seats = new Seats({ player, seats: seatMap() })

@@ -1,6 +1,8 @@
 // Two places to sit: the chair at the computer and the stool at the white desk. The hero walks up,
 // turns round, sits down (his feet stay where they stood), and only then the camera goes to the
 // screen or to the diary. Standing up is the same film backwards.
+// The computer chair turns only as far as its back does not touch the desk (`sides`), and the hero
+// stands a little farther from the desk (`aside`), so that his arm does not go into it either.
 import * as THREE from 'three'
 import { at } from './baked.js'
 
@@ -59,9 +61,19 @@ export class Seats {
     const side = seat.sides
       .map((deg) => {
         const a = (deg * Math.PI) / 180,
-          x = seat.axis[0] + Math.cos(a) * seat.feet,
-          y = seat.axis[1] + Math.sin(a) * seat.feet
-        return { deg, x, y, far: Math.hypot(p.x - x, -p.z - y) }
+          aside = seat.aside ?? 0,
+          desk = (seat.facing * Math.PI) / 180,
+          x = seat.axis[0] + Math.cos(a) * seat.feet - Math.cos(desk) * aside,
+          y = seat.axis[1] + Math.sin(a) * seat.feet - Math.sin(desk) * aside
+        return {
+          deg,
+          x,
+          y,
+          far: Math.hypot(p.x - x, -p.z - y),
+          // where his feet are when he already sits: forward and to his left
+          feet: seat.feet - Math.cos(desk - a) * aside,
+          across: -Math.sin(desk - a) * aside,
+        }
       })
       .sort((a, b) => a.far - b.far)[0]
     this.at = key
@@ -73,7 +85,8 @@ export class Seats {
       k: 0,
       y: seat.hip,
       z: seat.back,
-      feet: seat.feet,
+      feet: side.feet,
+      across: side.across,
       toe: seat.toe,
       lean: seat.lean,
       hands: this.hands,
@@ -139,6 +152,7 @@ export class Seats {
       const angle = mixTurn((side.deg * Math.PI) / 180, (seat.facing * Math.PI) / 180, k)
       this.place(seat, null, player.yaw)
       this.turnChair(angle, 1)
+      this.step(k)
       sit.reach = soft(k * 1.6 - 0.6)
       sit.typing = false
       if (t >= length) this.go(forth ? 'sat' : 'up')
@@ -151,6 +165,14 @@ export class Seats {
       }
     }
     if (sit) sit.k = this.k
+  }
+
+  /** The feet: 0 is where he stood, 1 is straight in front of the seat. */
+  step(k) {
+    const { sit } = this.player.hero,
+      { side } = this
+    sit.feet = side.feet + (this.seats[this.at].feet - side.feet) * k
+    sit.across = side.across * (1 - k)
   }
 
   /** The root slides from the place where he stood to the axis of the seat. */
@@ -180,6 +202,7 @@ export class Seats {
     this.k = 1
     this.place(seat, null, yawOf(seat.facing))
     this.turnChair((seat.facing * Math.PI) / 180, 1)
+    this.step(1)
     Object.assign(this.player.hero.sit, { k: 1, reach: 1 })
     this.go('sat')
   }
